@@ -10,10 +10,34 @@ use nt_launcher_core::{
 
 use crate::game_link::StartSetting;
 
+pub trait GameSettings: Default + Serialize + serde::de::DeserializeOwned {}
+
+impl<G: Default + Serialize + serde::de::DeserializeOwned> GameSettings for G {}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LauncherConfig {
+pub struct LauncherConfig<G = NierSettings> {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game_dir: Option<PathBuf>,
+    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
+    pub check_for_updates: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub update_url: Option<String>,
+    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
+    pub send_logs: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub install_id: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub game_dirs: BTreeMap<String, PathBuf>,
+    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
+    pub motion: bool,
+    #[serde(default, skip_serializing_if = "is_default_scale")]
+    pub scale: LauncherScale,
+    #[serde(flatten)]
+    pub game: G,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NierSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub player_name: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -38,30 +62,15 @@ pub struct LauncherConfig {
         skip_serializing_if = "is_default_enemy_damage_percent"
     )]
     pub enemy_damage_percent: u16,
-    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
-    pub check_for_updates: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub update_url: Option<String>,
-    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
-    pub send_logs: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub install_id: Option<String>,
     #[serde(default, skip_serializing_if = "is_default_start")]
     pub start: StartSetting,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub game_dirs: BTreeMap<String, PathBuf>,
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub character_ids: BTreeMap<String, String>,
-    #[serde(default = "enabled", skip_serializing_if = "is_enabled")]
-    pub motion: bool,
-    #[serde(default, skip_serializing_if = "is_default_scale")]
-    pub scale: LauncherScale,
 }
 
-impl Default for LauncherConfig {
+impl Default for NierSettings {
     fn default() -> Self {
         Self {
-            game_dir: None,
             player_name: None,
             show_distance: false,
             show_ping: false,
@@ -71,20 +80,49 @@ impl Default for LauncherConfig {
             show_party_frame: true,
             enemy_health_percent: DEFAULT_ENEMY_HEALTH_PERCENT,
             enemy_damage_percent: DEFAULT_ENEMY_DAMAGE_PERCENT,
-            check_for_updates: true,
-            update_url: None,
-            send_logs: true,
-            install_id: None,
             start: StartSetting::default(),
-            game_dirs: BTreeMap::new(),
             character_ids: BTreeMap::new(),
-            motion: true,
-            scale: LauncherScale::default(),
         }
     }
 }
 
-impl LauncherConfig {
+impl<G: Default> Default for LauncherConfig<G> {
+    fn default() -> Self {
+        Self {
+            game_dir: None,
+            check_for_updates: true,
+            update_url: None,
+            send_logs: true,
+            install_id: None,
+            game_dirs: BTreeMap::new(),
+            motion: true,
+            scale: LauncherScale::default(),
+            game: G::default(),
+        }
+    }
+}
+
+impl<G> LauncherConfig<G> {
+    pub fn game_dir_for(&self, profile: &GameProfile) -> Option<&PathBuf> {
+        if game_of(profile).game_dir_in_legacy_config_field() {
+            self.game_dir.as_ref()
+        } else {
+            self.game_dirs.get(profile.game_id)
+        }
+    }
+
+    pub fn set_game_dir_for(&mut self, profile: &GameProfile, dir: Option<PathBuf>) {
+        if game_of(profile).game_dir_in_legacy_config_field() {
+            self.game_dir = dir;
+        } else if let Some(dir) = dir {
+            self.game_dirs.insert(profile.game_id.to_owned(), dir);
+        } else {
+            self.game_dirs.remove(profile.game_id);
+        }
+    }
+}
+
+impl<G: GameSettings> LauncherConfig<G> {
     pub fn parse(text: &str) -> Self {
         toml::from_str(text).unwrap_or_default()
     }
@@ -93,6 +131,21 @@ impl LauncherConfig {
         toml::to_string(self).unwrap_or_default()
     }
 
+    pub fn load(path: &Path) -> Self {
+        std::fs::read_to_string(path)
+            .map(|text| Self::parse(&text))
+            .unwrap_or_default()
+    }
+
+    pub fn save(&self, path: &Path) -> std::io::Result<()> {
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(path, self.render())
+    }
+}
+
+impl NierSettings {
     pub fn player_settings(&self, force_keep_running: bool) -> PlayerSettings {
         PlayerSettings {
             keep_running: self.keep_running || force_keep_running,
@@ -132,37 +185,6 @@ impl LauncherConfig {
         }
         self.character_ids.insert(game_id.to_owned(), id.to_owned());
         true
-    }
-
-    pub fn load(path: &Path) -> Self {
-        std::fs::read_to_string(path)
-            .map(|text| Self::parse(&text))
-            .unwrap_or_default()
-    }
-
-    pub fn game_dir_for(&self, profile: &GameProfile) -> Option<&PathBuf> {
-        if game_of(profile).game_dir_in_legacy_config_field() {
-            self.game_dir.as_ref()
-        } else {
-            self.game_dirs.get(profile.game_id)
-        }
-    }
-
-    pub fn set_game_dir_for(&mut self, profile: &GameProfile, dir: Option<PathBuf>) {
-        if game_of(profile).game_dir_in_legacy_config_field() {
-            self.game_dir = dir;
-        } else if let Some(dir) = dir {
-            self.game_dirs.insert(profile.game_id.to_owned(), dir);
-        } else {
-            self.game_dirs.remove(profile.game_id);
-        }
-    }
-
-    pub fn save(&self, path: &Path) -> std::io::Result<()> {
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)?;
-        }
-        std::fs::write(path, self.render())
     }
 }
 

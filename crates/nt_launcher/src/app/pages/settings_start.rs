@@ -12,7 +12,7 @@ const LAST_START_SLOT: u8 = 3;
 pub(super) fn draw_start_section(ui: &mut Ui, launcher: &mut Launcher) {
     section_heading(ui, "Start", Some("Testing"));
     ui.add_space(HEADING_TO_OPTIONS_PX);
-    let mut start = launcher.config.start;
+    let mut start = launcher.config.game.start;
     let at = START_CHOICES
         .iter()
         .position(|choice| *choice == start.choice)

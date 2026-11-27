@@ -18,7 +18,7 @@ use crate::app::{
 };
 use crate::app::{CoopSaveMenu, Screen};
 use crate::config::data_dir;
-use crate::config::{ConfigRole, LauncherConfig, config_path, process_config_home};
+use crate::config::{ConfigRole, LauncherConfig, NierSettings, config_path, process_config_home};
 use crate::game_link::{
     StartSetting, clear_boot, clear_link, write_boot, write_character, write_coop_save_file,
     write_dev_switches, write_link, write_log, write_new_game, write_settings, write_start,
@@ -148,7 +148,7 @@ pub struct Launcher {
 impl Launcher {
     pub fn load() -> Self {
         let config = config_path()
-            .map(|path| LauncherConfig::load(&path))
+            .map(|path| LauncherConfig::<NierSettings>::load(&path))
             .unwrap_or_default();
         let log_writer = logs_dir()
             .and_then(|dir| LogWriter::start(&dir, LAUNCHER_LOG_BEFORE_ROLE, BUILD_COMMIT).ok());
@@ -166,6 +166,7 @@ impl Launcher {
             .map(|dir| dir.display().to_string())
             .unwrap_or_default();
         let new_game_name = config
+            .game
             .player_name
             .clone()
             .unwrap_or_else(|| DEFAULT_PLAYER_NAME.to_owned());
@@ -467,14 +468,15 @@ impl Launcher {
     }
 
     pub fn set_start(&mut self, start: StartSetting) {
-        if self.config.start != start {
-            self.config.start = start;
+        if self.config.game.start != start {
+            self.config.game.start = start;
             self.save_config();
         }
     }
 
     fn wanted_character_id(&self) -> Option<&str> {
         self.config
+            .game
             .character_ids
             .get(self.profile.game_id)
             .map(String::as_str)
@@ -487,7 +489,7 @@ impl Launcher {
     }
 
     pub fn set_character_id(&mut self, id: &str) {
-        if self.config.set_character_id(self.profile.game_id, id) {
+        if self.config.game.set_character_id(self.profile.game_id, id) {
             self.log.push(format!("lobby: you picked character {id}"));
             self.save_config();
         }
@@ -495,6 +497,7 @@ impl Launcher {
 
     pub fn player_name(&self) -> String {
         self.config
+            .game
             .player_name
             .clone()
             .unwrap_or_else(|| DEFAULT_PLAYER_NAME.to_owned())
@@ -576,14 +579,14 @@ impl Launcher {
             self.feed_seat_rounds(event, net);
             match event {
                 LauncherEvent::GameChangedSettings { settings } => {
-                    self.config.take_player_settings(*settings);
+                    self.config.game.take_player_settings(*settings);
                     self.apply_settings();
                 }
                 LauncherEvent::SessionOptionsChanged { options } if self.link.guest => {
                     self.host_options_seen = Some(*options);
                 }
                 LauncherEvent::SessionOptionsChanged { options } => {
-                    self.config.take_session_options(*options);
+                    self.config.game.take_session_options(*options);
                     self.apply_settings();
                 }
                 LauncherEvent::OwnGameReadiness { readiness } => self.own_readiness = *readiness,
@@ -1047,7 +1050,7 @@ impl Launcher {
 
     pub fn launch_start(&self) -> StartSetting {
         launch_start(
-            self.config.start,
+            self.config.game.start,
             self.profile.support.hook_runs_the_campaign_start,
             self.lobby_mode,
             current_mode(self.profile, self.link.rules).is_none_or(|mode| mode.is_campaign()),
@@ -1069,7 +1072,7 @@ impl Launcher {
                 "starting a new co-op game in slot {} as {name}",
                 slot_label(*slot)
             ));
-            self.config.player_name = Some(name.clone());
+            self.config.game.player_name = Some(name.clone());
             self.save_config();
         }
         Some(resolved)
@@ -1108,7 +1111,7 @@ impl Launcher {
     }
 
     pub fn player_settings(&self) -> PlayerSettings {
-        self.config.player_settings(crate::DEV_BUILD)
+        self.config.game.player_settings(crate::DEV_BUILD)
     }
 
     pub fn apply_settings(&mut self) {
@@ -1124,7 +1127,7 @@ impl Launcher {
             game.profile,
             &game.game_dir,
             &self.player_settings(),
-            &self.config.session_options(),
+            &self.config.game.session_options(),
         ) {
             self.log
                 .push(format!("could not write the game settings: {error}"));

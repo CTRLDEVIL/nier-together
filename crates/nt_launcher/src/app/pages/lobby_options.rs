@@ -14,7 +14,7 @@ const HEADING_TO_OPTIONS_GAP_PX: f32 = 8.0;
 pub(super) fn draw_lobby_options(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
     let editable = lobby_permissions(launcher.link.guest).change_options;
     let mut options = if editable {
-        launcher.config.session_options()
+        launcher.config.game.session_options()
     } else {
         launcher.host_options_seen.unwrap_or_default()
     };
@@ -22,9 +22,9 @@ pub(super) fn draw_lobby_options(ui: &mut Ui, launcher: &mut Launcher, forms: &m
     ui.add_space(HEADING_TO_OPTIONS_GAP_PX);
     let changed = draw_option_lines(ui, &mut options, editable);
     if changed && editable {
-        launcher.config.take_session_options(options);
+        launcher.config.game.take_session_options(options);
         launcher.apply_settings();
-        forms.session_options = launcher.config.session_options();
+        forms.session_options = launcher.config.game.session_options();
         forms.push_session_options();
     }
 }

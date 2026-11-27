@@ -3,7 +3,7 @@ use std::net::TcpListener;
 use std::sync::mpsc;
 use std::thread::JoinHandle;
 
-use nt_launcher::config::LauncherConfig;
+type LauncherConfig = nt_launcher::config::LauncherConfig<nt_launcher::config::NierSettings>;
 use nt_launcher::logs::{
     UploadJob, UploadOutcome, gzip_bundle_of, list_log_entries, put_logs, read_sent_marker,
     run_upload, write_sent_marker,

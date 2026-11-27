@@ -9,7 +9,7 @@ pub use kindred_launcher_core::config::{
     plan_folder_move,
 };
 pub use paths::{cache_dir, config_dir, config_path, data_dir};
-pub use store::LauncherConfig;
+pub use store::{GameSettings, LauncherConfig, NierSettings};
 
 pub const APP_DIR_NAME: &str = "niertogether";
 pub const OLD_APP_DIR_NAMES: [&str; 2] = ["nier-coop", "replicant-coop"];

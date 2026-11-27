@@ -5,6 +5,10 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, Color32, ColorImage, UiBuilder, vec2};
 use egui_kittest::Harness;
 use egui_kittest::wgpu::WgpuTestRenderer;
+use kindred_net::{
+    AddressKind, AddressReach, IrohConfig, IrohTransport, LOCAL_LOOKUP_PORT, LinkProgress,
+    LookupMeans, PathRoute, ProgressEntry, Transport,
+};
 use nt_launcher::app::{
     ConsoleRun, JoinDialog, Launcher, NetForms, Screen, Tab, UpdateState, apply_launcher_look,
     copy_line_id, draw, draw_parts_sheet, fixture_campaign_card, fixture_card_without_seat,
@@ -23,10 +27,6 @@ use nt_launcher_core::{
     ALL_PROFILES, AUTOMATA, CO_OP_CAMPAIGN, ConsoleClock, ConsoleTask, FREE_ROAM, FREE_ROAM_MODE,
     GameProfile, INVALID_TICKET_TEXT, LauncherScale, REPLICANT, SessionEndCause, banner_facts,
     judge_rejection_text, map_banner_path, rules_with_map,
-};
-use kindred_net::{
-    AddressKind, AddressReach, IrohConfig, IrohTransport, LOCAL_LOOKUP_PORT, LinkProgress,
-    LookupMeans, PathRoute, ProgressEntry, Transport,
 };
 use replicant_proto::{
     CampaignCard, GameReadiness, PartnerBody, RejectReason, SaveSummary, SecondSeatCard,

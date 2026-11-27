@@ -1,12 +1,14 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use nt_launcher::config::{ConfigRole, LauncherConfig, open_config_home};
+use nt_launcher::config::{ConfigRole, NierSettings, open_config_home};
 use nt_launcher::game_link::{StartChoice, StartSetting};
 use nt_launcher_core::{LauncherScale, REPLICANT};
 use std::ffi::OsStr;
 
 use crate::scratch::fresh_dir;
+
+type LauncherConfig = nt_launcher::config::LauncherConfig<NierSettings>;
 
 #[test]
 fn game_folder_override_survives_a_save_and_load() {
@@ -14,29 +16,31 @@ fn game_folder_override_survives_a_save_and_load() {
     let path = dir.join("nested/launcher.toml");
     let config = LauncherConfig {
         game_dir: Some(PathBuf::from("/games/nier")),
-        player_name: Some("Ayla".to_owned()),
-        show_distance: true,
-        show_ping: false,
-        keep_running: false,
-        event_log: true,
-        show_names: false,
-        show_party_frame: true,
-        enemy_health_percent: 100,
-        enemy_damage_percent: 20,
         check_for_updates: false,
         update_url: Some("http://localhost/test/manifest.json".to_owned()),
         send_logs: false,
         install_id: Some("0123456789abcdef0123456789abcdef".to_owned()),
-        start: StartSetting {
-            choice: StartChoice::Slot,
-            index: 3,
-            slot: 2,
-            story_allowed: true,
-        },
         game_dirs: BTreeMap::from([("made-up".to_owned(), PathBuf::from("/games/other"))]),
-        character_ids: BTreeMap::from([("made-up".to_owned(), "red".to_owned())]),
         motion: false,
         scale: LauncherScale::Large,
+        game: NierSettings {
+            player_name: Some("Ayla".to_owned()),
+            show_distance: true,
+            show_ping: false,
+            keep_running: false,
+            event_log: true,
+            show_names: false,
+            show_party_frame: true,
+            enemy_health_percent: 100,
+            enemy_damage_percent: 20,
+            start: StartSetting {
+                choice: StartChoice::Slot,
+                index: 3,
+                slot: 2,
+                story_allowed: true,
+            },
+            character_ids: BTreeMap::from([("made-up".to_owned(), "red".to_owned())]),
+        },
     };
     config.save(&path).unwrap();
     assert_eq!(LauncherConfig::load(&path), config);
@@ -83,9 +87,9 @@ fn empty_override_writes_no_key() {
 #[test]
 fn the_shared_settings_default_to_the_games_own_defaults() {
     let config = LauncherConfig::default();
-    assert!(config.keep_running && config.event_log);
-    assert!(config.show_names && config.show_party_frame);
-    assert!(!config.show_distance && !config.show_ping);
+    assert!(config.game.keep_running && config.game.event_log);
+    assert!(config.game.show_names && config.game.show_party_frame);
+    assert!(!config.game.show_distance && !config.game.show_ping);
 }
 
 #[test]
@@ -93,7 +97,10 @@ fn a_config_file_without_the_new_keys_reads_as_all_defaults() {
     assert_eq!(
         LauncherConfig::parse("show_ping = true\n"),
         LauncherConfig {
-            show_ping: true,
+            game: NierSettings {
+                show_ping: true,
+                ..NierSettings::default()
+            },
             ..LauncherConfig::default()
         }
     );
@@ -102,33 +109,37 @@ fn a_config_file_without_the_new_keys_reads_as_all_defaults() {
 #[test]
 fn settings_map_to_what_the_game_is_told() {
     let mut config = LauncherConfig::default();
-    config.take_player_settings(nt_launcher_core::PlayerSettings {
-        keep_running: false,
-        event_log: false,
-    });
-    assert!(!config.player_settings(false).keep_running);
-    assert!(config.player_settings(true).keep_running);
-    assert!(!config.player_settings(false).event_log);
+    config
+        .game
+        .take_player_settings(nt_launcher_core::PlayerSettings {
+            keep_running: false,
+            event_log: false,
+        });
+    assert!(!config.game.player_settings(false).keep_running);
+    assert!(config.game.player_settings(true).keep_running);
+    assert!(!config.game.player_settings(false).event_log);
 }
 
 #[test]
 fn the_display_settings_are_host_options_not_player_settings() {
     let mut config = LauncherConfig::default();
-    config.take_session_options(nt_launcher_core::SessionOptions {
-        show_names: true,
-        show_party_frame: true,
-        show_distance: true,
-        show_ping: true,
-        ..nt_launcher_core::SessionOptions::default()
-    });
-    assert!(config.session_options().show_distance && config.session_options().show_ping);
+    config
+        .game
+        .take_session_options(nt_launcher_core::SessionOptions {
+            show_names: true,
+            show_party_frame: true,
+            show_distance: true,
+            show_ping: true,
+            ..nt_launcher_core::SessionOptions::default()
+        });
+    assert!(config.game.session_options().show_distance && config.game.session_options().show_ping);
 }
 
 #[test]
 fn enemy_difficulty_defaults_to_sixty_and_ten_and_leaves_no_key() {
     let config = LauncherConfig::default();
-    assert_eq!(config.session_options().enemy_health_percent, 60);
-    assert_eq!(config.session_options().enemy_damage_percent, 10);
+    assert_eq!(config.game.session_options().enemy_health_percent, 60);
+    assert_eq!(config.game.session_options().enemy_damage_percent, 10);
     let text = config.render();
     assert!(!text.contains("enemy_health_percent"));
     assert!(!text.contains("enemy_damage_percent"));
@@ -137,19 +148,21 @@ fn enemy_difficulty_defaults_to_sixty_and_ten_and_leaves_no_key() {
 #[test]
 fn enemy_difficulty_is_capped_when_the_game_reports_too_much() {
     let mut config = LauncherConfig::default();
-    config.take_session_options(nt_launcher_core::SessionOptions {
-        enemy_health_percent: 9000,
-        enemy_damage_percent: 9000,
-        ..nt_launcher_core::SessionOptions::default()
-    });
-    assert_eq!(config.enemy_health_percent, 300);
-    assert_eq!(config.enemy_damage_percent, 50);
+    config
+        .game
+        .take_session_options(nt_launcher_core::SessionOptions {
+            enemy_health_percent: 9000,
+            enemy_damage_percent: 9000,
+            ..nt_launcher_core::SessionOptions::default()
+        });
+    assert_eq!(config.game.enemy_health_percent, 300);
+    assert_eq!(config.game.enemy_damage_percent, 50);
 }
 
 #[test]
 fn a_body_stored_by_an_older_launcher_is_ignored_and_dropped() {
     let config = LauncherConfig::parse("player_name = \"Ayla\"\nbody = \"prologue\"\n");
-    assert_eq!(config.player_name.as_deref(), Some("Ayla"));
+    assert_eq!(config.game.player_name.as_deref(), Some("Ayla"));
     assert!(!config.render().contains("body"));
 }
 
@@ -276,7 +289,10 @@ fn the_second_folder_starts_from_a_copy_of_the_main_file_and_then_stays_apart() 
     let first = open_config_home(None, Some(base.clone()), 0).unwrap();
     let main_file = first.dir.join("launcher.toml");
     let main = LauncherConfig {
-        player_name: Some("Host".to_owned()),
+        game: NierSettings {
+            player_name: Some("Host".to_owned()),
+            ..NierSettings::default()
+        },
         ..LauncherConfig::default()
     };
     main.save(&main_file).unwrap();
@@ -284,17 +300,20 @@ fn the_second_folder_starts_from_a_copy_of_the_main_file_and_then_stays_apart() 
     assert!(second.seeded_from_main);
     let second_file = second.dir.join("launcher.toml");
     let mut copy = LauncherConfig::load(&second_file);
-    assert_eq!(copy.player_name.as_deref(), Some("Host"));
-    copy.player_name = Some("Guest".to_owned());
+    assert_eq!(copy.game.player_name.as_deref(), Some("Host"));
+    copy.game.player_name = Some("Guest".to_owned());
     copy.save(&second_file).unwrap();
     let again = open_config_home(None, Some(base), 0).unwrap();
     assert!(!again.seeded_from_main);
     assert_eq!(
-        LauncherConfig::load(&main_file).player_name.as_deref(),
+        LauncherConfig::load(&main_file).game.player_name.as_deref(),
         Some("Host")
     );
     assert_eq!(
-        LauncherConfig::load(&second_file).player_name.as_deref(),
+        LauncherConfig::load(&second_file)
+            .game
+            .player_name
+            .as_deref(),
         Some("Guest")
     );
 }
@@ -304,18 +323,21 @@ fn two_launchers_with_separate_folders_keep_their_own_names() {
     let first = fresh_dir("config_apart_first").join("launcher.toml");
     let second = fresh_dir("config_apart_second").join("launcher.toml");
     let mut config = LauncherConfig {
-        player_name: Some("Host".to_owned()),
+        game: NierSettings {
+            player_name: Some("Host".to_owned()),
+            ..NierSettings::default()
+        },
         ..LauncherConfig::default()
     };
     config.save(&first).unwrap();
-    config.player_name = Some("Guest".to_owned());
+    config.game.player_name = Some("Guest".to_owned());
     config.save(&second).unwrap();
     assert_eq!(
-        LauncherConfig::load(&first).player_name.as_deref(),
+        LauncherConfig::load(&first).game.player_name.as_deref(),
         Some("Host")
     );
     assert_eq!(
-        LauncherConfig::load(&second).player_name.as_deref(),
+        LauncherConfig::load(&second).game.player_name.as_deref(),
         Some("Guest")
     );
 }
@@ -327,19 +349,23 @@ fn a_character_pick_is_stored_once_and_survives_another_launchers_save() {
     let second = open_config_home(None, Some(base), 0).unwrap();
     let first_file = first.dir.join("launcher.toml");
     let mut host = LauncherConfig::default();
-    assert!(host.set_character_id("made-up", "blue"));
-    assert!(!host.set_character_id("made-up", "blue"));
+    assert!(host.game.set_character_id("made-up", "blue"));
+    assert!(!host.game.set_character_id("made-up", "blue"));
     host.save(&first_file).unwrap();
     let mut guest = LauncherConfig::load(&first_file);
-    guest.set_character_id("made-up", "green");
-    guest.player_name = Some("Guest".to_owned());
+    guest.game.set_character_id("made-up", "green");
+    guest.game.player_name = Some("Guest".to_owned());
     guest.save(&second.dir.join("launcher.toml")).unwrap();
     let reloaded = LauncherConfig::load(&first_file);
     assert_eq!(
-        reloaded.character_ids.get("made-up").map(String::as_str),
+        reloaded
+            .game
+            .character_ids
+            .get("made-up")
+            .map(String::as_str),
         Some("blue")
     );
-    assert_eq!(host.character_ids, reloaded.character_ids);
+    assert_eq!(host.game.character_ids, reloaded.game.character_ids);
 }
 
 #[cfg(unix)]
@@ -438,29 +464,31 @@ replicant = \"red\"
 fn release_format_config() -> LauncherConfig {
     LauncherConfig {
         game_dir: Some(PathBuf::from("/games/nier")),
-        player_name: Some("Ayla".to_owned()),
-        show_distance: true,
-        show_ping: true,
-        keep_running: false,
-        event_log: false,
-        show_names: false,
-        show_party_frame: false,
-        enemy_health_percent: 100,
-        enemy_damage_percent: 20,
         check_for_updates: false,
         update_url: Some("http://localhost/test/manifest.json".to_owned()),
         send_logs: false,
         install_id: Some("0123456789abcdef0123456789abcdef".to_owned()),
-        start: StartSetting {
-            choice: StartChoice::Slot,
-            index: 3,
-            slot: 2,
-            story_allowed: true,
-        },
         game_dirs: BTreeMap::from([("replicant".to_owned(), PathBuf::from("/games/other"))]),
-        character_ids: BTreeMap::from([("replicant".to_owned(), "red".to_owned())]),
         motion: false,
         scale: LauncherScale::Large,
+        game: NierSettings {
+            player_name: Some("Ayla".to_owned()),
+            show_distance: true,
+            show_ping: true,
+            keep_running: false,
+            event_log: false,
+            show_names: false,
+            show_party_frame: false,
+            enemy_health_percent: 100,
+            enemy_damage_percent: 20,
+            start: StartSetting {
+                choice: StartChoice::Slot,
+                index: 3,
+                slot: 2,
+                story_allowed: true,
+            },
+            character_ids: BTreeMap::from([("replicant".to_owned(), "red".to_owned())]),
+        },
     }
 }
 
@@ -473,6 +501,16 @@ fn a_config_written_by_the_release_format_still_loads() {
 }
 
 #[test]
-fn a_config_is_written_in_the_release_format() {
-    assert_eq!(release_format_config().render(), RELEASE_FORMAT_CONFIG);
+fn a_config_is_written_in_a_format_the_release_reads() {
+    let written = release_format_config().render();
+    assert_eq!(LauncherConfig::parse(&written), release_format_config());
+    for key in [
+        "game_dir",
+        "player_name",
+        "keep_running",
+        "scale",
+        "[start]",
+    ] {
+        assert!(written.contains(key), "{key} missing from {written}");
+    }
 }

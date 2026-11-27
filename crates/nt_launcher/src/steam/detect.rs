@@ -6,6 +6,9 @@ use nt_launcher_core::GameProfile;
 use crate::config::LauncherConfig;
 use crate::steam::GameInstall;
 
-pub fn detect_game(profile: &'static GameProfile, config: &LauncherConfig) -> Option<GameInstall> {
+pub fn detect_game<G>(
+    profile: &'static GameProfile,
+    config: &LauncherConfig<G>,
+) -> Option<GameInstall> {
     detect_game_in_dir(profile, config.game_dir_for(profile).map(PathBuf::as_path))
 }

@@ -11,7 +11,7 @@ pub(super) fn draw_in_game_section(ui: &mut Ui, launcher: &mut Launcher, forms: 
     let mut changed = option_line(
         ui,
         "Keep running in the background",
-        &mut launcher.config.keep_running,
+        &mut launcher.config.game.keep_running,
         ControlLook::Editable,
         OptionNesting::Top,
     )
@@ -20,7 +20,7 @@ pub(super) fn draw_in_game_section(ui: &mut Ui, launcher: &mut Launcher, forms: 
     changed |= option_line(
         ui,
         "Show the event log",
-        &mut launcher.config.event_log,
+        &mut launcher.config.game.event_log,
         ControlLook::Editable,
         OptionNesting::Top,
     )

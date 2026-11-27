@@ -7,7 +7,7 @@ use crate::app::{
     WINDOW_HEIGHT, WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH, WINDOW_TITLE, WINDOW_WIDTH,
     apply_launcher_look, draw,
 };
-use crate::config::{LauncherConfig, config_path};
+use crate::config::{LauncherConfig, NierSettings, config_path};
 use crate::lobby::character_picked_in_lobby;
 use crate::net::{LauncherCore, LauncherNet, LobbyReady, StubNet};
 use kindred_net::IrohConfig;
@@ -57,7 +57,7 @@ impl LauncherApp {
         };
         let name_sent_to_core = launcher.effective_player_name();
         let game_id_sent_to_core = launcher.profile.game_id;
-        let session_options = launcher.config.session_options();
+        let session_options = launcher.config.game.session_options();
         if let Some(core) = &core {
             core.set_player_settings(launcher.player_settings());
             core.set_session_options(session_options);
@@ -145,7 +145,7 @@ impl eframe::App for LauncherApp {
             let events = core.drain_events();
             self.launcher.note_events(&events, &*self.forms.net);
             if !self.launcher.link.guest {
-                self.forms.session_options = self.launcher.config.session_options();
+                self.forms.session_options = self.launcher.config.game.session_options();
             }
             self.launcher.link = core.link_status();
             self.launcher.follow_the_hosts_kind();
@@ -215,7 +215,7 @@ fn scale_key_presses(input: &mut egui::InputState) -> (bool, bool) {
 
 fn stored_scale() -> LauncherScale {
     config_path()
-        .map(|path| LauncherConfig::load(&path).scale)
+        .map(|path| LauncherConfig::<NierSettings>::load(&path).scale)
         .unwrap_or_default()
 }
 

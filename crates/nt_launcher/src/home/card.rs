@@ -22,9 +22,9 @@ pub struct GameCard {
     pub exe_supported: bool,
 }
 
-pub fn build_card(
+pub fn build_card<G>(
     profile: &'static GameProfile,
-    config: &LauncherConfig,
+    config: &LauncherConfig<G>,
     ledger_file: Option<&Path>,
 ) -> GameCard {
     let install = detect_game(profile, config);

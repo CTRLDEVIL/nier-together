@@ -8,7 +8,7 @@ use crate::app::parts::{
 };
 use crate::app::style::{body_font, small_font};
 use crate::app::{Launcher, Screen};
-use crate::config::LauncherConfig;
+use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{GameCard, MapBannerStore};
 use crate::net::LinkStatus;
 use nt_launcher_core::{GameProfile, default_profile};
@@ -30,7 +30,7 @@ pub fn fixture_launcher(
     link: LinkStatus,
     screen: Screen,
 ) -> Launcher {
-    let mut launcher = Launcher::from_parts(LauncherConfig::default(), None);
+    let mut launcher = Launcher::from_parts(LauncherConfig::<NierSettings>::default(), None);
     launcher.profile = profile;
     let active = cards
         .iter()
