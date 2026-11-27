@@ -4,7 +4,6 @@ mod bridge;
 mod campaign_flow;
 mod config;
 mod coop_save_delete;
-mod copy_feedback;
 mod core;
 mod error;
 mod event;
@@ -12,7 +11,6 @@ mod launcher_game;
 mod launcher_net;
 mod launcher_scale;
 mod lobby_rules;
-mod motion;
 mod probe;
 mod profile;
 mod report;
@@ -56,7 +54,7 @@ pub use coop_save_delete::{
     coop_saves_in_whole_folder, delete_coop_saves, is_coop_save_name, keep_newest_deleted_folders,
     whole_coop_saves_folder,
 };
-pub use copy_feedback::{COPIED_HOLD_SECONDS, copied_shown};
+pub use kindred_launcher_core::copy_feedback::{COPIED_HOLD_SECONDS, copied_shown};
 pub use core::LauncherCore;
 pub use error::NetError;
 pub use event::{
@@ -87,7 +85,7 @@ pub use lobby_rules::{
     rules_with_map, scale_up_offered, session_end_log_line, start_allowed, start_button,
     ticket_check,
 };
-pub use motion::{
+pub use kindred_launcher_core::motion::{
     ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, METER_FOLLOW_MS, MotionClock, ROW_ART_BRIGHTEN_MS,
     SEAT_ENTER_MS, SEAT_FIRST_DELAY_MS, SEAT_STAGGER_MS, SECTION_ENTER_MS, SECTION_STAGGER_MS,
     SELECTION_SWEEP_MS, STATUS_INVERT_MS, Sweep, Transition, drift_offset_px,

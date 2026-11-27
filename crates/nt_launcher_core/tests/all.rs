@@ -10,8 +10,6 @@ mod bridge;
 mod campaign_flow;
 #[path = "coop_save_delete.rs"]
 mod coop_save_delete;
-#[path = "copy_feedback.rs"]
-mod copy_feedback;
 #[path = "followed_kind.rs"]
 mod followed_kind;
 #[path = "home_entry.rs"]
@@ -26,8 +24,6 @@ mod lobby_rules;
 mod map_pick;
 #[path = "members.rs"]
 mod members;
-#[path = "motion.rs"]
-mod motion;
 #[path = "options.rs"]
 mod options;
 #[path = "profiles.rs"]
