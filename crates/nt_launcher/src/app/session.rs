@@ -9,9 +9,9 @@ use nt_launcher_core::GameProfile;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SettingsSlot {
-    BelowGame,
-    BelowUpdates,
-    BelowWindow,
+    LeftEnd,
+    RightMiddle,
+    RightEnd,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

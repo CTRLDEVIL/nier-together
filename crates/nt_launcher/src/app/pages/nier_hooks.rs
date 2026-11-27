@@ -61,9 +61,9 @@ impl Session for NierSession {
 
     fn has_settings_extra(slot: SettingsSlot, launcher: &NierLauncher) -> bool {
         match slot {
-            SettingsSlot::BelowGame => true,
-            SettingsSlot::BelowUpdates => lobby_picks_character_id(launcher.profile),
-            SettingsSlot::BelowWindow => launcher.profile.support.saves,
+            SettingsSlot::LeftEnd => true,
+            SettingsSlot::RightMiddle => lobby_picks_character_id(launcher.profile),
+            SettingsSlot::RightEnd => launcher.profile.support.saves,
         }
     }
 
@@ -74,13 +74,13 @@ impl Session for NierSession {
         forms: &mut NetForms,
     ) {
         match slot {
-            SettingsSlot::BelowGame => {
+            SettingsSlot::LeftEnd => {
                 page_section(ui, 2, |ui| draw_in_game_section(ui, launcher, forms));
             }
-            SettingsSlot::BelowUpdates => {
+            SettingsSlot::RightMiddle => {
                 page_section(ui, 3, |ui| draw_start_section(ui, launcher));
             }
-            SettingsSlot::BelowWindow => {
+            SettingsSlot::RightEnd => {
                 page_section(ui, 5, |ui| draw_saves_section(ui, launcher));
             }
         }

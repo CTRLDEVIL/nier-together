@@ -35,9 +35,9 @@ pub(super) fn draw_settings<S: Session>(
             .show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 page_section(ui, 0, |ui| draw_game_section(ui, launcher));
-                if S::has_settings_extra(SettingsSlot::BelowGame, launcher) {
+                if S::has_settings_extra(SettingsSlot::LeftEnd, launcher) {
                     ui.add_space(SETTINGS_SECTION_GAP_PX);
-                    S::draw_settings_extra(SettingsSlot::BelowGame, ui, launcher, forms);
+                    S::draw_settings_extra(SettingsSlot::LeftEnd, ui, launcher, forms);
                 }
             });
     });
@@ -48,15 +48,15 @@ pub(super) fn draw_settings<S: Session>(
             .show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 page_section(ui, 1, |ui| draw_updates_section(ui, launcher));
-                if S::has_settings_extra(SettingsSlot::BelowUpdates, launcher) {
+                if S::has_settings_extra(SettingsSlot::RightMiddle, launcher) {
                     ui.add_space(SETTINGS_SECTION_GAP_PX);
-                    S::draw_settings_extra(SettingsSlot::BelowUpdates, ui, launcher, forms);
+                    S::draw_settings_extra(SettingsSlot::RightMiddle, ui, launcher, forms);
                 }
                 ui.add_space(SETTINGS_SECTION_GAP_PX);
                 page_section(ui, 4, |ui| draw_window_section(ui, launcher));
-                if S::has_settings_extra(SettingsSlot::BelowWindow, launcher) {
+                if S::has_settings_extra(SettingsSlot::RightEnd, launcher) {
                     ui.add_space(SETTINGS_SECTION_GAP_PX);
-                    S::draw_settings_extra(SettingsSlot::BelowWindow, ui, launcher, forms);
+                    S::draw_settings_extra(SettingsSlot::RightEnd, ui, launcher, forms);
                 }
             });
     });
