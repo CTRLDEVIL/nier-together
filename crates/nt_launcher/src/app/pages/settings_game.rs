@@ -7,8 +7,9 @@ use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, UpdateLineState, caps_label, copy_line, fact_line, field_line,
     line_button, section_heading, update_line,
 };
+use crate::app::session::Session;
 use crate::app::style::{body_font, small_font};
-use crate::app::{NierLauncher, UpdateState};
+use crate::app::{Launcher, UpdateState};
 use crate::install::ModStatus;
 
 const FOLDER_LINE_WIDTH_PX: f32 = 384.0;
@@ -23,7 +24,7 @@ const FOLDER_EDITOR_SALT: &str = "settings-folder-editor";
 const BUILD_PATH_MAX_CHARS: usize = 52;
 const BUILD_PATH_HEAD_CHARS: usize = 16;
 
-pub(super) fn draw_game_section(ui: &mut Ui, launcher: &mut NierLauncher) {
+pub(super) fn draw_game_section<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     section_heading(ui, "Game", None);
     ui.add_space(FACTS_TOP_GAP_PX);
     let editor_id = Id::unique(FOLDER_EDITOR_SALT);
@@ -40,7 +41,7 @@ pub(super) fn draw_game_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     }
 }
 
-fn draw_folder(ui: &mut Ui, launcher: &mut NierLauncher, editing: bool) {
+fn draw_folder<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>, editing: bool) {
     let shown = launcher.game.as_ref().map(|game| game.game_dir.clone());
     let found = launcher
         .game
@@ -168,7 +169,7 @@ fn folder_two_lines(full: &str) -> String {
     }
 }
 
-fn draw_mod_facts(ui: &mut Ui, launcher: &mut NierLauncher) {
+fn draw_mod_facts<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let (mod_text, mod_ink) = mod_line(launcher);
     fact_line(ui, "Mod", ink_muted(), |ui| {
         fact_text(ui, mod_text, body_font(), mod_ink);
@@ -229,7 +230,7 @@ fn draw_mod_facts(ui: &mut Ui, launcher: &mut NierLauncher) {
     });
 }
 
-fn mod_line(launcher: &NierLauncher) -> (String, Color32) {
+fn mod_line<S: Session>(launcher: &Launcher<S>) -> (String, Color32) {
     if !launcher.profile.support.install {
         return ("Not built yet".to_owned(), ink_muted());
     }
@@ -255,7 +256,7 @@ fn with_build(state: &str, build: Option<&str>) -> String {
     }
 }
 
-fn installed_build(launcher: &NierLauncher) -> Option<&str> {
+fn installed_build<S: Session>(launcher: &Launcher<S>) -> Option<&str> {
     launcher
         .cards
         .iter()
@@ -263,7 +264,7 @@ fn installed_build(launcher: &NierLauncher) -> Option<&str> {
         .and_then(|card| card.installed_build.as_deref())
 }
 
-fn ready_build(launcher: &NierLauncher) -> Option<&str> {
+fn ready_build<S: Session>(launcher: &Launcher<S>) -> Option<&str> {
     launcher
         .cards
         .iter()
@@ -271,12 +272,9 @@ fn ready_build(launcher: &NierLauncher) -> Option<&str> {
         .and_then(|card| card.ready_build.as_deref())
 }
 
-fn process_line(launcher: &NierLauncher) -> (&'static str, Color32) {
-    match (
-        launcher.session.own_game_running,
-        launcher.session.link.game_linked,
-        launcher.any_game_running,
-    ) {
+fn process_line<S: Session>(launcher: &Launcher<S>) -> (&'static str, Color32) {
+    let own = S::own_game_state(launcher);
+    match (own.running, own.linked, launcher.any_game_running) {
         (true, true, _) => ("Running, linked to the launcher", ink()),
         (true, false, _) => ("Running, not linked yet", not_ready()),
         (false, _, true) => ("Another copy of the game is running", not_ready()),
@@ -284,7 +282,7 @@ fn process_line(launcher: &NierLauncher) -> (&'static str, Color32) {
     }
 }
 
-fn draw_buttons(ui: &mut Ui, launcher: &mut NierLauncher, found: bool) -> bool {
+fn draw_buttons<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>, found: bool) -> bool {
     let ctx = ui.ctx().clone();
     let has_game = launcher.game.is_some();
     let can_install = launcher.profile.support.install;

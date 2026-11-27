@@ -2,6 +2,7 @@ use eframe::egui::{Context, Rect, Ui};
 
 use nt_launcher_core::{ALL_PROFILES, GameProfile, default_profile};
 
+use crate::app::motion::page_section;
 use crate::app::pages::boot_console::draw_boot_console;
 use crate::app::pages::continue_game::draw_continue;
 use crate::app::pages::delete_saves_menu::draw_delete_saves_menu;
@@ -15,12 +16,16 @@ use crate::app::pages::nier_tabs::{
 };
 use crate::app::pages::scale_up_dialog::draw_scale_up_dialog;
 use crate::app::pages::settings::draw_settings;
+use crate::app::pages::settings_in_game::draw_in_game_section;
+use crate::app::pages::settings_saves::draw_saves_section;
+use crate::app::pages::settings_start::draw_start_section;
 use crate::app::pages::ticket_dialog::draw_ticket_dialog;
 use crate::app::pages::top_bar::draw_top_bar;
-use crate::app::session::Session;
+use crate::app::session::{OwnGameState, Session, SettingsSlot};
 use crate::app::{NetForms, NierLauncher, NierSession, Screen};
 use crate::config::{LauncherConfig, NierSettings};
 use crate::home::GameCard;
+use crate::lobby::lobby_picks_character_id;
 
 impl Session for NierSession {
     type Settings = NierSettings;
@@ -41,6 +46,44 @@ impl Session for NierSession {
 
     fn player_name(launcher: &NierLauncher) -> String {
         launcher.effective_player_name()
+    }
+
+    fn own_game_state(launcher: &NierLauncher) -> OwnGameState {
+        OwnGameState {
+            running: launcher.session.own_game_running,
+            linked: launcher.session.link.game_linked,
+        }
+    }
+
+    fn apply_settings(launcher: &mut NierLauncher) {
+        launcher.apply_settings();
+    }
+
+    fn has_settings_extra(slot: SettingsSlot, launcher: &NierLauncher) -> bool {
+        match slot {
+            SettingsSlot::BelowGame => true,
+            SettingsSlot::BelowUpdates => lobby_picks_character_id(launcher.profile),
+            SettingsSlot::BelowWindow => launcher.profile.support.saves,
+        }
+    }
+
+    fn draw_settings_extra(
+        slot: SettingsSlot,
+        ui: &mut Ui,
+        launcher: &mut NierLauncher,
+        forms: &mut NetForms,
+    ) {
+        match slot {
+            SettingsSlot::BelowGame => {
+                page_section(ui, 2, |ui| draw_in_game_section(ui, launcher, forms));
+            }
+            SettingsSlot::BelowUpdates => {
+                page_section(ui, 3, |ui| draw_start_section(ui, launcher));
+            }
+            SettingsSlot::BelowWindow => {
+                page_section(ui, 5, |ui| draw_saves_section(ui, launcher));
+            }
+        }
     }
 
     fn game_switch_allowed(&self) -> bool {

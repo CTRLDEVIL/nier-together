@@ -5,8 +5,9 @@ use crate::app::parts::{
     ControlLook, LINE_BUTTON_HEIGHT_PX, LineTone, OptionNesting, UpdateLineState, ValueLettering,
     field_line, line_button, option_line, section_heading, update_line, value_line,
 };
+use crate::app::session::Session;
 use crate::app::style::body_font;
-use crate::app::{NierLauncher, UpdateState};
+use crate::app::{Launcher, UpdateState};
 use crate::update::{BUILD_COMMIT, own_channel_label, short_commit};
 
 const HEADING_TO_OPTIONS_PX: f32 = 8.0;
@@ -21,7 +22,7 @@ const STATE_TOP_GAP_PX: f32 = 10.0;
 const UPDATE_LINE_INSET_PX: f32 = 12.0;
 const UPDATE_LINE_WIDTH_PX: f32 = 384.0;
 
-pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut NierLauncher) {
+pub(super) fn draw_updates_section<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     section_heading(ui, "Updates", None);
     ui.add_space(HEADING_TO_OPTIONS_PX);
     let version = format!(
@@ -58,7 +59,7 @@ pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     )
     .changed()
     {
-        launcher.apply_settings();
+        S::apply_settings(launcher);
     }
     draw_server_line(ui, launcher);
     let logs_look = if has_server && launcher.log_upload_available() {
@@ -75,14 +76,14 @@ pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     )
     .changed()
     {
-        launcher.apply_settings();
+        S::apply_settings(launcher);
     }
     ui.add_space(BUTTONS_TOP_GAP_PX);
     draw_update_buttons(ui, launcher);
     draw_update_state(ui, launcher);
 }
 
-fn draw_server_line(ui: &mut Ui, launcher: &mut NierLauncher) {
+fn draw_server_line<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let (rect, _) = ui.allocate_exact_size(
         vec2(ui.available_width(), SERVER_LINE_HEIGHT_PX),
         Sense::hover(),
@@ -120,12 +121,12 @@ fn draw_server_line(ui: &mut Ui, launcher: &mut NierLauncher) {
     if changed {
         let trimmed = server_text.trim().to_owned();
         launcher.config.update_url = (!trimmed.is_empty()).then_some(trimmed);
-        launcher.apply_settings();
+        S::apply_settings(launcher);
     }
     launcher.updater.server_text = Some(server_text);
 }
 
-fn draw_update_buttons(ui: &mut Ui, launcher: &mut NierLauncher) {
+fn draw_update_buttons<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let ctx = ui.ctx().clone();
     let checking = matches!(
         launcher.updater.state,
@@ -150,7 +151,7 @@ fn draw_update_buttons(ui: &mut Ui, launcher: &mut NierLauncher) {
     });
 }
 
-fn draw_update_state(ui: &mut Ui, launcher: &mut NierLauncher) {
+fn draw_update_state<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let control = match &launcher.updater.state {
         UpdateState::Available(update) => Some((
             format!("Update ready: {}", short_commit(&update.manifest.commit)),
