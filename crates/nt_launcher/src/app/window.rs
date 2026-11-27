@@ -3,8 +3,8 @@ use std::sync::Arc;
 use eframe::egui;
 
 use crate::app::{
-    Launcher, NetForms, RESTART_TAB_ARGUMENT, RESTART_UPDATED_ARGUMENT, Screen, Tab, UpdateState,
-    WINDOW_HEIGHT, WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH, WINDOW_TITLE, WINDOW_WIDTH,
+    NetForms, NierLauncher, RESTART_TAB_ARGUMENT, RESTART_UPDATED_ARGUMENT, Screen, Tab,
+    UpdateState, WINDOW_HEIGHT, WINDOW_MIN_HEIGHT, WINDOW_MIN_WIDTH, WINDOW_TITLE, WINDOW_WIDTH,
     apply_launcher_look, draw,
 };
 use crate::config::{LauncherConfig, NierSettings, config_path};
@@ -18,10 +18,9 @@ const APP_ID: &str = "niertogether";
 const EVENT_REPAINT_MILLIS: u64 = 250;
 
 struct LauncherApp {
-    launcher: Launcher,
+    launcher: NierLauncher,
     forms: NetForms,
     core: Option<Arc<LauncherCore>>,
-    tab: Tab,
     name_sent_to_core: String,
     game_id_sent_to_core: &'static str,
     lobby_sent: Option<LobbyReady>,
@@ -33,7 +32,7 @@ struct LauncherApp {
 
 impl LauncherApp {
     fn start() -> Self {
-        let mut launcher = Launcher::load();
+        let mut launcher = NierLauncher::load();
         let (tab, restart_screen, updated_to, restarted_into_tab) = restart_arguments();
         if restarted_into_tab {
             launcher.open_game(default_profile());
@@ -63,7 +62,7 @@ impl LauncherApp {
             core.set_session_options(session_options);
         }
         let launcher_scale_at_start = launcher.config.scale;
-        launcher.link_port = core.as_ref().map(|core| core.link_port());
+        launcher.session.link_port = core.as_ref().map(|core| core.link_port());
         let net: Arc<dyn LauncherNet> = match &core {
             Some(core) => core.clone(),
             None => Arc::new(StubNet),
@@ -72,11 +71,11 @@ impl LauncherApp {
             launcher,
             forms: {
                 let mut forms = NetForms::new(net);
+                forms.tab = tab;
                 forms.session_options = session_options;
                 forms
             },
             core,
-            tab,
             name_sent_to_core,
             game_id_sent_to_core,
             lobby_sent: None,
@@ -144,10 +143,10 @@ impl eframe::App for LauncherApp {
             }
             let events = core.drain_events();
             self.launcher.note_events(&events, &*self.forms.net);
-            if !self.launcher.link.guest {
+            if !self.launcher.session.link.guest {
                 self.forms.session_options = self.launcher.config.game.session_options();
             }
-            self.launcher.link = core.link_status();
+            self.launcher.session.link = core.link_status();
             self.launcher.follow_the_hosts_kind();
         }
         self.launcher.step_seat_round(&*self.forms.net, now);
@@ -156,15 +155,17 @@ impl eframe::App for LauncherApp {
             self.forms.net.send_lobby_ready(ready);
             self.lobby_sent = Some(ready);
         }
-        if self.launcher.link.guest {
+        if self.launcher.session.link.guest {
             let body = self.launcher.own_lobby_body();
             if self.body_sent != Some(body) {
                 self.forms.net.send_lobby_body(body);
                 self.body_sent = Some(body);
             }
         }
-        if character_picked_in_lobby(self.launcher.profile, self.launcher.link.rules)
-            && let Some(index) = self.launcher.own_character_index(self.launcher.link.guest)
+        if character_picked_in_lobby(self.launcher.profile, self.launcher.session.link.rules)
+            && let Some(index) = self
+                .launcher
+                .own_character_index(self.launcher.session.link.guest)
             && self.character_sent != Some(index)
         {
             self.forms.net.send_lobby_character(index);
@@ -173,7 +174,7 @@ impl eframe::App for LauncherApp {
         if self.launcher.take_quit_request() {
             self.forms.net.ask_game_to_quit();
         }
-        draw(ui, &mut self.tab, &mut self.launcher, &mut self.forms);
+        draw(ui, &mut self.launcher, &mut self.forms);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

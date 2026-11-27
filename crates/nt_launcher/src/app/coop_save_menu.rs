@@ -6,7 +6,7 @@ use nt_launcher_core::{
     coop_saves_in_whole_folder, delete_coop_saves,
 };
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::install::game_running;
 use crate::saves::{
     BACKUP_FOLDER, backup_root, format_stamp, save_dir, save_folders, whole_coop_saves_dir,
@@ -22,12 +22,12 @@ pub struct CoopSaveMenu {
     pub confirming: bool,
 }
 
-impl Launcher {
+impl NierLauncher {
     pub fn open_coop_save_menu(&mut self, profile: &'static GameProfile, anchor: Pos2) {
         let coop_saves = self
             .coop_saves_of(profile)
             .map_or(0, |(_, saves)| saves.len());
-        self.coop_save_menu = Some(CoopSaveMenu {
+        self.session.coop_save_menu = Some(CoopSaveMenu {
             profile,
             anchor,
             coop_saves,
@@ -37,7 +37,7 @@ impl Launcher {
 
     /// What the open menu offers now; `lobby_open` is whether a lobby of the menu's game is open.
     pub fn coop_save_menu_offer(&self, lobby_open: bool) -> Option<CoopSaveDeleteOffer> {
-        let menu = self.coop_save_menu.as_ref()?;
+        let menu = self.session.coop_save_menu.as_ref()?;
         let running = self.any_game_running && menu.profile.game_id == self.profile.game_id;
         Some(coop_save_delete_offer(menu.coop_saves, running, lobby_open))
     }
@@ -45,7 +45,7 @@ impl Launcher {
     /// Deletes the game's co-op saves if that is allowed now, checking again what is there and whether the
     /// game runs, and logs what happened.
     pub fn delete_coop_saves_of(&mut self, profile: &'static GameProfile, lobby_open: bool) {
-        self.coop_save_menu = None;
+        self.session.coop_save_menu = None;
         let (save_dir, saves) = self.coop_saves_of(profile).unwrap_or_default();
         let offer = coop_save_delete_offer(saves.len(), game_running(profile), lobby_open);
         if let Some(refusal) = offer.refusal_line() {

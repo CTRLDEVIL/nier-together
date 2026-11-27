@@ -1,18 +1,17 @@
 use eframe::egui::{self, Rect, Ui, UiBuilder, vec2};
 
+use crate::app::Launcher;
 use crate::app::motion::page_section;
-use crate::app::pages::game_row::draw_game_row;
-use crate::app::pages::lobby::session_open;
 use crate::app::parts::{DOUBLE_RULE_HEIGHT_PX, double_rule};
-use crate::app::{Launcher, NetForms, Tab};
+use crate::app::session::Session;
 
 const ROW_TO_RULE_GAP_PX: f32 = 8.0;
 const HOME_BOTTOM_EXTRA_GAP_PX: f32 = 12.0;
 const MIN_ROW_HEIGHT_PX: f32 = 300.0;
 const MIN_ROWS_SHARING_THE_PAGE: f32 = 2.0;
 
-pub(super) fn draw_home(ui: &mut Ui, tab: &mut Tab, launcher: &mut Launcher, forms: &mut NetForms) {
-    let switch_locked = !launcher.can_switch_game() || session_open(forms);
+pub(super) fn draw_home<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>, forms: &mut S::Forms) {
+    let switch_locked = S::home_switch_locked(launcher, forms);
     let cards = launcher.cards.clone();
     // A single row takes half of the page, not all of it.
     let count = (cards.len() as f32).max(MIN_ROWS_SHARING_THE_PAGE);
@@ -35,7 +34,7 @@ pub(super) fn draw_home(ui: &mut Ui, tab: &mut Tab, launcher: &mut Launcher, for
                 ui.scope_builder(UiBuilder::new().max_rect(rect), |ui| {
                     ui.set_min_size(rect.size());
                     page_section(ui, index, |ui| {
-                        draw_game_row(ui, rect, tab, launcher, forms, card, switch_locked);
+                        S::draw_home_row(ui, rect, launcher, forms, card, switch_locked);
                     });
                 });
             }

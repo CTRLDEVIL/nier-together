@@ -9,7 +9,7 @@ use crate::app::parts::{
     paint_square, spaced_job,
 };
 use crate::app::style::{CAPS_LETTER_SPACING_EM, caps_font, medium_family};
-use crate::app::{Launcher, game_look};
+use crate::app::{NierLauncher, game_look};
 
 pub(super) const CONSOLE_HEADING_HEIGHT_PX: f32 = 112.0;
 const BAR_HEIGHT_PX: f32 = 60.0;
@@ -33,7 +33,7 @@ pub(super) fn paint_console_heading(
     ui: &Ui,
     area: Rect,
     task: ConsoleTask,
-    launcher: &Launcher,
+    launcher: &NierLauncher,
     view: &ConsoleView,
     run_salt: u64,
 ) {

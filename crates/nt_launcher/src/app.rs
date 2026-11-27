@@ -14,7 +14,10 @@ mod log_upload;
 mod look;
 mod pages;
 pub use kindred_launcher::{motion, palette, parts, style, theme};
+mod nier_session;
+mod nier_state;
 mod screen;
+mod session;
 mod state;
 mod updates;
 mod window;
@@ -39,9 +42,12 @@ pub use kindred_ui_style::{GameLook, GameMark, TitleFace};
 pub use lobby_failure::LobbyFailure;
 pub use log_upload::LogUploader;
 pub use look::{apply_launcher_look, install_theme, launcher_visuals};
+pub use nier_session::{NierLauncher, NierSession};
+pub use nier_state::Role;
 pub use pages::{Tab, draw};
 pub use screen::Screen;
-pub use state::{Launcher, Role};
+pub use session::Session;
+pub use state::Launcher;
 pub use updates::{
     RESTART_TAB_ARGUMENT, RESTART_TAB_LOGS, RESTART_TAB_SETTINGS, RESTART_UPDATED_ARGUMENT,
     UpdateState, Updater,

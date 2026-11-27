@@ -7,7 +7,7 @@ use crate::app::pages::settings_saves::draw_saves_section;
 use crate::app::pages::settings_start::draw_start_section;
 use crate::app::pages::settings_updates::draw_updates_section;
 use crate::app::pages::settings_window::draw_window_section;
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 use crate::lobby::lobby_picks_character_id;
 
 const SETTINGS_LEFT_SHARE: f32 = 532.0 / 1084.0;
@@ -15,7 +15,7 @@ const SETTINGS_COLUMN_GAP_PX: f32 = 48.0;
 const SETTINGS_SECTION_GAP_PX: f32 = 34.0;
 const SETTINGS_TOP_GAP_PX: f32 = 4.0;
 
-pub(super) fn draw_settings(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_settings(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let whole = ui.max_rect();
     let left_width = (whole.width() - SETTINGS_COLUMN_GAP_PX) * SETTINGS_LEFT_SHARE;
     let top = whole.top() + SETTINGS_TOP_GAP_PX;

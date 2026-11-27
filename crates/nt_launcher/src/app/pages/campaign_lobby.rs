@@ -11,7 +11,7 @@ use crate::app::pages::mode_menu::draw_mode_menu;
 use crate::app::pages::newest_save_card::draw_newest_save_card;
 use crate::app::pages::player_seats::{SeatFacts, draw_player_seats};
 use crate::app::pages::save_menu::draw_save_menu;
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 use crate::net::NetState;
 
 const MODES_TO_OPTIONS_GAP_PX: f32 = 26.0;
@@ -32,7 +32,7 @@ pub(super) enum LobbyMenu {
 
 pub(super) fn draw_campaign_lobby(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     menu: LobbyMenu,
 ) {
@@ -53,8 +53,8 @@ pub(super) fn draw_campaign_lobby(
                 page_section(ui, 1, |ui| draw_lobby_options(ui, launcher, forms));
             });
     });
-    let campaign =
-        current_mode(launcher.profile, launcher.link.rules).is_none_or(|mode| mode.is_campaign());
+    let campaign = current_mode(launcher.profile, launcher.session.link.rules)
+        .is_none_or(|mode| mode.is_campaign());
     let state = forms.net.status().state;
     let peer_name = match &state {
         NetState::Connected { peer_name } => Some(peer_name.as_str()),

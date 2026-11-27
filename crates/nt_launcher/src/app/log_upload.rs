@@ -7,6 +7,7 @@ use nt_launcher_core::{
     upload_file_name, upload_url,
 };
 
+use crate::app::session::Session;
 use crate::app::{Launcher, Role, Task};
 use crate::logs::{
     UploadJob, UploadOutcome, list_log_entries, logs_dir, read_sent_marker, run_upload,
@@ -41,7 +42,7 @@ impl LogUploader {
     }
 }
 
-impl Launcher {
+impl<S: Session> Launcher<S> {
     pub fn log_upload_available(&self) -> bool {
         log_upload_offered(
             self.update_url().as_deref(),
@@ -154,7 +155,7 @@ impl Launcher {
             header: BundleHeader {
                 title_line: NIER_APP.log_bundle_title.to_owned(),
                 install_id,
-                player_name: self.effective_player_name(),
+                player_name: S::player_name(self),
                 game: game_id.to_owned(),
                 role: role.to_owned(),
                 build_commit: BUILD_COMMIT.to_owned(),

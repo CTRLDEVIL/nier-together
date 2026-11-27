@@ -6,6 +6,7 @@ use crate::app::palette::{hairline_strong, hover_wash, ink, ink_muted, ink_on_sa
 use crate::app::parts::{
     caps_galley, paint_in_two_inks, paint_sweep_fill, paint_triangle_left, spaced_job, text_control,
 };
+use crate::app::session::Session;
 use crate::app::style::light_family;
 use crate::app::{Launcher, Screen, Tab, WINDOW_TITLE, game_look};
 
@@ -31,7 +32,7 @@ const LOGS_LABEL: &str = "Logs";
 const LOGS_DIVIDER_GAP_PX: f32 = 22.0;
 const LOGS_DIVIDER_HEIGHT_PX: f32 = 28.0;
 
-pub(super) fn draw_home_bar(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_home_bar<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let rect = ui.max_rect();
     let middle = rect.center().y;
     let logs = caps_galley(ui.painter(), LOGS_LABEL, ink());
@@ -76,7 +77,7 @@ pub(super) fn draw_home_bar(ui: &mut Ui, launcher: &mut Launcher) {
     painter.galley(at, version, ink_muted());
 }
 
-pub(super) fn draw_logs_bar(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_logs_bar<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     let rect = ui.max_rect();
     let middle = rect.center().y;
     let back = back_button(ui, rect.left(), middle);
@@ -99,10 +100,10 @@ pub(super) fn draw_logs_bar(ui: &mut Ui, launcher: &mut Launcher) {
     );
 }
 
-pub(super) fn draw_top_bar(
+pub(super) fn draw_top_bar<S: Session>(
     ui: &mut Ui,
     tab: &mut Tab,
-    launcher: &mut Launcher,
+    launcher: &mut Launcher<S>,
     shown: &[(Tab, &str)],
 ) {
     let rect = ui.max_rect();

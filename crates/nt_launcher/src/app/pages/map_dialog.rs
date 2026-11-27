@@ -4,7 +4,7 @@ use nt_launcher_core::{current_map, map_pick_offered, rules_with_map};
 use crate::app::pages::dialog_frame::show_dialog;
 use crate::app::pages::map_banner::paint_map_banner;
 use crate::app::parts::{MenuValue, command_button, menu_row, section_heading};
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 
 const DIALOG_SIZE_PX: (f32, f32) = (840.0, 440.0);
 const DIALOG_PADDING_PX: f32 = 28.0;
@@ -22,9 +22,9 @@ const DONE_LABEL: &str = "Done";
 
 /// The host's map choice: every map on the left, the selected one's banner on the right. A pick reaches the
 /// guests at once.
-pub(super) fn draw_map_dialog(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
-    let rules = launcher.link.rules;
-    if !map_pick_offered(launcher.profile, rules, launcher.link.guest) {
+pub(super) fn draw_map_dialog(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
+    let rules = launcher.session.link.rules;
+    if !map_pick_offered(launcher.profile, rules, launcher.session.link.guest) {
         forms.map_dialog_open = false;
         return;
     }
@@ -37,7 +37,12 @@ pub(super) fn draw_map_dialog(ui: &mut Ui, launcher: &mut Launcher, forms: &mut 
     }
 }
 
-fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut NetForms) -> bool {
+fn draw_dialog(
+    ui: &mut Ui,
+    dialog: Rect,
+    launcher: &mut NierLauncher,
+    forms: &mut NetForms,
+) -> bool {
     let profile = launcher.profile;
     let inner = dialog.shrink(DIALOG_PADDING_PX);
     let heading = Rect::from_min_max(
@@ -53,7 +58,7 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
         pos2(inner.left(), body_top),
         pos2(inner.left() + LIST_WIDTH_PX, command_top),
     );
-    let current = current_map(profile, launcher.link.rules);
+    let current = current_map(profile, launcher.session.link.rules);
     let mut picked = None;
     ui.scope_builder(UiBuilder::new().max_rect(list), |ui| {
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -75,8 +80,9 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
         pos2(banner_left, body_top),
         pos2(inner.right(), body_top + banner_height),
     );
-    if let Some(map) = current_map(profile, launcher.link.rules) {
+    if let Some(map) = current_map(profile, launcher.session.link.rules) {
         let art = launcher
+            .session
             .map_banners
             .texture(ui.ctx(), profile.game_id, map.id);
         paint_map_banner(
@@ -97,12 +103,12 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
     .inner
 }
 
-fn pick_map(launcher: &mut Launcher, forms: &NetForms, index: u8) {
-    let Some(rules) = rules_with_map(launcher.profile, launcher.link.rules, index) else {
+fn pick_map(launcher: &mut NierLauncher, forms: &NetForms, index: u8) {
+    let Some(rules) = rules_with_map(launcher.profile, launcher.session.link.rules, index) else {
         return;
     };
     forms.net.set_rules(rules);
-    launcher.link.rules = rules;
+    launcher.session.link.rules = rules;
     if let Some(map) = current_map(launcher.profile, rules) {
         launcher
             .log

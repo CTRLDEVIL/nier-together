@@ -9,7 +9,7 @@ use crate::app::palette::{
     band, hairline_strong, hard_shadow, hatch_line, hover_wash, ink, ink_unavailable, not_ready,
 };
 use crate::app::parts::{caps_galley, paint_hatching};
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 
 const MENU_LAYER: &str = "coop-save-menu";
 const MENU_ENTRY_SALT: &str = "coop-save-menu-entry";
@@ -22,7 +22,7 @@ const CONFIRM_LABEL: &str = "Confirm delete";
 pub(super) fn open_on_right_click(
     ui: &Ui,
     row: Rect,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &NetForms,
     profile: &'static GameProfile,
 ) {
@@ -45,8 +45,8 @@ pub(super) fn open_on_right_click(
     }
 }
 
-pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut Launcher, forms: &NetForms) {
-    let Some(menu) = launcher.coop_save_menu.clone() else {
+pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut NierLauncher, forms: &NetForms) {
+    let Some(menu) = launcher.session.coop_save_menu.clone() else {
         return;
     };
     let lobby_open = lobby_open_for(launcher, forms, menu.profile);
@@ -95,10 +95,10 @@ pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut Launcher, forms
             chosen = draw_entry(ui, entry, menu.confirming, offer.allowed());
         });
     if escaped || pressed_outside {
-        launcher.coop_save_menu = None;
+        launcher.session.coop_save_menu = None;
     } else if chosen && menu.confirming {
         launcher.delete_coop_saves_of(menu.profile, lobby_open);
-    } else if chosen && let Some(open) = launcher.coop_save_menu.as_mut() {
+    } else if chosen && let Some(open) = launcher.session.coop_save_menu.as_mut() {
         open.confirming = true;
     }
 }
@@ -140,9 +140,9 @@ fn placed_inside(anchor: Pos2, size: eframe::egui::Vec2, whole: Rect) -> Pos2 {
     )
 }
 
-fn lobby_open_for(launcher: &Launcher, forms: &NetForms, profile: &GameProfile) -> bool {
+fn lobby_open_for(launcher: &NierLauncher, forms: &NetForms, profile: &GameProfile) -> bool {
     profile.game_id == launcher.profile.game_id
-        && (launcher.lobby_started
+        && (launcher.session.lobby_started
             || session_open(forms)
             || forms.hosting_pending()
             || forms.joining_pending())

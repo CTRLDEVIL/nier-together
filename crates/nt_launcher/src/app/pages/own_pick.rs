@@ -1,4 +1,4 @@
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::lobby::character_label_of;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,7 +27,7 @@ impl OwnPick {
     }
 }
 
-pub(super) fn character_pick(launcher: &Launcher, viewer_is_guest: bool) -> OwnPick {
+pub(super) fn character_pick(launcher: &NierLauncher, viewer_is_guest: bool) -> OwnPick {
     let own = launcher.own_character_id(viewer_is_guest);
     let mut choices: Vec<&'static str> = launcher
         .own_character_choices()
@@ -44,6 +44,6 @@ pub(super) fn character_pick(launcher: &Launcher, viewer_is_guest: bool) -> OwnP
     }
 }
 
-pub(super) fn apply_pick(launcher: &mut Launcher, id: &'static str) {
+pub(super) fn apply_pick(launcher: &mut NierLauncher, id: &'static str) {
     launcher.set_character_id(id);
 }

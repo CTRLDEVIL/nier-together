@@ -4,6 +4,7 @@ use crate::app::Launcher;
 use crate::app::motion::page_section;
 use crate::app::palette::{hairline, ink, ink_muted, ink_unavailable};
 use crate::app::parts::{LINE_BUTTON_HEIGHT_PX, LineTone, line_button, section_heading};
+use crate::app::session::Session;
 use crate::app::style::{body_font, small_font};
 
 const PAGE_TOP_GAP_PX: f32 = 4.0;
@@ -13,7 +14,7 @@ const COMMANDS_TO_LOG_GAP_PX: f32 = 22.0;
 const LOG_LINE_PADDING_PX: f32 = 6.0;
 const LOG_LINE_MIN_HEIGHT_PX: f32 = 30.0;
 
-pub(super) fn draw_logs(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_logs<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     ui.spacing_mut().item_spacing.y = 0.0;
     ui.add_space(PAGE_TOP_GAP_PX);
     page_section(ui, 0, |ui| draw_commands(ui, launcher));
@@ -21,7 +22,7 @@ pub(super) fn draw_logs(ui: &mut Ui, launcher: &mut Launcher) {
     page_section(ui, 1, |ui| draw_log(ui, launcher));
 }
 
-fn draw_log(ui: &mut Ui, launcher: &Launcher) {
+fn draw_log<S: Session>(ui: &mut Ui, launcher: &Launcher<S>) {
     let lines = launcher.log.len().to_string();
     section_heading(ui, "Launcher log", Some(&format!("{lines} lines")));
     ScrollArea::vertical()
@@ -39,7 +40,7 @@ fn draw_log(ui: &mut Ui, launcher: &Launcher) {
         });
 }
 
-fn draw_commands(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_commands<S: Session>(ui: &mut Ui, launcher: &mut Launcher<S>) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = BUTTON_GAP_PX;
         ui.add_space(SIDE_INSET_PX);

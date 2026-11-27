@@ -9,7 +9,7 @@ use crate::app::parts::{
     paint_double_rule,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{Launcher, NetForms, Screen};
+use crate::app::{NetForms, NierLauncher, Screen};
 use crate::net::NetState;
 
 const TICKET_LEFT_PX: f32 = 24.0;
@@ -39,7 +39,7 @@ enum TicketShown {
     Nothing,
 }
 
-pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let bar = ui.max_rect();
     ui.painter().rect_filled(bar, 0.0, band());
     paint_double_rule(ui.painter(), bar.x_range(), bar.top());
@@ -86,7 +86,7 @@ pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut N
 /// home.
 pub(super) fn draw_ended_lobby_bar(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     reason: &str,
 ) {
@@ -144,13 +144,13 @@ fn reason_slot(bar: Rect, actions_left: f32) -> Rect {
     )
 }
 
-fn ticket_shown(launcher: &Launcher, forms: &NetForms, state: &NetState) -> TicketShown {
+fn ticket_shown(launcher: &NierLauncher, forms: &NetForms, state: &NetState) -> TicketShown {
     match state {
         NetState::Idle | NetState::Failed(_) => TicketShown::Nothing,
         NetState::Joining => TicketShown::Nothing,
         NetState::Hosting { ticket } => TicketShown::Copy(ticket.clone()),
-        NetState::Connected { .. } if launcher.link.guest => TicketShown::Nothing,
-        NetState::Connected { .. } => match &launcher.link.ticket {
+        NetState::Connected { .. } if launcher.session.link.guest => TicketShown::Nothing,
+        NetState::Connected { .. } => match &launcher.session.link.ticket {
             Some(ticket) => TicketShown::Copy(ticket.clone()),
             None if !forms.join_ticket.trim().is_empty() => {
                 TicketShown::Copy(forms.join_ticket.trim().to_owned())
@@ -162,7 +162,7 @@ fn ticket_shown(launcher: &Launcher, forms: &NetForms, state: &NetState) -> Tick
 
 fn draw_actions(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     state: &NetState,
 ) -> f32 {
@@ -181,7 +181,7 @@ fn draw_actions(
             if leave.clicked() {
                 launcher.before_leaving(&*forms.net);
                 forms.leave();
-                launcher.lobby_started = false;
+                launcher.session.lobby_started = false;
                 launcher.screen = Screen::Home;
             }
             leave
@@ -191,10 +191,15 @@ fn draw_actions(
     last.rect.left()
 }
 
-fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) -> Response {
-    let guest = launcher.link.guest;
+fn draw_connected_actions(
+    ui: &mut Ui,
+    launcher: &mut NierLauncher,
+    forms: &mut NetForms,
+) -> Response {
+    let guest = launcher.session.link.guest;
     let own = launcher.own_lobby_ready();
     let others: Vec<bool> = launcher
+        .session
         .link
         .members
         .iter()
@@ -204,10 +209,10 @@ fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetF
         && start_allowed(StartInputs {
             connected: true,
             viewer_is_guest: guest,
-            already_started: launcher.lobby_started,
+            already_started: launcher.session.lobby_started,
             own_ready: own.ready,
             others_ready: &others,
-            rules: launcher.link.rules,
+            rules: launcher.session.link.rules,
         });
     let can_rejoin = launcher.can_relaunch_and_rejoin();
     let start_kind = start_button(guest, can_rejoin);
@@ -242,7 +247,7 @@ fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetF
     if leave.clicked() {
         launcher.before_leaving(&*forms.net);
         forms.leave();
-        launcher.lobby_started = false;
+        launcher.session.lobby_started = false;
         launcher.screen = Screen::Home;
     }
     leave

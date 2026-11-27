@@ -16,7 +16,7 @@ use crate::app::pages::roster_row::{
 use crate::app::pages::seat::SeatName;
 use crate::app::pages::seat_ledger::PingCell;
 use crate::app::pages::strip_map::draw_strip_map;
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 use crate::home::BannerArtState;
 use crate::lobby::{
     PlayerRole, PlayerStatus, body_label, character_id_at, character_label_of,
@@ -30,12 +30,12 @@ const ROSTER_COLUMN_GAP_PX: f32 = 16.0;
 const UNSEEN_CHARACTER_TEXT: &str = "-";
 
 /// The free roam lobby's right side: the art strip with your character, and the roster of every seat.
-pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let main = ui.max_rect();
-    let viewer_is_guest = launcher.link.guest;
+    let viewer_is_guest = launcher.session.link.guest;
     let own_seat = launcher.own_seat_name();
-    let party = 1 + launcher.link.members.len();
-    let max_players = launcher.link.rules.max_players;
+    let party = 1 + launcher.session.link.members.len();
+    let max_players = launcher.session.link.rules.max_players;
     page_section(ui, 1, |ui| players_heading(ui, party, max_players));
     let strip = Rect::from_min_max(
         pos2(
@@ -58,9 +58,10 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
         BannerArtState::Pending | BannerArtState::Missing => None,
     };
     let profile = launcher.profile;
-    let map = current_map(profile, launcher.link.rules);
+    let map = current_map(profile, launcher.session.link.rules);
     let map_banner = map.and_then(|map| {
         launcher
+            .session
             .map_banners
             .texture(ui.ctx(), profile.game_id, map.id)
     });
@@ -75,7 +76,7 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
     {
         apply_pick(launcher, pick);
     }
-    let may_pick_map = map_pick_offered(profile, launcher.link.rules, viewer_is_guest);
+    let may_pick_map = map_pick_offered(profile, launcher.session.link.rules, viewer_is_guest);
     if let Some(map) = map
         && draw_strip_map(ui, strip, map.label, may_pick_map)
     {
@@ -84,12 +85,13 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
     let own_label = own_pick(launcher, viewer_is_guest).label;
     let board_top = strip.bottom() + STRIP_TO_BOARD_GAP_PX;
     let slots: Vec<u8> = launcher
+        .session
         .link
         .members
         .iter()
         .map(|member| member.slot)
         .collect();
-    let board = roster(&slots, launcher.link.own_slot.unwrap_or(0));
+    let board = roster(&slots, launcher.session.link.own_slot.unwrap_or(0));
     let column_width =
         (main.width() - ROSTER_COLUMN_GAP_PX * (board.columns - 1) as f32) / board.columns as f32;
     let grids: Vec<(Rangef, RosterGrid)> = (0..board.columns)
@@ -135,7 +137,7 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
             RosterSeat::Own => {
                 let status = launcher.your_player_status();
                 let name = if own_seat.editable {
-                    SeatName::Typed(&mut launcher.new_game_name)
+                    SeatName::Typed(&mut launcher.session.new_game_name)
                 } else {
                     SeatName::Fixed(&own_seat.name)
                 };
@@ -151,7 +153,7 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
                 draw_roster_row(ui, rect, grid, index + 1, line, look, last);
             }
             RosterSeat::Member(at) => {
-                let member = &launcher.link.members[at];
+                let member = &launcher.session.link.members[at];
                 let line = RosterLine {
                     name: SeatName::Fixed(&member.name),
                     you: false,
@@ -172,7 +174,7 @@ pub(super) fn draw_free_roam_board(ui: &mut Ui, launcher: &mut Launcher, forms: 
     }
 }
 
-fn own_pick(launcher: &Launcher, viewer_is_guest: bool) -> OwnPick {
+fn own_pick(launcher: &NierLauncher, viewer_is_guest: bool) -> OwnPick {
     if lobby_picks_character_id(launcher.profile) {
         return character_pick(launcher, viewer_is_guest);
     }
@@ -199,7 +201,7 @@ fn member_role(member: &MemberStatus) -> PlayerRole {
     }
 }
 
-fn member_character(launcher: &Launcher, member: &MemberStatus) -> &'static str {
+fn member_character(launcher: &NierLauncher, member: &MemberStatus) -> &'static str {
     let profile = launcher.profile;
     if lobby_picks_character_id(profile) {
         return member

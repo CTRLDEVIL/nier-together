@@ -4,14 +4,14 @@ use nt_launcher_core::{
 };
 
 use crate::app::theme::theme;
-use crate::app::{ConsoleRun, Launcher, NetForms};
+use crate::app::{ConsoleRun, NetForms, NierLauncher};
 use crate::home::folder_display;
 use crate::install::ModStatus;
 use crate::net::LOBBY_MODE_CONTINUE;
 
 /// The boot console's script for the wait under way at `now_ms`, from the launcher's own states.
 pub fn console_script(
-    launcher: &Launcher,
+    launcher: &NierLauncher,
     forms: &NetForms,
     task: ConsoleTask,
     now_ms: f64,
@@ -35,7 +35,7 @@ pub fn console_script(
         }
         _ => None,
     };
-    let rules = launcher.link.rules;
+    let rules = launcher.session.link.rules;
     let several_modes = launcher.profile.modes.len() > 1;
     let mode_label = launcher
         .profile
@@ -67,7 +67,7 @@ pub fn console_script(
                 .selected_save()
                 .map(|slot| slot.play_time_text())
                 .unwrap_or_default();
-            let saved_game = if launcher.lobby_mode == LOBBY_MODE_CONTINUE {
+            let saved_game = if launcher.session.lobby_mode == LOBBY_MODE_CONTINUE {
                 Some(launcher.selected_save().map(|slot| ConsoleSave {
                     slot: slot.index,
                     level: slot.level,
@@ -92,7 +92,7 @@ pub fn console_script(
                 hook_file: launcher.profile.hook_dll_name,
                 game,
                 saved_game,
-                seats: launcher.link.rules.max_players,
+                seats: launcher.session.link.rules.max_players,
                 enemy_health_percent: options.enemy_health_percent,
                 enemy_damage_percent: options.enemy_damage_percent,
                 host_answer: answer_text
@@ -117,12 +117,12 @@ pub fn console_script(
                     None => None,
                 },
                 state: &state,
-                rejected: match launcher.link.state {
+                rejected: match launcher.session.link.state {
                     ConnectionState::Rejected(reason) => Some(reason),
                     _ => None,
                 },
                 progress: &progress,
-                own_slot: launcher.link.own_slot,
+                own_slot: launcher.session.link.own_slot,
             })
         }
     }

@@ -10,7 +10,7 @@ use kindred_net::{
     LookupMeans, PathRoute, ProgressEntry, Transport,
 };
 use nt_launcher::app::{
-    ConsoleRun, JoinDialog, Launcher, NetForms, Screen, Tab, UpdateState, apply_launcher_look,
+    ConsoleRun, JoinDialog, NetForms, NierLauncher, Screen, Tab, UpdateState, apply_launcher_look,
     copy_line_id, draw, draw_parts_sheet, fixture_campaign_card, fixture_card_without_seat,
     fixture_launcher,
 };
@@ -128,8 +128,7 @@ impl LauncherNet for FixtureNet {
 }
 
 struct Page {
-    tab: Tab,
-    launcher: Launcher,
+    launcher: NierLauncher,
     forms: NetForms,
     ticket_copied_once: bool,
 }
@@ -204,7 +203,7 @@ fn generated_art(profile: &GameProfile) -> ColorImage {
     ColorImage::new([width, height], pixels)
 }
 
-fn with_generated_art(mut launcher: Launcher) -> Launcher {
+fn with_generated_art(mut launcher: NierLauncher) -> NierLauncher {
     for profile in ALL_PROFILES {
         launcher
             .banner_art
@@ -213,7 +212,7 @@ fn with_generated_art(mut launcher: Launcher) -> Launcher {
     launcher
 }
 
-fn without_art(mut launcher: Launcher) -> Launcher {
+fn without_art(mut launcher: NierLauncher) -> NierLauncher {
     for profile in ALL_PROFILES {
         launcher.banner_art.insert_image(profile.game_id, None);
     }
@@ -256,14 +255,13 @@ fn net_state_for(link: &LinkStatus, hosting_alone: bool) -> NetState {
     }
 }
 
-fn game_page(launcher: Launcher, state: NetState) -> Page {
+fn game_page(launcher: NierLauncher, state: NetState) -> Page {
     let mut forms = NetForms::new(Arc::new(FixtureNet {
         state,
         progress: Vec::new(),
     }));
     forms.session_options = SessionOptions::default();
     Page {
-        tab: Tab::NewGame,
         launcher,
         forms,
         ticket_copied_once: false,
@@ -288,7 +286,7 @@ fn render_page_with_pointer(
     (width, height): (u32, u32),
     pointer: Option<egui::Pos2>,
 ) {
-    page.launcher.new_game_name = FIXTURE_PLAYER_NAME.to_owned();
+    page.launcher.session.new_game_name = FIXTURE_PLAYER_NAME.to_owned();
     let mut harness = Harness::builder()
         .with_size(vec2(width as f32, height as f32))
         .with_accessibility_check(false)
@@ -314,7 +312,7 @@ fn draw_page(ui: &mut egui::Ui, page: &mut Page) {
         ui.data_mut(|data| data.insert_temp(copy_line_id(TICKET_COPY_SALT), now));
     }
     ui.scope_builder(UiBuilder::new().max_rect(window), |ui| {
-        draw(ui, &mut page.tab, &mut page.launcher, &mut page.forms);
+        draw(ui, &mut page.launcher, &mut page.forms);
     });
 }
 
@@ -328,11 +326,11 @@ fn save_snapshot(name: &str, image: &image::RgbaImage) {
         .expect("png written");
 }
 
-fn home_launcher(root: &Path) -> Launcher {
+fn home_launcher(root: &Path) -> NierLauncher {
     home_launcher_for(&REPLICANT, root)
 }
 
-fn home_launcher_for(profile: &'static GameProfile, root: &Path) -> Launcher {
+fn home_launcher_for(profile: &'static GameProfile, root: &Path) -> NierLauncher {
     let mut cards = both_games_found(root);
     for card in &mut cards {
         if card.profile.game_id == REPLICANT.game_id {
@@ -410,7 +408,7 @@ fn home_at_the_minimum_window_size() {
     );
 }
 
-fn render_home_at_both_scales(name: &str, launcher: Launcher) {
+fn render_home_at_both_scales(name: &str, launcher: NierLauncher) {
     for (suffix, scale) in [
         ("", LauncherScale::Large),
         ("-medium", LauncherScale::Medium),
@@ -425,7 +423,7 @@ fn render_home_at_both_scales(name: &str, launcher: Launcher) {
     }
 }
 
-fn launcher_copy(launcher: &Launcher) -> Launcher {
+fn launcher_copy(launcher: &NierLauncher) -> NierLauncher {
     let mut copy = with_generated_art(fixture_launcher(
         launcher.profile,
         launcher.cards.clone(),
@@ -436,14 +434,14 @@ fn launcher_copy(launcher: &Launcher) -> Launcher {
     copy
 }
 
-fn without_an_update(launcher: &mut Launcher) {
+fn without_an_update(launcher: &mut NierLauncher) {
     for card in &mut launcher.cards {
         card.mod_status = ModStatus::Current;
         card.ready_build = None;
     }
 }
 
-fn in_a_short_folder(launcher: &mut Launcher) {
+fn in_a_short_folder(launcher: &mut NierLauncher) {
     let game_dir = Path::new(SHORT_GAME_FOLDER);
     let _ = std::fs::remove_dir_all(game_dir);
     std::fs::create_dir_all(game_dir).expect("short game folder");
@@ -497,7 +495,7 @@ fn home_with_no_exe_in_the_folder() {
 #[test]
 fn host_pressed_while_a_closed_lobby_lets_go_never_lands_on_settings() {
     let mut page = home_page("home-closing-lobby");
-    page.launcher.link = hosting_alone_link();
+    page.launcher.session.link = hosting_alone_link();
     set_net_state(
         &mut page,
         NetState::Hosting {
@@ -514,11 +512,11 @@ fn host_pressed_while_a_closed_lobby_lets_go_never_lands_on_settings() {
     );
     click_at(&mut harness, HOME_FIRST_COMMAND_POINT);
     set_net_state(harness.state_mut(), NetState::Idle);
-    harness.state_mut().launcher.link = LinkStatus::default();
+    harness.state_mut().launcher.session.link = LinkStatus::default();
     harness.run_steps(4);
     let page = harness.state();
     assert_ne!(
-        (page.launcher.screen, page.tab),
+        (page.launcher.screen, page.forms.tab),
         (Screen::Game, Tab::Settings)
     );
     assert!(page.forms.console.is_some(), "the press started a host");
@@ -585,7 +583,7 @@ fn home_page_for(profile: &'static GameProfile, name: &str) -> Page {
 #[test]
 fn home_with_a_lobby_open() {
     let mut page = home_page("home-lobby-open");
-    page.launcher.link = hosting_alone_link();
+    page.launcher.session.link = hosting_alone_link();
     set_net_state(
         &mut page,
         NetState::Hosting {
@@ -601,6 +599,7 @@ fn home_lobby_failed() {
     let reason = SessionEndCause::HostLeft.reason_line().expect("a reason");
     set_net_state(&mut page, NetState::Failed(reason.to_owned()));
     page.launcher
+        .session
         .session_ends
         .push((SessionEndCause::HostLeft, lobby_link(1, true, 2)));
     render_page("home-lobby-failed", page);
@@ -612,6 +611,7 @@ fn an_end_from_the_other_side_off_the_lobby_page_leaves_the_player_there_with_th
     let mut page = home_page("home-ended-elsewhere");
     set_net_state(&mut page, NetState::Failed(String::new()));
     page.launcher
+        .session
         .session_ends
         .push((SessionEndCause::HostLeft, lobby_link(1, true, 2)));
     let mut harness = stepped_harness(page, MOTION_FRAME_MS);
@@ -652,7 +652,7 @@ fn ended_lobby_page(name: &str, as_guest: bool) -> Page {
     if as_guest {
         page.forms.join_ticket = FIXTURE_TICKET.to_owned();
     }
-    page.launcher.session_ends.push((cause, last_seen));
+    page.launcher.session.session_ends.push((cause, last_seen));
     page
 }
 
@@ -695,7 +695,7 @@ fn ended_free_roam_page(name: &str) -> Page {
         ..LinkStatus::default()
     };
     let mut page = lobby_page(&AUTOMATA, name, now, NetState::Failed(reason));
-    page.launcher.session_ends.push((cause, last_seen));
+    page.launcher.session.session_ends.push((cause, last_seen));
     page
 }
 
@@ -751,7 +751,7 @@ fn the_link_lost_keeps_the_host_on_the_lobby_page_ended() {
     harness.run();
     let page = harness.state();
     assert_eq!(page.launcher.screen, Screen::Game);
-    assert_eq!(page.tab, Tab::NewGame);
+    assert_eq!(page.forms.tab, Tab::NewGame);
     assert!(page.forms.ended_lobby.is_some());
 }
 
@@ -852,7 +852,7 @@ fn console_page_for(profile: &'static GameProfile, name: &str, task: ConsoleTask
 
 fn host_answered(page: &mut Page) {
     page.forms.host_result = Some(Ok(FIXTURE_TICKET.to_owned()));
-    page.launcher.link = hosting_alone_link();
+    page.launcher.session.link = hosting_alone_link();
     set_net_state(
         page,
         NetState::Hosting {
@@ -947,9 +947,9 @@ fn medium_size_px() -> (u32, u32) {
 
 fn hosting_a_saved_game(name: &str) -> Page {
     let mut page = console_page(name, ConsoleTask::Hosting);
-    page.launcher.slots = fixture_saves();
-    page.launcher.selected_slot = Some(FIXTURE_PICKED_SLOT);
-    page.launcher.lobby_mode = LOBBY_MODE_CONTINUE;
+    page.launcher.session.slots = fixture_saves();
+    page.launcher.session.selected_slot = Some(FIXTURE_PICKED_SLOT);
+    page.launcher.session.lobby_mode = LOBBY_MODE_CONTINUE;
     page
 }
 
@@ -984,12 +984,12 @@ fn the_console_while_hosting() {
 fn the_second_games_console() {
     let (name, task) = ("automata-console-hosting-midway", ConsoleTask::Hosting);
     let mut page = second_game_console(name, task);
-    page.launcher.slots = fixture_saves();
+    page.launcher.session.slots = fixture_saves();
     render_after_frames(name, page, CONSOLE_MIDWAY_FRAMES, WINDOW_SIZE_PX);
     let name = "automata-console-hosting-done";
     let mut page = second_game_console(name, ConsoleTask::Hosting);
     host_answered(&mut page);
-    page.launcher.link.rules = FREE_ROAM.rules();
+    page.launcher.session.link.rules = FREE_ROAM.rules();
     render_after_frames(name, page, CONSOLE_DONE_FRAMES, WINDOW_SIZE_PX);
     let name = "automata-console-joining-midway";
     let mut page = second_game_console(name, ConsoleTask::Joining);
@@ -1000,7 +1000,7 @@ fn the_second_games_console() {
     let name = "automata-console-joining-failed";
     let mut page = second_game_console(name, ConsoleTask::Joining);
     page.forms.join_result = Some(Ok(()));
-    page.launcher.link.state = ConnectionState::Rejected(RejectReason::VersionMismatch);
+    page.launcher.session.link.state = ConnectionState::Rejected(RejectReason::VersionMismatch);
     set_net_state(
         &mut page,
         NetState::Failed(judge_rejection_text(RejectReason::VersionMismatch).to_owned()),
@@ -1011,7 +1011,7 @@ fn the_second_games_console() {
 
 fn second_game_console(name: &str, task: ConsoleTask) -> Page {
     let mut page = console_page_for(&AUTOMATA, name, task);
-    page.launcher.link.rules = FREE_ROAM.rules();
+    page.launcher.session.link.rules = FREE_ROAM.rules();
     page
 }
 
@@ -1035,7 +1035,7 @@ fn the_console_while_joining() {
         }
         let refusal = RejectReason::VersionMismatch;
         let page = harness.state_mut();
-        page.launcher.link.state = ConnectionState::Rejected(refusal);
+        page.launcher.session.link.state = ConnectionState::Rejected(refusal);
         set_net_state(
             page,
             NetState::Failed(judge_rejection_text(refusal).to_owned()),
@@ -1068,7 +1068,7 @@ fn hosting_ends_in_the_lobby() {
     let page = harness.state();
     assert!(page.forms.console.is_none());
     assert_eq!(page.launcher.screen, Screen::Game);
-    assert_eq!(page.tab, Tab::NewGame);
+    assert_eq!(page.forms.tab, Tab::NewGame);
 }
 
 #[test]
@@ -1106,15 +1106,15 @@ fn a_guest_joined_from_the_other_tab_follows_the_host() {
         }
         let state = net_state_for(&link, false);
         let mut page = lobby_page(&REPLICANT, &snapshot, link, state);
-        page.tab = tab;
-        page.launcher.lobby_mode = if tab == Tab::Continue {
+        page.forms.tab = tab;
+        page.launcher.session.lobby_mode = if tab == Tab::Continue {
             LOBBY_MODE_CONTINUE
         } else {
             LOBBY_MODE_NEW_GAME
         };
         page.forms.join_ticket = FIXTURE_TICKET.to_owned();
         page.launcher.follow_the_hosts_kind();
-        assert_eq!(page.launcher.lobby_mode, host_kind);
+        assert_eq!(page.launcher.session.lobby_mode, host_kind);
         render_page(&snapshot, page);
     }
 }
@@ -1300,21 +1300,21 @@ fn settings_page(profile: &'static GameProfile, name: &str) -> Page {
         LinkStatus::default(),
         Screen::Game,
     ));
-    launcher.normal_slots = vec![
+    launcher.session.normal_slots = vec![
         fixture_slot(0, "", 0, 0.0),
         fixture_slot(1, "Mira", 12, 7.5),
         fixture_slot(2, "Okabe", 31, 22.17),
     ];
-    launcher.copy_from_slot = Some(2);
+    launcher.session.copy_from_slot = Some(2);
     launcher.config.update_url = Some(FIXTURE_BUILD_SERVER.to_owned());
-    launcher.backups = vec![
+    launcher.session.backups = vec![
         "20261112-134000".to_owned(),
         "20261111-220500".to_owned(),
         "20261109-191200".to_owned(),
     ];
-    launcher.selected_backup = launcher.backups.first().cloned();
+    launcher.session.selected_backup = launcher.session.backups.first().cloned();
     let mut page = game_page(launcher, NetState::Idle);
-    page.tab = Tab::Settings;
+    page.forms.tab = Tab::Settings;
     page
 }
 
@@ -1366,14 +1366,14 @@ fn continue_page(profile: &'static GameProfile, name: &str, as_guest: bool) -> P
     }
     let state = net_state_for(&link, false);
     let mut page = lobby_page(profile, name, link, state);
-    page.launcher.lobby_mode = LOBBY_MODE_CONTINUE;
-    page.tab = Tab::Continue;
+    page.launcher.session.lobby_mode = LOBBY_MODE_CONTINUE;
+    page.forms.tab = Tab::Continue;
     if as_guest {
         page.forms.join_ticket = FIXTURE_TICKET.to_owned();
         return page;
     }
-    page.launcher.slots = fixture_saves();
-    page.launcher.selected_slot = Some(2);
+    page.launcher.session.slots = fixture_saves();
+    page.launcher.session.selected_slot = Some(2);
     page
 }
 
@@ -1499,7 +1499,7 @@ fn stepped_harness_scaled(
     (width, height): (u32, u32),
     scale: LauncherScale,
 ) -> Harness<'static, Page> {
-    page.launcher.new_game_name = FIXTURE_PLAYER_NAME.to_owned();
+    page.launcher.session.new_game_name = FIXTURE_PLAYER_NAME.to_owned();
     Harness::builder()
         .with_size(vec2(width as f32, height as f32))
         .with_accessibility_check(false)
@@ -1716,14 +1716,16 @@ fn hosting_alone_page(name: &str) -> Page {
 fn motion_of_the_selection_sweep() {
     let page = hosting_alone_page("motion-sweep");
     record_motion("selection-sweep", page, 18, |page| {
-        page.tab = Tab::Continue;
+        page.forms.tab = Tab::Continue;
     });
 }
 
 #[test]
 fn motion_of_a_tab_change() {
     let page = hosting_alone_page("motion-tab");
-    record_motion("tab-change", page, 30, |page| page.tab = Tab::Settings);
+    record_motion("tab-change", page, 30, |page| {
+        page.forms.tab = Tab::Settings
+    });
 }
 
 #[test]
@@ -1746,13 +1748,14 @@ fn motion_of_entering_and_leaving_a_lobby() {
     let mut harness = record_motion("lobby-enter", page, 45, |page| {
         host_answered(page);
         page.launcher.screen = Screen::Game;
-        page.tab = Tab::NewGame;
+        page.forms.tab = Tab::NewGame;
     });
     let folder = motion_folder("lobby-leave");
     let page = harness.state_mut();
     set_net_state(page, NetState::Idle);
-    let last_seen = std::mem::take(&mut page.launcher.link);
+    let last_seen = std::mem::take(&mut page.launcher.session.link);
     page.launcher
+        .session
         .session_ends
         .push((SessionEndCause::PlayerLeft, last_seen));
     record_frames(&mut harness, &folder, 0, 25, |_, _| {});
@@ -1770,10 +1773,10 @@ fn motion_of_a_seat_filling_and_a_status_word() {
         let mut link = lobby_link(1, false, 2);
         ready_partner(&mut link, false, None);
         set_net_state(page, net_state_for(&link, false));
-        page.launcher.link = link;
+        page.launcher.session.link = link;
     });
     let folder = motion_folder("status-word");
-    ready_partner(&mut harness.state_mut().launcher.link, true, None);
+    ready_partner(&mut harness.state_mut().launcher.session.link, true, None);
     record_frames(&mut harness, &folder, 0, 16, |_, _| {});
     assert_settles(&mut harness);
 }
@@ -1818,7 +1821,7 @@ fn no_motion_draws_the_end_state_in_the_first_frame() {
     let mut page = hosting_alone_page("motion-off");
     page.launcher.config.motion = false;
     let mut harness = motion_harness(page, MOTION_FRAME_MS);
-    harness.state_mut().tab = Tab::Settings;
+    harness.state_mut().forms.tab = Tab::Settings;
     harness.step();
     let first = harness.render().expect("off-screen render");
     assert_settles(&mut harness);
@@ -1883,6 +1886,7 @@ fn right_clicking_the_row_offers_to_delete_the_co_op_saves_and_asks_again() {
         let menu = harness
             .state()
             .launcher
+            .session
             .coop_save_menu
             .clone()
             .expect("menu open");
@@ -1896,6 +1900,7 @@ fn right_clicking_the_row_offers_to_delete_the_co_op_saves_and_asks_again() {
         let menu = harness
             .state()
             .launcher
+            .session
             .coop_save_menu
             .clone()
             .expect("still open");
@@ -1906,7 +1911,7 @@ fn right_clicking_the_row_offers_to_delete_the_co_op_saves_and_asks_again() {
         );
         harness.key_press(egui::Key::Escape);
         harness.run_steps(2);
-        assert!(harness.state().launcher.coop_save_menu.is_none());
+        assert!(harness.state().launcher.session.coop_save_menu.is_none());
     }
 }
 
@@ -1922,6 +1927,7 @@ fn with_no_co_op_save_the_delete_entry_is_dim_and_does_nothing() {
             harness
                 .state()
                 .launcher
+                .session
                 .coop_save_menu
                 .as_ref()
                 .map(|menu| menu.coop_saves),
@@ -1931,6 +1937,7 @@ fn with_no_co_op_save_the_delete_entry_is_dim_and_does_nothing() {
         let menu = harness
             .state()
             .launcher
+            .session
             .coop_save_menu
             .clone()
             .expect("still open");
@@ -1948,9 +1955,9 @@ fn a_click_outside_the_co_op_save_menu_closes_it() {
     let mut harness = stepped_harness(page, MOTION_FRAME_MS);
     harness.run();
     right_click_at(&mut harness, HOME_ROW_RIGHT_CLICK_POINT);
-    assert!(harness.state().launcher.coop_save_menu.is_some());
+    assert!(harness.state().launcher.session.coop_save_menu.is_some());
     click_at(&mut harness, HOME_AWAY_POINT);
-    assert!(harness.state().launcher.coop_save_menu.is_none());
+    assert!(harness.state().launcher.session.coop_save_menu.is_none());
 }
 
 #[test]
@@ -1972,7 +1979,7 @@ fn the_second_games_menu_counts_the_host_and_guest_folders_and_not_its_own_save(
     std::fs::create_dir_all(my_games.join("NieR_Automata")).expect("own folder");
     std::fs::write(my_games.join("NieR_Automata/SlotData_0.dat"), b"own save").expect("own save");
     launcher.open_coop_save_menu(&AUTOMATA, egui::pos2(560.0, 400.0));
-    let menu = launcher.coop_save_menu.clone().expect("menu open");
+    let menu = launcher.session.coop_save_menu.clone().expect("menu open");
     assert_eq!(menu.coop_saves, 2);
     assert!(
         launcher
@@ -2036,7 +2043,7 @@ fn free_roam_page_with_banners(name: &str, as_guest: bool, banners: bool) -> Pag
     if banners {
         write_stand_in_banners(&root);
     }
-    page.launcher.map_banners = MapBannerStore::with_roots(vec![root]);
+    page.launcher.session.map_banners = MapBannerStore::with_roots(vec![root]);
     page
 }
 
@@ -2059,9 +2066,9 @@ fn free_roam_shows_the_map_to_the_host_with_banners() {
 #[test]
 fn the_guest_sees_the_map_the_host_picked_with_its_banner() {
     let mut page = free_roam_page_with_banners("map-guest", true, true);
-    page.launcher.link.rules = rules_with_map(
+    page.launcher.session.link.rules = rules_with_map(
         &AUTOMATA,
-        page.launcher.link.rules,
+        page.launcher.session.link.rules,
         AMUSEMENT_PARK_MAP_INDEX,
     )
     .expect("a third map");
@@ -2071,18 +2078,24 @@ fn the_guest_sees_the_map_the_host_picked_with_its_banner() {
 #[test]
 fn the_guest_sees_the_map_the_host_picked_without_a_banner() {
     let mut page = free_roam_page_with_banners("map-guest-no-banner", true, false);
-    page.launcher.link.rules =
-        rules_with_map(&AUTOMATA, page.launcher.link.rules, FLOODED_CITY_MAP_INDEX)
-            .expect("a fifth map");
+    page.launcher.session.link.rules = rules_with_map(
+        &AUTOMATA,
+        page.launcher.session.link.rules,
+        FLOODED_CITY_MAP_INDEX,
+    )
+    .expect("a fifth map");
     render_page("lobby-free-roam-map-guest-no-banner", page);
 }
 
 #[test]
 fn the_map_dialog_with_banners() {
     let mut page = free_roam_page_with_banners("map-dialog", false, true);
-    page.launcher.link.rules =
-        rules_with_map(&AUTOMATA, page.launcher.link.rules, FLOODED_CITY_MAP_INDEX)
-            .expect("a fifth map");
+    page.launcher.session.link.rules = rules_with_map(
+        &AUTOMATA,
+        page.launcher.session.link.rules,
+        FLOODED_CITY_MAP_INDEX,
+    )
+    .expect("a fifth map");
     page.forms.map_dialog_open = true;
     render_page("map-dialog", page);
 }

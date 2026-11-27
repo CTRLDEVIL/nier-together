@@ -7,7 +7,7 @@ use crate::app::parts::{
     paint_grid_ground, paint_hatching, section_heading, segmented_meter, update_line,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{Launcher, Screen};
+use crate::app::{NierLauncher, Screen};
 use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{GameCard, MapBannerStore};
 use crate::net::LinkStatus;
@@ -29,8 +29,8 @@ pub fn fixture_launcher(
     cards: Vec<GameCard>,
     link: LinkStatus,
     screen: Screen,
-) -> Launcher {
-    let mut launcher = Launcher::from_parts(LauncherConfig::<NierSettings>::default(), None);
+) -> NierLauncher {
+    let mut launcher = NierLauncher::from_parts(LauncherConfig::<NierSettings>::default(), None);
     launcher.profile = profile;
     let active = cards
         .iter()
@@ -39,18 +39,18 @@ pub fn fixture_launcher(
     launcher.dll_source = active.and_then(|card| card.dll_source.clone());
     launcher.mod_status = active.map_or(launcher.mod_status, |card| card.mod_status);
     launcher.cards = cards;
-    launcher.link = link;
+    launcher.session.link = link;
     launcher.screen = screen;
-    launcher.map_banners = MapBannerStore::with_roots(Vec::new());
+    launcher.session.map_banners = MapBannerStore::with_roots(Vec::new());
     launcher
 }
 
 /// Puts the host's campaign card in a guest's launcher, as if the host had just sent it.
-pub fn fixture_campaign_card(launcher: &mut Launcher, card: CampaignCard) {
+pub fn fixture_campaign_card(launcher: &mut NierLauncher, card: CampaignCard) {
     launcher.hold_campaign_card(card);
 }
 
-pub fn fixture_card_without_seat(launcher: &mut Launcher) {
+pub fn fixture_card_without_seat(launcher: &mut NierLauncher) {
     launcher.hold_card_without_seat();
 }
 

@@ -1,7 +1,7 @@
 use eframe::egui::{Label, RichText, Ui};
 use replicant_proto::{GUEST_BODY, SaveSummary};
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::{ValueLettering, section_heading, value_line};
 use crate::app::style::small_font;
@@ -19,7 +19,7 @@ const NO_SEAT_YET: &str = "None yet";
 const SEAT_KEPT_NOTE: &str =
     "The host keeps this save. It is sent to you at the start and back after every save.";
 
-pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &Launcher) {
+pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &NierLauncher) {
     section_heading(ui, CAMPAIGN_HEADING, None);
     ui.add_space(HEADING_TO_LINES_GAP_PX);
     let line_inks = (ink(), ink());

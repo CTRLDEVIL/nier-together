@@ -1,6 +1,6 @@
 use eframe::egui::Ui;
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::app::parts::{
     ControlLook, OptionNesting, StepDirection, option_line, section_heading, stepper_line,
 };
@@ -9,7 +9,7 @@ const HEADING_TO_OPTIONS_PX: f32 = 8.0;
 const MOTION_LABEL: &str = "Animate menus";
 const SIZE_LABEL: &str = "Size";
 
-pub(super) fn draw_window_section(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_window_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     section_heading(ui, "Window", None);
     ui.add_space(HEADING_TO_OPTIONS_PX);
     if option_line(

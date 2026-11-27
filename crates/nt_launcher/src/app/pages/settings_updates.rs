@@ -6,7 +6,7 @@ use crate::app::parts::{
     field_line, line_button, option_line, section_heading, update_line, value_line,
 };
 use crate::app::style::body_font;
-use crate::app::{Launcher, UpdateState};
+use crate::app::{NierLauncher, UpdateState};
 use crate::update::{BUILD_COMMIT, own_channel_label, short_commit};
 
 const HEADING_TO_OPTIONS_PX: f32 = 8.0;
@@ -21,7 +21,7 @@ const STATE_TOP_GAP_PX: f32 = 10.0;
 const UPDATE_LINE_INSET_PX: f32 = 12.0;
 const UPDATE_LINE_WIDTH_PX: f32 = 384.0;
 
-pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     section_heading(ui, "Updates", None);
     ui.add_space(HEADING_TO_OPTIONS_PX);
     let version = format!(
@@ -82,7 +82,7 @@ pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut Launcher) {
     draw_update_state(ui, launcher);
 }
 
-fn draw_server_line(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_server_line(ui: &mut Ui, launcher: &mut NierLauncher) {
     let (rect, _) = ui.allocate_exact_size(
         vec2(ui.available_width(), SERVER_LINE_HEIGHT_PX),
         Sense::hover(),
@@ -125,7 +125,7 @@ fn draw_server_line(ui: &mut Ui, launcher: &mut Launcher) {
     launcher.updater.server_text = Some(server_text);
 }
 
-fn draw_update_buttons(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_update_buttons(ui: &mut Ui, launcher: &mut NierLauncher) {
     let ctx = ui.ctx().clone();
     let checking = matches!(
         launcher.updater.state,
@@ -150,7 +150,7 @@ fn draw_update_buttons(ui: &mut Ui, launcher: &mut Launcher) {
     });
 }
 
-fn draw_update_state(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_update_state(ui: &mut Ui, launcher: &mut NierLauncher) {
     let control = match &launcher.updater.state {
         UpdateState::Available(update) => Some((
             format!("Update ready: {}", short_commit(&update.manifest.commit)),

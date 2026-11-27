@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use eframe::egui::{Context, ViewportCommand};
 
 use crate::DEV_BUILD;
+use crate::app::session::Session;
 use crate::app::{Launcher, Task, run_install};
 use crate::install::{ModStatus, game_running};
 use crate::steam::GameInstall;
@@ -44,7 +45,7 @@ pub struct Updater {
     exe_before_update: Option<PathBuf>,
 }
 
-impl Launcher {
+impl<S: Session> Launcher<S> {
     pub fn update_url(&self) -> Option<String> {
         let build = build_config();
         let configured = (build.channel == Channel::Dev)

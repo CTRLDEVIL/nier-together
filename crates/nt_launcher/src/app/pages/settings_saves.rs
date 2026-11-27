@@ -1,6 +1,6 @@
 use eframe::egui::{ScrollArea, Ui};
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::app::palette::{ink_muted, ink_unavailable};
 use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, MenuValue, StepDirection, caps_label, line_button, menu_row,
@@ -17,7 +17,7 @@ const BUTTON_GAP_PX: f32 = 14.0;
 const SIDE_INSET_PX: f32 = 12.0;
 const BACKUP_LIST_MAX_HEIGHT_PX: f32 = 204.0;
 
-pub(super) fn draw_saves_section(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_saves_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     section_heading(ui, "Saves", Some("Copy and back up"));
     sub_head(ui, "From my saves", SUB_HEAD_TOP_GAP_PX);
     draw_copy_from(ui, launcher);
@@ -26,7 +26,8 @@ pub(super) fn draw_saves_section(ui: &mut Ui, launcher: &mut Launcher) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = BUTTON_GAP_PX;
         ui.add_space(SIDE_INSET_PX);
-        let can_copy = idle && !launcher.any_game_running && launcher.copy_from_slot.is_some();
+        let can_copy =
+            idle && !launcher.any_game_running && launcher.session.copy_from_slot.is_some();
         if line_button(
             ui,
             "Copy into co-op",
@@ -70,7 +71,8 @@ pub(super) fn draw_saves_section(ui: &mut Ui, launcher: &mut Launcher) {
         {
             launcher.backup_coop_saves();
         }
-        let can_restore = idle && !launcher.any_game_running && launcher.selected_backup.is_some();
+        let can_restore =
+            idle && !launcher.any_game_running && launcher.session.selected_backup.is_some();
         if line_button(
             ui,
             "Restore",
@@ -95,8 +97,9 @@ fn sub_head(ui: &mut Ui, text: &str, gap: f32) {
     ui.add_space(SUB_HEAD_TO_LIST_PX);
 }
 
-fn draw_copy_from(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_copy_from(ui: &mut Ui, launcher: &mut NierLauncher) {
     let used: Vec<SlotSummary> = launcher
+        .session
         .normal_slots
         .iter()
         .filter(|slot| slot.used)
@@ -105,7 +108,7 @@ fn draw_copy_from(ui: &mut Ui, launcher: &mut Launcher) {
     ui.horizontal(|ui| {
         ui.add_space(SIDE_INSET_PX);
         if used.is_empty() {
-            launcher.copy_from_slot = None;
+            launcher.session.copy_from_slot = None;
             ui.label(
                 eframe::egui::RichText::new("No saves of your own were found")
                     .font(body_font())
@@ -115,7 +118,7 @@ fn draw_copy_from(ui: &mut Ui, launcher: &mut Launcher) {
         }
         let at = used
             .iter()
-            .position(|slot| Some(slot.index) == launcher.copy_from_slot)
+            .position(|slot| Some(slot.index) == launcher.session.copy_from_slot)
             .unwrap_or(0);
         let slot = &used[at];
         let value = format!("Slot {}  {}", slot_label(slot.index), slot.name.trim());
@@ -125,12 +128,12 @@ fn draw_copy_from(ui: &mut Ui, launcher: &mut Launcher) {
             Some(StepDirection::Forward) => (at + 1) % used.len(),
             None => at,
         };
-        launcher.copy_from_slot = Some(used[picked].index);
+        launcher.session.copy_from_slot = Some(used[picked].index);
     });
 }
 
-fn draw_backup_list(ui: &mut Ui, launcher: &mut Launcher) {
-    if launcher.backups.is_empty() {
+fn draw_backup_list(ui: &mut Ui, launcher: &mut NierLauncher) {
+    if launcher.session.backups.is_empty() {
         ui.horizontal(|ui| {
             ui.add_space(SIDE_INSET_PX);
             ui.label(
@@ -147,8 +150,8 @@ fn draw_backup_list(ui: &mut Ui, launcher: &mut Launcher) {
         .auto_shrink([false, true])
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
-            for stamp in launcher.backups.clone() {
-                let selected = launcher.selected_backup.as_deref() == Some(stamp.as_str());
+            for stamp in launcher.session.backups.clone() {
+                let selected = launcher.session.selected_backup.as_deref() == Some(stamp.as_str());
                 if menu_row(
                     ui,
                     &stamp_label(&stamp),
@@ -158,7 +161,7 @@ fn draw_backup_list(ui: &mut Ui, launcher: &mut Launcher) {
                 )
                 .clicked()
                 {
-                    launcher.selected_backup = Some(stamp);
+                    launcher.session.selected_backup = Some(stamp);
                 }
             }
         });

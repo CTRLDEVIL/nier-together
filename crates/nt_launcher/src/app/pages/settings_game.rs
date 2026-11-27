@@ -8,7 +8,7 @@ use crate::app::parts::{
     line_button, section_heading, update_line,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{Launcher, UpdateState};
+use crate::app::{NierLauncher, UpdateState};
 use crate::install::ModStatus;
 
 const FOLDER_LINE_WIDTH_PX: f32 = 384.0;
@@ -23,7 +23,7 @@ const FOLDER_EDITOR_SALT: &str = "settings-folder-editor";
 const BUILD_PATH_MAX_CHARS: usize = 52;
 const BUILD_PATH_HEAD_CHARS: usize = 16;
 
-pub(super) fn draw_game_section(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_game_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     section_heading(ui, "Game", None);
     ui.add_space(FACTS_TOP_GAP_PX);
     let editor_id = Id::unique(FOLDER_EDITOR_SALT);
@@ -40,7 +40,7 @@ pub(super) fn draw_game_section(ui: &mut Ui, launcher: &mut Launcher) {
     }
 }
 
-fn draw_folder(ui: &mut Ui, launcher: &mut Launcher, editing: bool) {
+fn draw_folder(ui: &mut Ui, launcher: &mut NierLauncher, editing: bool) {
     let shown = launcher.game.as_ref().map(|game| game.game_dir.clone());
     let found = launcher
         .game
@@ -168,7 +168,7 @@ fn folder_two_lines(full: &str) -> String {
     }
 }
 
-fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
+fn draw_mod_facts(ui: &mut Ui, launcher: &mut NierLauncher) {
     let (mod_text, mod_ink) = mod_line(launcher);
     fact_line(ui, "Mod", ink_muted(), |ui| {
         fact_text(ui, mod_text, body_font(), mod_ink);
@@ -229,7 +229,7 @@ fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
     });
 }
 
-fn mod_line(launcher: &Launcher) -> (String, Color32) {
+fn mod_line(launcher: &NierLauncher) -> (String, Color32) {
     if !launcher.profile.support.install {
         return ("Not built yet".to_owned(), ink_muted());
     }
@@ -255,7 +255,7 @@ fn with_build(state: &str, build: Option<&str>) -> String {
     }
 }
 
-fn installed_build(launcher: &Launcher) -> Option<&str> {
+fn installed_build(launcher: &NierLauncher) -> Option<&str> {
     launcher
         .cards
         .iter()
@@ -263,7 +263,7 @@ fn installed_build(launcher: &Launcher) -> Option<&str> {
         .and_then(|card| card.installed_build.as_deref())
 }
 
-fn ready_build(launcher: &Launcher) -> Option<&str> {
+fn ready_build(launcher: &NierLauncher) -> Option<&str> {
     launcher
         .cards
         .iter()
@@ -271,10 +271,10 @@ fn ready_build(launcher: &Launcher) -> Option<&str> {
         .and_then(|card| card.ready_build.as_deref())
 }
 
-fn process_line(launcher: &Launcher) -> (&'static str, Color32) {
+fn process_line(launcher: &NierLauncher) -> (&'static str, Color32) {
     match (
-        launcher.own_game_running,
-        launcher.link.game_linked,
+        launcher.session.own_game_running,
+        launcher.session.link.game_linked,
         launcher.any_game_running,
     ) {
         (true, true, _) => ("Running, linked to the launcher", ink()),
@@ -284,7 +284,7 @@ fn process_line(launcher: &Launcher) -> (&'static str, Color32) {
     }
 }
 
-fn draw_buttons(ui: &mut Ui, launcher: &mut Launcher, found: bool) -> bool {
+fn draw_buttons(ui: &mut Ui, launcher: &mut NierLauncher, found: bool) -> bool {
     let ctx = ui.ctx().clone();
     let has_game = launcher.game.is_some();
     let can_install = launcher.profile.support.install;

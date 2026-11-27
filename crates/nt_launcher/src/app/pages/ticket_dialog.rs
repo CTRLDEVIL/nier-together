@@ -7,7 +7,7 @@ use crate::app::pages::ticket_field::ticket_field;
 use crate::app::palette::{ink, ink_muted, not_ready};
 use crate::app::parts::{caps_galley, command_button};
 use crate::app::style::small_font;
-use crate::app::{Launcher, NetForms, game_look};
+use crate::app::{NetForms, NierLauncher, game_look};
 use crate::net::LOBBY_MODE_NEW_GAME;
 
 const DIALOG_SIZE_PX: (f32, f32) = (520.0, 248.0);
@@ -24,7 +24,7 @@ const DIALOG_LAYER: &str = "join-dialog";
 const TICKET_KEY: &str = "Ticket";
 const JOIN_LABEL: &str = "Join";
 
-pub(super) fn draw_ticket_dialog(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_ticket_dialog(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let close = show_dialog(ui, DIALOG_SIZE_PX, DIALOG_LAYER, |ui, dialog| {
         draw_dialog(ui, dialog, launcher, forms);
     });
@@ -33,7 +33,7 @@ pub(super) fn draw_ticket_dialog(ui: &mut Ui, launcher: &mut Launcher, forms: &m
     }
 }
 
-fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut NetForms) {
+fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let painter = ui.painter().clone();
     let inner = dialog.shrink(DIALOG_PADDING_PX);
     let title = painter.layout_job(game_title_job(
@@ -98,7 +98,7 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
         }
         Ok(()) => {
             let now_ms = ui.input(|input| input.time) * 1000.0;
-            launcher.lobby_mode = LOBBY_MODE_NEW_GAME;
+            launcher.session.lobby_mode = LOBBY_MODE_NEW_GAME;
             forms.start_join(ui.ctx(), now_ms);
         }
     }

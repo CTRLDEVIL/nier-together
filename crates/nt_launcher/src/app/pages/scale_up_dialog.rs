@@ -4,7 +4,7 @@ use crate::app::pages::dialog_frame::show_dialog;
 use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::{LINE_BUTTON_HEIGHT_PX, LineTone, command_button, line_button};
 use crate::app::style::{body_font, serif_family};
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 
 const DIALOG_SIZE_PX: (f32, f32) = (560.0, 248.0);
 const DIALOG_PADDING_PX: f32 = 28.0;
@@ -26,7 +26,7 @@ fn scale_up_body(guest_name: &str) -> String {
     )
 }
 
-pub(super) fn draw_scale_up_dialog(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_scale_up_dialog(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let Some(guest_name) = launcher.scale_up_guest_name() else {
         return;
     };

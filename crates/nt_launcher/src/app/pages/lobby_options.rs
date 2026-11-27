@@ -6,17 +6,17 @@ use nt_launcher_core::{
 };
 
 use crate::app::parts::{ControlLook, OptionNesting, meter_line, option_line, section_heading};
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 
 const OPTIONS_HEADING: &str = "Options";
 const HEADING_TO_OPTIONS_GAP_PX: f32 = 8.0;
 
-pub(super) fn draw_lobby_options(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
-    let editable = lobby_permissions(launcher.link.guest).change_options;
+pub(super) fn draw_lobby_options(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
+    let editable = lobby_permissions(launcher.session.link.guest).change_options;
     let mut options = if editable {
         launcher.config.game.session_options()
     } else {
-        launcher.host_options_seen.unwrap_or_default()
+        launcher.session.host_options_seen.unwrap_or_default()
     };
     section_heading(ui, OPTIONS_HEADING, None);
     ui.add_space(HEADING_TO_OPTIONS_GAP_PX);
