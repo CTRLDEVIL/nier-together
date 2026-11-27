@@ -57,6 +57,7 @@ kindred_hook = { git = "https://github.com/Jooty/kindred.git", branch = "main" }
 replicant_proto = { path = "crates/replicant_proto" }
 kindred_net = { git = "https://github.com/Jooty/kindred.git", branch = "main", default-features = false }
 nt_launcher_core = { path = "crates/nt_launcher_core" }
+kindred_launcher_core = { git = "https://github.com/Jooty/kindred.git", branch = "main" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

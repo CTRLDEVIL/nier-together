@@ -8,7 +8,6 @@ use nt_launcher_core::{
     MAX_ENEMY_DAMAGE_PERCENT, MAX_ENEMY_HEALTH_PERCENT, PlayerSettings, SessionOptions, game_of,
 };
 
-use crate::config::{APP_DIR_NAME, CONFIG_FILE_NAME, process_config_home};
 use crate::game_link::StartSetting;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -165,22 +164,6 @@ impl LauncherConfig {
         }
         std::fs::write(path, self.render())
     }
-}
-
-pub fn config_dir() -> Option<PathBuf> {
-    process_config_home().map(|home| home.dir.clone())
-}
-
-pub fn config_path() -> Option<PathBuf> {
-    config_dir().map(|dir| dir.join(CONFIG_FILE_NAME))
-}
-
-pub fn cache_dir() -> Option<PathBuf> {
-    dirs::cache_dir().map(|dir| dir.join(APP_DIR_NAME))
-}
-
-pub fn data_dir() -> Option<PathBuf> {
-    dirs::data_dir().map(|dir| dir.join(APP_DIR_NAME))
 }
 
 fn enabled() -> bool {

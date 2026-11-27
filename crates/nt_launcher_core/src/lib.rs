@@ -12,7 +12,6 @@ mod launcher_game;
 mod launcher_net;
 mod launcher_scale;
 mod lobby_rules;
-mod log_upload;
 mod motion;
 mod probe;
 mod profile;
@@ -64,6 +63,13 @@ pub use event::{
     ConnectionState, LauncherEvent, LinkStatus, MemberChange, MemberStatus, NetState, NetStatus,
     options_differ_from_last,
 };
+pub use kindred_launcher_core::log_upload::{
+    BundleFile, BundleHeader, LOG_FILE_TAIL_CAP_BYTES, LogFileEntry, MAX_UPLOAD_BODY_BYTES,
+    UPLOAD_TIMEOUT_SECONDS, UPLOAD_TOKEN_HEADER, build_bundle, gunzip_text, gzip_text,
+    is_allowed_upload_name, is_run_log_name, is_valid_install_id, log_upload_offered,
+    new_install_id, origin_of, parse_sent_marker, pick_since, pick_unsent, render_sent_marker,
+    role_of_files, upload_file_name, upload_url,
+};
 pub use launcher_game::{
     GameSaves, LauncherGame, SeatError, changed_slot, check_seat, coop_file_name,
     fix_header_checksum, is_coop_session_file_name, save_game, seat_bytes_of, seat_slot_bytes,
@@ -80,13 +86,6 @@ pub use lobby_rules::{
     option_available, own_seat_name, player_status, remove_offered, roster, rules_for_mode,
     rules_with_map, scale_up_offered, session_end_log_line, start_allowed, start_button,
     ticket_check,
-};
-pub use log_upload::{
-    BUNDLE_TITLE_LINE, BundleFile, BundleHeader, LOG_FILE_TAIL_CAP_BYTES, LogFileEntry,
-    MAX_UPLOAD_BODY_BYTES, UPLOAD_TIMEOUT_SECONDS, UPLOAD_TOKEN_HEADER, build_bundle, gunzip_text,
-    gzip_text, is_allowed_upload_name, is_run_log_name, is_valid_install_id, log_upload_offered,
-    new_install_id, origin_of, parse_sent_marker, pick_since, pick_unsent, render_sent_marker,
-    role_of_files, upload_file_name, upload_url,
 };
 pub use motion::{
     ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, METER_FOLLOW_MS, MotionClock, ROW_ART_BRIGHTEN_MS,

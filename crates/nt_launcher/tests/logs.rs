@@ -37,14 +37,14 @@ fn writer_starts_a_fresh_file_and_keeps_the_last_session() {
             .map(str::to_owned)
             .collect()
     };
-    let mut first = LogWriter::start(&dir, "launcher-host.log").unwrap();
+    let mut first = LogWriter::start(&dir, "launcher-host.log", "abc1234").unwrap();
     first.write_line("one").unwrap();
     let first_lines = lines_of("launcher-host.log");
     assert_eq!(first_lines.len(), 2);
     assert!(first_lines[0].starts_with("log opened "));
     assert!(first_lines[0].ends_with("role host"));
     assert!(first_lines[1].ends_with(" one"));
-    let mut second = LogWriter::start(&dir, "launcher-host.log").unwrap();
+    let mut second = LogWriter::start(&dir, "launcher-host.log", "abc1234").unwrap();
     second.write_line("two").unwrap();
     assert!(lines_of("launcher-host.log")[1].ends_with(" two"));
     assert_eq!(lines_of("launcher-host.log.1"), first_lines);
@@ -53,7 +53,7 @@ fn writer_starts_a_fresh_file_and_keeps_the_last_session() {
 #[test]
 fn every_written_line_starts_with_a_utc_time_stamp() {
     let dir = fresh_dir("log_writer_stamp");
-    let mut writer = LogWriter::start(&dir, "launcher.log").unwrap();
+    let mut writer = LogWriter::start(&dir, "launcher.log", "abc1234").unwrap();
     writer.write_line("hello").unwrap();
     let text = std::fs::read_to_string(dir.join("launcher.log")).unwrap();
     let line = text.lines().nth(1).unwrap();

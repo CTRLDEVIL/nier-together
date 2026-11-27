@@ -1,18 +1,15 @@
 mod home;
-mod migrate;
+mod paths;
 mod store;
 
-pub use home::{ConfigHome, ConfigRole, open_config_home, process_config_home};
-pub use migrate::{
-    FolderMove, OLD_APP_DIR_NAMES, migrate_app_folders, move_folder, move_old_folders_into,
+pub use home::{migrate_app_folders, open_config_home, process_config_home};
+pub use kindred_launcher_core::config::{
+    CONFIG_FILE_NAME, ConfigHome, ConfigRole, FolderMove, LOCK_FILE_NAME, LOCK_RETRY_COUNT,
+    LOCK_RETRY_PAUSE_MS, SECOND_LAUNCHER_DIR_NAME, move_folder, move_old_folders_into,
     plan_folder_move,
 };
-pub use store::{LauncherConfig, cache_dir, config_dir, config_path, data_dir};
+pub use paths::{cache_dir, config_dir, config_path, data_dir};
+pub use store::LauncherConfig;
 
 pub const APP_DIR_NAME: &str = "niertogether";
-pub const CONFIG_DIR_ENV: &str = "NIERTOGETHER_CONFIG_DIR";
-pub const CONFIG_FILE_NAME: &str = "launcher.toml";
-pub const LOCK_FILE_NAME: &str = "launcher.lock";
-pub const SECOND_LAUNCHER_DIR_NAME: &str = "second";
-pub const LOCK_RETRY_COUNT: u32 = 5;
-pub const LOCK_RETRY_PAUSE_MS: u64 = 100;
+pub const OLD_APP_DIR_NAMES: [&str; 2] = ["nier-coop", "replicant-coop"];

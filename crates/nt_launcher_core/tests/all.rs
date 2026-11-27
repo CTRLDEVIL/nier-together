@@ -22,8 +22,6 @@ mod iroh;
 mod launcher_scale;
 #[path = "lobby_rules.rs"]
 mod lobby_rules;
-#[path = "log_upload.rs"]
-mod log_upload;
 #[path = "map_pick.rs"]
 mod map_pick;
 #[path = "members.rs"]

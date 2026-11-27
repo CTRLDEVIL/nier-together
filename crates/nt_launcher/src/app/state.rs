@@ -57,6 +57,7 @@ use crate::second_copy::{
     start_environment, start_second_copy,
 };
 use crate::steam::GameInstall;
+use crate::update::BUILD_COMMIT;
 use nt_launcher_core::StartGateStep;
 use replicant_proto::CampaignCard;
 
@@ -149,8 +150,8 @@ impl Launcher {
         let config = config_path()
             .map(|path| LauncherConfig::load(&path))
             .unwrap_or_default();
-        let log_writer =
-            logs_dir().and_then(|dir| LogWriter::start(&dir, LAUNCHER_LOG_BEFORE_ROLE).ok());
+        let log_writer = logs_dir()
+            .and_then(|dir| LogWriter::start(&dir, LAUNCHER_LOG_BEFORE_ROLE, BUILD_COMMIT).ok());
         let mut launcher = Self::from_parts(config, log_writer);
         launcher.log_config_home();
         launcher.refresh();
@@ -1263,7 +1264,7 @@ impl Launcher {
         let Some(dir) = logs_dir() else {
             return;
         };
-        self.log_writer = LogWriter::start(&dir, launcher_log_name(role)).ok();
+        self.log_writer = LogWriter::start(&dir, launcher_log_name(role), BUILD_COMMIT).ok();
         self.log_written = 0;
         self.write_new_log_lines();
     }

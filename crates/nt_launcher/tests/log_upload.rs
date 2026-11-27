@@ -65,6 +65,7 @@ fn serve_once(status_line: &'static str) -> (String, JoinHandle<()>, mpsc::Recei
 
 fn header() -> BundleHeader {
     BundleHeader {
+        title_line: "niertogether log bundle".to_owned(),
         install_id: "0123456789abcdef0123456789abcdef".to_owned(),
         player_name: "Ayla".to_owned(),
         game: "replicant".to_owned(),

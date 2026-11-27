@@ -1,6 +1,13 @@
 use kindred_hook::build_gate::PeIdentity;
+use kindred_hook::net::LinkFiles;
+use kindred_launcher_core::GameProfile as LauncherGameProfile;
+use kindred_wire::EnvPrefixes;
+use replicant_proto::NIER_ENV_PREFIXES;
 
 use crate::profile::{CharacterArt, FreeRoamMap, GameMode};
+
+const NIER_OLD_LINK_FILE_NAMES: &[&str] = &["nier-coop.toml", "replicant-coop.toml"];
+const NIER_LOG_FILE_NAME: &str = "niertogether.log";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Character {
@@ -37,24 +44,7 @@ pub struct GameProfile {
     pub support: GameSupport,
 }
 
-const DLL_SUFFIX: &str = ".dll";
-
 impl GameProfile {
-    pub fn loader_dll_stem(&self) -> &'static str {
-        self.loader_dll_name
-            .strip_suffix(DLL_SUFFIX)
-            .unwrap_or(self.loader_dll_name)
-    }
-
-    /// Whether an exe whose first bytes are `header` is a build of the game the mod supports.
-    pub fn supports_exe_header(&self, header: &[u8]) -> bool {
-        PeIdentity::check_supported(header, self.supported_exe_builds).is_ok()
-    }
-
-    pub fn is_game_exe(&self, file_name: &str) -> bool {
-        self.exe_names.contains(&file_name)
-    }
-
     pub fn supports_anything(&self) -> bool {
         self.support.install || self.support.start || self.support.saves
     }
@@ -69,5 +59,51 @@ impl GameProfile {
 
     pub fn character_art(&self, id: &str) -> Option<&'static CharacterArt> {
         self.character_art.iter().find(|art| art.character_id == id)
+    }
+}
+
+impl LauncherGameProfile for GameProfile {
+    fn game_id(&self) -> &'static str {
+        self.game_id
+    }
+
+    fn display_name(&self) -> &'static str {
+        self.display_name
+    }
+
+    fn steam_app_id(&self) -> &'static str {
+        self.steam_app_id
+    }
+
+    fn install_folder_name(&self) -> &'static str {
+        self.install_folder_name
+    }
+
+    fn exe_names(&self) -> &'static [&'static str] {
+        self.exe_names
+    }
+
+    fn supported_exe_builds(&self) -> &'static [PeIdentity] {
+        self.supported_exe_builds
+    }
+
+    fn loader_dll_name(&self) -> &'static str {
+        self.loader_dll_name
+    }
+
+    fn hook_dll_name(&self) -> &'static str {
+        self.hook_dll_name
+    }
+
+    fn env_prefixes(&self) -> EnvPrefixes {
+        NIER_ENV_PREFIXES
+    }
+
+    fn link_files(&self) -> LinkFiles {
+        LinkFiles {
+            config_file_name: self.link_file_name,
+            old_config_file_names: NIER_OLD_LINK_FILE_NAMES,
+            log_file_name: NIER_LOG_FILE_NAME,
+        }
     }
 }

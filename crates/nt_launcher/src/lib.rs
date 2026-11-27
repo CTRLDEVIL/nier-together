@@ -6,6 +6,7 @@ pub mod install;
 pub mod lobby;
 pub mod logs;
 pub mod net;
+pub mod nier_app;
 pub mod proton;
 pub mod saves;
 pub mod seat_round;

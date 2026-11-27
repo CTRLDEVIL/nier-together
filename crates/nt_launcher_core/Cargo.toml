@@ -13,8 +13,8 @@ path = "tests/all.rs"
 [dependencies]
 automata_game = { workspace = true }
 automata_proto = { workspace = true }
-flate2 = { workspace = true }
 kindred_hook = { workspace = true }
+kindred_launcher_core = { workspace = true }
 replicant_game = { workspace = true }
 kindred_net = { workspace = true, features = ["iroh"] }
 kindred_wire = { workspace = true }

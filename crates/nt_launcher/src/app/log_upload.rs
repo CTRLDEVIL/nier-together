@@ -12,6 +12,7 @@ use crate::logs::{
     UploadJob, UploadOutcome, list_log_entries, logs_dir, read_sent_marker, run_upload,
     unix_seconds,
 };
+use crate::nier_app::NIER_APP;
 use crate::update::{BUILD_COMMIT, build_config};
 
 const STAMP_FORMAT: &str = "%Y%m%dT%H%M%SZ";
@@ -151,6 +152,7 @@ impl Launcher {
             dir,
             names,
             header: BundleHeader {
+                title_line: NIER_APP.log_bundle_title.to_owned(),
                 install_id,
                 player_name: self.effective_player_name(),
                 game: game_id.to_owned(),

@@ -1,8 +1,9 @@
 use std::path::PathBuf;
 
-use crate::config::data_dir;
-use crate::second_copy::LOGS_FOLDER_NAME;
+use kindred_launcher_core::logs::logs_dir as logs_dir_of;
+
+use crate::nier_app::NIER_APP;
 
 pub fn logs_dir() -> Option<PathBuf> {
-    data_dir().map(|dir| dir.join(LOGS_FOLDER_NAME))
+    logs_dir_of(&NIER_APP)
 }
