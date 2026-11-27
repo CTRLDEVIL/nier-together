@@ -403,3 +403,76 @@ fn an_old_folder_that_is_already_a_link_is_not_moved_again() {
         "kept"
     );
 }
+
+const RELEASE_FORMAT_CONFIG: &str = "\
+game_dir = \"/games/nier\"
+player_name = \"Ayla\"
+show_distance = true
+show_ping = true
+keep_running = false
+event_log = false
+show_names = false
+show_party_frame = false
+enemy_health_percent = 100
+enemy_damage_percent = 20
+check_for_updates = false
+update_url = \"http://localhost/test/manifest.json\"
+send_logs = false
+install_id = \"0123456789abcdef0123456789abcdef\"
+motion = false
+scale = \"large\"
+
+[start]
+choice = \"slot\"
+index = 3
+slot = 2
+story_allowed = true
+
+[game_dirs]
+replicant = \"/games/other\"
+
+[character_ids]
+replicant = \"red\"
+";
+
+fn release_format_config() -> LauncherConfig {
+    LauncherConfig {
+        game_dir: Some(PathBuf::from("/games/nier")),
+        player_name: Some("Ayla".to_owned()),
+        show_distance: true,
+        show_ping: true,
+        keep_running: false,
+        event_log: false,
+        show_names: false,
+        show_party_frame: false,
+        enemy_health_percent: 100,
+        enemy_damage_percent: 20,
+        check_for_updates: false,
+        update_url: Some("http://localhost/test/manifest.json".to_owned()),
+        send_logs: false,
+        install_id: Some("0123456789abcdef0123456789abcdef".to_owned()),
+        start: StartSetting {
+            choice: StartChoice::Slot,
+            index: 3,
+            slot: 2,
+            story_allowed: true,
+        },
+        game_dirs: BTreeMap::from([("replicant".to_owned(), PathBuf::from("/games/other"))]),
+        character_ids: BTreeMap::from([("replicant".to_owned(), "red".to_owned())]),
+        motion: false,
+        scale: LauncherScale::Large,
+    }
+}
+
+#[test]
+fn a_config_written_by_the_release_format_still_loads() {
+    assert_eq!(
+        LauncherConfig::parse(RELEASE_FORMAT_CONFIG),
+        release_format_config()
+    );
+}
+
+#[test]
+fn a_config_is_written_in_the_release_format() {
+    assert_eq!(release_format_config().render(), RELEASE_FORMAT_CONFIG);
+}
