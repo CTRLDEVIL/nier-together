@@ -33,6 +33,7 @@ self-replace = { workspace = true }
 ed25519-dalek = { workspace = true }
 serde_json = { workspace = true }
 kindred_hook = { workspace = true }
+kindred_launcher = { workspace = true }
 kindred_launcher_core = { workspace = true }
 kindred_wire = { workspace = true }
 nt_launcher_core = { workspace = true }

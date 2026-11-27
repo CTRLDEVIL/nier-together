@@ -159,6 +159,7 @@ impl Launcher {
     }
 
     pub(crate) fn from_parts(config: LauncherConfig, log_writer: Option<LogWriter>) -> Self {
+        crate::app::install_theme();
         let launcher_started_at = std::time::SystemTime::now();
         let override_text = config
             .game_dir_for(default_profile())

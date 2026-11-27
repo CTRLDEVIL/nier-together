@@ -70,6 +70,7 @@ impl Tab {
 }
 
 pub fn draw(ui: &mut Ui, tab: &mut Tab, launcher: &mut Launcher, forms: &mut NetForms) {
+    crate::app::install_theme();
     set_motion(ui.ctx(), launcher.config.motion);
     follow_the_session_ends(*tab, launcher, forms);
     if forms.console.is_some() {

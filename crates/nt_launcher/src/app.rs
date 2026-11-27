@@ -8,18 +8,14 @@ mod events;
 mod fixture;
 mod forms;
 mod game_look;
+mod look;
 mod join_dialog;
 mod lobby_failure;
 mod log_upload;
-mod motion;
 mod pages;
-pub mod palette;
-pub mod parts;
+pub use kindred_launcher::{motion, palette, parts, style, theme};
 mod screen;
 mod state;
-mod style;
-mod tasks;
-mod theme;
 mod updates;
 mod window;
 
@@ -40,11 +36,12 @@ pub use kindred_ui_style::{GameLook, GameMark, TitleFace};
 pub use lobby_failure::LobbyFailure;
 pub use log_upload::LogUploader;
 pub use pages::{Tab, draw};
-pub use parts::copy_line_id;
+pub use kindred_launcher::parts::copy_line_id;
 pub use screen::Screen;
 pub use state::{Launcher, Role};
-pub use style::{apply_launcher_look, heading_text, launcher_visuals};
-pub use tasks::Task;
+pub use look::{install_theme, apply_launcher_look, launcher_visuals};
+pub use kindred_launcher::style::heading_text;
+pub use kindred_launcher::tasks::Task;
 pub use updates::{
     RESTART_TAB_ARGUMENT, RESTART_TAB_LOGS, RESTART_TAB_SETTINGS, RESTART_UPDATED_ARGUMENT,
     UpdateState, Updater,
