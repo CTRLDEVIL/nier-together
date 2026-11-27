@@ -1,6 +1,6 @@
 use eframe::egui::{Align, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
 
-use crate::app::palette::{INK, INK_MUTED, NOT_READY, READY};
+use crate::app::palette::{ink, ink_muted, not_ready, ready};
 use crate::app::parts::{
     ControlLook, LINE_BUTTON_HEIGHT_PX, LineTone, OptionNesting, UpdateLineState, ValueLettering,
     field_line, line_button, option_line, section_heading, update_line, value_line,
@@ -29,13 +29,19 @@ pub(super) fn draw_updates_section(ui: &mut Ui, launcher: &mut Launcher) {
         env!("CARGO_PKG_VERSION"),
         short_commit(BUILD_COMMIT)
     );
-    value_line(ui, "Launcher", &version, ValueLettering::Body, (INK, INK));
+    value_line(
+        ui,
+        "Launcher",
+        &version,
+        ValueLettering::Body,
+        (ink(), ink()),
+    );
     value_line(
         ui,
         "Channel",
         &own_channel_label(),
         ValueLettering::Capitals,
-        (INK, INK),
+        (ink(), ink()),
     );
     let has_server = launcher.update_url().is_some();
     let server_look = if has_server {
@@ -86,7 +92,7 @@ fn draw_server_line(ui: &mut Ui, launcher: &mut Launcher) {
         eframe::egui::Align2::LEFT_CENTER,
         "Build server",
         body_font(),
-        INK,
+        ink(),
     );
     let default_text = launcher.update_url().unwrap_or_default();
     let mut server_text = launcher.updater.server_text.take().unwrap_or(default_text);
@@ -157,10 +163,10 @@ fn draw_update_state(ui: &mut Ui, launcher: &mut Launcher) {
         _ => None,
     };
     let plain = match &launcher.updater.state {
-        UpdateState::Checking => Some(("Checking".to_owned(), INK_MUTED)),
-        UpdateState::UpToDate => Some(("Up to date".to_owned(), READY)),
-        UpdateState::Updated(short) => Some((format!("Mod updated to {short}"), READY)),
-        UpdateState::Failed(message) => Some((message.clone(), NOT_READY)),
+        UpdateState::Checking => Some(("Checking".to_owned(), ink_muted())),
+        UpdateState::UpToDate => Some(("Up to date".to_owned(), ready())),
+        UpdateState::Updated(short) => Some((format!("Mod updated to {short}"), ready())),
+        UpdateState::Failed(message) => Some((message.clone(), not_ready())),
         _ => None,
     };
     ui.add_space(STATE_TOP_GAP_PX);

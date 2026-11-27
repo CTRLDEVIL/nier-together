@@ -3,7 +3,7 @@ use nt_launcher_core::{HATCH_DRIFT_MS_PER_PX, drift_offset_px};
 
 use crate::app::motion::{sweep_toward, with_clock};
 use crate::app::palette::{
-    HAIRLINE_STRONG, HATCH_LINE, INK_MUTED, INK_ON_SAND, INK_UNAVAILABLE, NOT_READY,
+    hairline_strong, hatch_line, ink_muted, ink_on_sand, ink_unavailable, not_ready,
 };
 use crate::app::parts::{
     HATCH_STEP_ALONG_PX, paint_hatching_shifted, paint_in_two_inks, paint_sweep_fill,
@@ -40,7 +40,7 @@ pub fn update_line(
 ) -> Response {
     let galley = ui
         .painter()
-        .layout_no_wrap(text.to_owned(), body_font(), NOT_READY);
+        .layout_no_wrap(text.to_owned(), body_font(), not_ready());
     let height = galley.size().y + UPDATE_LINE_TOP_PADDING_PX + UPDATE_LINE_BOTTOM_PADDING_PX;
     let sense = if state == UpdateLineState::Offered {
         Sense::click()
@@ -60,24 +60,24 @@ pub fn update_line(
         rect.center().y,
     );
     if state == UpdateLineState::Running {
-        paint_hatching_shifted(painter, rect, HATCH_LINE, running_drift(ui));
-        painter.galley_with_override_text_color(text_at, galley, INK_MUTED);
+        paint_hatching_shifted(painter, rect, hatch_line(), running_drift(ui));
+        painter.galley_with_override_text_color(text_at, galley, ink_muted());
         return response;
     }
     let rest_ink = match state {
-        UpdateLineState::Offered => NOT_READY,
-        _ => INK_UNAVAILABLE,
+        UpdateLineState::Offered => not_ready(),
+        _ => ink_unavailable(),
     };
     if !sweep.is_full() {
         painter.hline(
             rect.x_range(),
             rect.bottom() - 0.5,
-            Stroke::new(1.0, HAIRLINE_STRONG),
+            Stroke::new(1.0, hairline_strong()),
         );
     }
     let covered = paint_sweep_fill(painter, rect, sweep, UPDATE_SHADOW_OFFSET_PX);
     paint_in_two_inks(painter, rect, covered, |painter, on_sand| {
-        let ink = if on_sand { INK_ON_SAND } else { rest_ink };
+        let ink = if on_sand { ink_on_sand() } else { rest_ink };
         painter.galley_with_override_text_color(text_at, galley.clone(), ink);
         if state == UpdateLineState::Offered {
             paint_triangle_right(painter, mark_tip, ink);
@@ -90,7 +90,7 @@ pub fn update_line(
 pub fn update_line_width(ui: &Ui, text: &str) -> f32 {
     let galley = ui
         .painter()
-        .layout_no_wrap(text.to_owned(), body_font(), NOT_READY);
+        .layout_no_wrap(text.to_owned(), body_font(), not_ready());
     galley.size().x + 2.0 * UPDATE_LINE_SIDE_PADDING_PX + UPDATE_TEXT_TO_MARK_PX
 }
 

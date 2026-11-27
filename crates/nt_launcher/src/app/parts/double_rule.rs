@@ -1,14 +1,14 @@
 use eframe::egui::{Painter, Rangef, Sense, Stroke, Ui, vec2};
 
 use crate::app::motion::reveal_share;
-use crate::app::palette::INK_MUTED;
+use crate::app::palette::ink_muted;
 
 pub use kindred_ui_style::DOUBLE_RULE_HEIGHT_PX;
 
 /// Two 1 px lines, 4 px apart top to bottom, that close every section and the top bar.
 pub fn paint_double_rule(painter: &Painter, x_range: impl Into<Rangef>, top: f32) {
     let x_range = x_range.into();
-    let stroke = Stroke::new(1.0, INK_MUTED);
+    let stroke = Stroke::new(1.0, ink_muted());
     painter.hline(x_range, top + 0.5, stroke);
     painter.hline(x_range, top + DOUBLE_RULE_HEIGHT_PX - 0.5, stroke);
 }

@@ -3,7 +3,7 @@ use eframe::egui::{
 };
 use nt_launcher_core::{StartButton, StartInputs, start_allowed, start_button};
 
-use crate::app::palette::{BAND, INK_MUTED, NOT_READY};
+use crate::app::palette::{band, ink_muted, not_ready};
 use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, caps_galley, command_button, copy_line, line_button,
     paint_double_rule,
@@ -41,7 +41,7 @@ enum TicketShown {
 
 pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
     let bar = ui.max_rect();
-    ui.painter().rect_filled(bar, 0.0, BAND);
+    ui.painter().rect_filled(bar, 0.0, band());
     paint_double_rule(ui.painter(), bar.x_range(), bar.top());
     let state = forms.net.status().state;
     let actions_left = ui
@@ -60,9 +60,10 @@ pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut N
     let line_width = line_rect.width();
     let shown = ticket_shown(launcher, forms, &state);
     if !matches!(shown, TicketShown::Nothing) {
-        let key = caps_galley(ui.painter(), TICKET_KEY, INK_MUTED);
+        let key = caps_galley(ui.painter(), TICKET_KEY, ink_muted());
         let key_top = line_rect.center().y - key.size().y / 2.0;
-        ui.painter().galley(pos2(key_left, key_top), key, INK_MUTED);
+        ui.painter()
+            .galley(pos2(key_left, key_top), key, ink_muted());
     }
     match shown {
         TicketShown::Copy(ticket) => {
@@ -90,7 +91,7 @@ pub(super) fn draw_ended_lobby_bar(
     reason: &str,
 ) {
     let bar = ui.max_rect();
-    ui.painter().rect_filled(bar, 0.0, BAND);
+    ui.painter().rect_filled(bar, 0.0, band());
     paint_double_rule(ui.painter(), bar.x_range(), bar.top());
     let actions_left = ui
         .scope_builder(
@@ -267,12 +268,12 @@ fn plain_button(ui: &mut Ui, label: &str, enabled: bool) -> Response {
 
 fn paint_reason(ui: &Ui, slot: Rect, bar: Rect, reason: &str) {
     if slot.width() >= REASON_MIN_WIDTH_PX {
-        let mut job = LayoutJob::simple(reason.to_owned(), small_font(), NOT_READY, slot.width());
+        let mut job = LayoutJob::simple(reason.to_owned(), small_font(), not_ready(), slot.width());
         job.wrap.max_rows = REASON_MAX_ROWS;
         let galley = ui.painter().layout_job(job);
         let top = slot.center().y - galley.size().y / 2.0;
         ui.painter()
-            .galley(pos2(slot.left(), top), galley, NOT_READY);
+            .galley(pos2(slot.left(), top), galley, not_ready());
         return;
     }
     // No room in the bar: the reason sits just above it, at the right.
@@ -284,6 +285,6 @@ fn paint_reason(ui: &Ui, slot: Rect, bar: Rect, reason: &str) {
         Align2::RIGHT_CENTER,
         reason,
         small_font(),
-        NOT_READY,
+        not_ready(),
     );
 }

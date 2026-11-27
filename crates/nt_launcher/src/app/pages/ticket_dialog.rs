@@ -4,7 +4,7 @@ use nt_launcher_core::ticket_check;
 use crate::app::pages::dialog_frame::show_dialog;
 use crate::app::pages::game_title::game_title_job;
 use crate::app::pages::ticket_field::ticket_field;
-use crate::app::palette::{INK, INK_MUTED, NOT_READY};
+use crate::app::palette::{ink, ink_muted, not_ready};
 use crate::app::parts::{caps_galley, command_button};
 use crate::app::style::small_font;
 use crate::app::{Launcher, NetForms, game_look};
@@ -41,14 +41,14 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
         game_look(launcher.profile).title_face,
         TITLE_GARAMOND_PX,
         TITLE_CAPS_PX,
-        INK,
+        ink(),
     ));
     let title_height = title.size().y;
-    painter.galley(inner.min, title, INK);
+    painter.galley(inner.min, title, ink());
     let line_top = inner.top() + title_height + TITLE_TO_TICKET_PX;
-    let key = caps_galley(&painter, TICKET_KEY, INK_MUTED);
+    let key = caps_galley(&painter, TICKET_KEY, ink_muted());
     let key_top = line_top + (TICKET_LINE_HEIGHT_PX - key.size().y) / 2.0;
-    painter.galley(pos2(inner.left(), key_top), key, INK_MUTED);
+    painter.galley(pos2(inner.left(), key_top), key, ink_muted());
     let line = Rect::from_min_max(
         pos2(inner.left() + TICKET_KEY_WIDTH_PX, line_top),
         pos2(inner.right(), line_top + TICKET_LINE_HEIGHT_PX),
@@ -68,9 +68,9 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut Launcher, forms: &mut N
     }
     if let Some(refusal) = state.refusal {
         let refusal_top = line.bottom() + TICKET_TO_REFUSAL_PX;
-        let galley = painter.layout_no_wrap(refusal.to_owned(), small_font(), NOT_READY);
+        let galley = painter.layout_no_wrap(refusal.to_owned(), small_font(), not_ready());
         let top = refusal_top + (REFUSAL_LINE_HEIGHT_PX - galley.size().y) / 2.0;
-        painter.galley(pos2(line.left(), top), galley, NOT_READY);
+        painter.galley(pos2(line.left(), top), galley, not_ready());
     }
     let entered = field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
     let has_ticket = !forms.join_ticket.trim().is_empty();

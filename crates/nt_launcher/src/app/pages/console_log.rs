@@ -9,8 +9,8 @@ use nt_launcher_core::{
 
 use crate::app::motion::{sweep_toward, with_clock};
 use crate::app::palette::{
-    HAIRLINE, HAIRLINE_STRONG, HATCH_LINE_DENSE, INK, INK_MUTED, INK_ON_SAND, INK_UNAVAILABLE,
-    NOT_READY, READY,
+    hairline, hairline_strong, hatch_line_dense, ink, ink_muted, ink_on_sand, ink_unavailable,
+    not_ready, ready,
 };
 use crate::app::parts::{
     HATCH_STEP_ALONG_PX, paint_hatching_shifted, paint_open_square, paint_square,
@@ -69,7 +69,7 @@ pub(super) fn paint_console_log_newest_in_view(
     painter.vline(
         gutter_line,
         area.top()..=area.top() + height.min(area.height()),
-        Stroke::new(1.0, HAIRLINE),
+        Stroke::new(1.0, hairline()),
     );
     let text_left = area.left() + GUTTER_WIDTH_PX + GUTTER_TO_TEXT_PX;
     let status_rect_left = area.right() - STATUS_WIDTH_PX;
@@ -88,9 +88,9 @@ pub(super) fn paint_console_log_newest_in_view(
             ConsoleLineKind::Step => {
                 let value_right = status_rect_left - VALUE_TO_STATUS_PX;
                 let inks = LineInks {
-                    label: INK,
-                    leaders: INK_UNAVAILABLE,
-                    value: INK,
+                    label: ink(),
+                    leaders: ink_unavailable(),
+                    value: ink(),
                 };
                 let middle = row.top() + STEP_ROW_PX / 2.0;
                 paint_step_mark(&painter, text_left, middle, line);
@@ -113,7 +113,7 @@ pub(super) fn paint_console_log_newest_in_view(
             ConsoleLineKind::Detail { last } => {
                 let connector_x = text_left + CONNECTOR_X_PX + 0.5;
                 let middle = row.center().y;
-                let stroke = Stroke::new(1.0, HAIRLINE_STRONG);
+                let stroke = Stroke::new(1.0, hairline_strong());
                 let bottom = if last { middle } else { row.bottom() };
                 painter.vline(connector_x, row.top() - CONNECTOR_RISE_PX..=bottom, stroke);
                 painter.hline(
@@ -142,8 +142,8 @@ fn paint_gutter(painter: &Painter, row: Rect, line: &ConsoleLineView) {
         _ => row.center().y,
     };
     let ink = match line.kind {
-        ConsoleLineKind::Step => INK_MUTED,
-        _ => INK_UNAVAILABLE,
+        ConsoleLineKind::Step => ink_muted(),
+        _ => ink_unavailable(),
     };
     painter.text(
         pos2(row.left() + GUTTER_WIDTH_PX - GUTTER_TEXT_INSET_PX, middle),
@@ -211,10 +211,10 @@ fn paint_typed_line(
         painter.galley(pos2(value_left, top_of(&galley)), galley, inks.value);
     }
     if cursor {
-        let block = glyph("M".to_owned(), INK);
+        let block = glyph("M".to_owned(), ink());
         let rect =
             Rect::from_min_size(pos2(cursor_x + CURSOR_GAP_PX, top_of(&block)), block.size());
-        painter.rect_filled(rect, 0.0, INK);
+        painter.rect_filled(rect, 0.0, ink());
     }
 }
 
@@ -224,9 +224,9 @@ fn paint_step_mark(painter: &Painter, text_left: f32, middle: f32, line: &Consol
         middle,
     );
     match (line.word, line.failed) {
-        (Some(_), true) => paint_square(painter, center, STEP_MARK_SIDE_PX, NOT_READY),
-        (Some(_), false) => paint_square(painter, center, STEP_MARK_SIDE_PX, INK),
-        (None, _) => paint_open_square(painter, center, STEP_MARK_SIDE_PX, INK_MUTED),
+        (Some(_), true) => paint_square(painter, center, STEP_MARK_SIDE_PX, not_ready()),
+        (Some(_), false) => paint_square(painter, center, STEP_MARK_SIDE_PX, ink()),
+        (None, _) => paint_open_square(painter, center, STEP_MARK_SIDE_PX, ink_muted()),
     }
 }
 
@@ -239,7 +239,7 @@ fn paint_detail_line(
 ) {
     let font = FontId::monospace(DETAIL_FONT_PX);
     let char_width = painter
-        .layout_no_wrap(LEADER.to_string(), font.clone(), INK_MUTED)
+        .layout_no_wrap(LEADER.to_string(), font.clone(), ink_muted())
         .size()
         .x;
     let label: Vec<char> = line.label.chars().collect();
@@ -250,25 +250,25 @@ fn paint_detail_line(
     let label_galley = painter.layout_no_wrap(
         label[..label_typed].iter().collect(),
         font.clone(),
-        INK_UNAVAILABLE,
+        ink_unavailable(),
     );
     let top = middle - label_galley.size().y / 2.0;
     let mut cursor_x = left + label_galley.size().x;
-    painter.galley(pos2(left, top), label_galley, INK_UNAVAILABLE);
+    painter.galley(pos2(left, top), label_galley, ink_unavailable());
     if value_typed > 0 {
         let value_left = left + char_width * DETAIL_VALUE_COLUMN_CHARS as f32;
         let galley = painter.layout_no_wrap(
             value[..value_typed].iter().collect(),
             font.clone(),
-            INK_MUTED,
+            ink_muted(),
         );
         cursor_x = value_left + galley.size().x;
-        painter.galley(pos2(value_left, top), galley, INK_MUTED);
+        painter.galley(pos2(value_left, top), galley, ink_muted());
     }
     if cursor {
-        let block = painter.layout_no_wrap("M".to_owned(), font, INK);
+        let block = painter.layout_no_wrap("M".to_owned(), font, ink());
         let rect = Rect::from_min_size(pos2(cursor_x + CURSOR_GAP_PX, top), block.size());
-        painter.rect_filled(rect, 0.0, INK);
+        painter.rect_filled(rect, 0.0, ink());
     }
 }
 
@@ -303,11 +303,11 @@ fn paint_status(
                 0.0
             }
         });
-        paint_hatching_shifted(painter, slot, HATCH_LINE_DENSE, shift);
+        paint_hatching_shifted(painter, slot, hatch_line_dense(), shift);
         painter.rect_stroke(
             slot,
             0.0,
-            Stroke::new(1.0, HAIRLINE_STRONG),
+            Stroke::new(1.0, hairline_strong()),
             StrokeKind::Inside,
         );
         if let Some(waited_ms) = line.waited_ms {
@@ -316,7 +316,7 @@ fn paint_status(
                 Align2::CENTER_CENTER,
                 seconds_text(waited_ms),
                 FontId::monospace(STATUS_FONT_PX),
-                INK_MUTED,
+                ink_muted(),
             );
         }
         return;
@@ -324,7 +324,7 @@ fn paint_status(
     let Some(word) = line.word else {
         return;
     };
-    let fill = if line.failed { NOT_READY } else { READY };
+    let fill = if line.failed { not_ready() } else { ready() };
     let (left, right) = sweep.covered(slot.left(), slot.right());
     let covered = Rect::from_x_y_ranges(left..=right, slot.y_range());
     painter.rect_filled(covered, 0.0, fill);
@@ -334,7 +334,7 @@ fn paint_status(
         Align2::CENTER_CENTER,
         word,
         FontId::monospace(STATUS_FONT_PX),
-        INK_ON_SAND,
+        ink_on_sand(),
     );
 }
 

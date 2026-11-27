@@ -1,7 +1,7 @@
 use eframe::egui::{FontId, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 use crate::app::motion::sweep_toward;
-use crate::app::palette::{HATCH_LINE, INK, INK_MUTED, INK_ON_SAND, INK_UNAVAILABLE};
+use crate::app::palette::{hatch_line, ink, ink_muted, ink_on_sand, ink_unavailable};
 use crate::app::parts::{
     paint_hatching, paint_in_two_inks, paint_square, paint_sweep_fill, spaced_job,
 };
@@ -36,9 +36,13 @@ pub fn command_button(
     let painter = ui.painter();
     if !sweep.is_full() {
         if !enabled {
-            paint_hatching(painter, rect, HATCH_LINE);
+            paint_hatching(painter, rect, hatch_line());
         }
-        let border = if enabled { INK_MUTED } else { INK_UNAVAILABLE };
+        let border = if enabled {
+            ink_muted()
+        } else {
+            ink_unavailable()
+        };
         painter.rect_stroke(rect, 0.0, Stroke::new(1.0, border), StrokeKind::Inside);
     }
     let covered = paint_sweep_fill(painter, rect, sweep, COMMAND_SHADOW_OFFSET_PX);
@@ -47,11 +51,11 @@ pub fn command_button(
         rect.left() + COMMAND_LEFT_PADDING_PX + COMMAND_SQUARE_SIDE_PX + COMMAND_SQUARE_TO_TEXT_PX;
     paint_in_two_inks(painter, rect, covered, |painter, on_sand| {
         let ink = if on_sand {
-            INK_ON_SAND
+            ink_on_sand()
         } else if enabled {
-            INK
+            ink()
         } else {
-            INK_UNAVAILABLE
+            ink_unavailable()
         };
         paint_square(
             painter,

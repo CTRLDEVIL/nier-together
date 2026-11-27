@@ -1,7 +1,7 @@
 use eframe::egui::{FontId, Frame, Margin, Response, RichText, Sense, Stroke, TextEdit, Ui, vec2};
 use kindred_ui_style::FIELD_LINE_HEIGHT_PX;
 
-use crate::app::palette::{INK, INK_MUTED, INK_UNAVAILABLE};
+use crate::app::palette::{ink, ink_muted, ink_unavailable};
 
 const FIELD_LINE_RIGHT_PADDING_PX: i8 = 24;
 
@@ -25,14 +25,14 @@ pub fn field_line(
                 bottom: 0,
             })
             .font(font)
-            .text_color(INK)
-            .hint_text(RichText::new(hint).color(INK_UNAVAILABLE))
+            .text_color(ink())
+            .hint_text(RichText::new(hint).color(ink_unavailable()))
             .desired_width(width),
     );
     ui.painter().hline(
         rect.x_range(),
         rect.bottom() - 0.5,
-        Stroke::new(1.0, INK_MUTED),
+        Stroke::new(1.0, ink_muted()),
     );
     response
 }

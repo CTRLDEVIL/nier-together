@@ -17,14 +17,6 @@ pub trait LauncherGame: Debug + Sync {
         }
     }
 
-    fn serif_title(&self) -> bool {
-        false
-    }
-
-    fn diamond_mark(&self) -> bool {
-        false
-    }
-
     fn strip_art(&self) -> StripArt {
         WHOLE_PICTURE_STRIP
     }

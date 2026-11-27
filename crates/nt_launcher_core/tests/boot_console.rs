@@ -1,11 +1,12 @@
 use std::time::Duration;
 
+use kindred_net::{LinkProgress, PathRoute};
+use kindred_ui_style::ConsoleStrings;
 use nt_launcher_core::{
     CONSOLE_LINE_TYPING_MS, CONSOLE_SHORTEST_RUN_MS, ConsoleClock, ConsoleGameFacts,
     ConsoleLineKind, ConsoleSave, ConsoleScript, ConsoleView, HostingFacts, JoiningFacts, NetState,
     StepEnd, TimedProgress, hosting_script, joining_script, judge_rejection_text,
 };
-use kindred_net::{LinkProgress, PathRoute};
 use replicant_proto::RejectReason;
 
 const TICKET: &str = "rcn1fixtureticketlongerthantwelve";
@@ -21,6 +22,11 @@ fn game(waiting_update: Option<&'static str>) -> ConsoleGameFacts<'static> {
         player_name: PLAYER,
         mode: None,
         seats: None,
+        strings: ConsoleStrings {
+            failed_word: "FAILED",
+            lobby_label: "LOBBY",
+            lobby_word: "READY",
+        },
     }
 }
 

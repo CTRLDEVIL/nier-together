@@ -1,8 +1,9 @@
 use eframe::egui::{Color32, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use kindred_ui_style::{METER_CELL_GAP_PX, METER_CELL_HEIGHT_PX, METER_CELL_WIDTH_PX};
 
-use crate::app::palette::{INK_UNAVAILABLE, from_shared};
+use crate::app::palette::{from_shared, ink_unavailable};
 use crate::app::parts::ControlLook;
+use crate::app::theme::theme;
 
 pub use kindred_ui_style::METER_ROW_HEIGHT_PX;
 
@@ -39,7 +40,7 @@ pub fn segmented_meter(
         }
     }
     let filled = (*value as u64 * cells as u64).div_ceil(max.max(1) as u64) as u32;
-    let fill = from_shared(look.amount_ink());
+    let fill = from_shared(look.amount_ink_in(&theme().palette));
     paint_meter_cells(ui.painter(), rect, cells, filled, fill);
     response
 }
@@ -58,7 +59,7 @@ pub fn paint_meter_cells(painter: &Painter, rect: Rect, cells: u32, filled: u32,
             painter.rect_stroke(
                 cell,
                 0.0,
-                Stroke::new(1.0, INK_UNAVAILABLE),
+                Stroke::new(1.0, ink_unavailable()),
                 StrokeKind::Inside,
             );
         }

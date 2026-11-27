@@ -1,9 +1,9 @@
 use eframe::egui::Ui;
+use kindred_ui_style::{ENEMY_DAMAGE_METER_CELLS, ENEMY_HEALTH_METER_CELLS};
 use nt_launcher_core::{
     LobbyOption, MAX_ENEMY_DAMAGE_PERCENT, MAX_ENEMY_HEALTH_PERCENT, SessionOptions,
     lobby_permissions, option_available,
 };
-use kindred_ui_style::{ENEMY_DAMAGE_METER_CELLS, ENEMY_HEALTH_METER_CELLS};
 
 use crate::app::parts::{ControlLook, OptionNesting, meter_line, option_line, section_heading};
 use crate::app::{Launcher, NetForms};

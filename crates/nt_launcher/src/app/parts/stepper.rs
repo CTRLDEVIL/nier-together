@@ -1,6 +1,6 @@
 use eframe::egui::{Align2, Rect, Response, Sense, Ui, pos2, vec2};
 
-use crate::app::palette::{INK, INK_MUTED, INK_UNAVAILABLE};
+use crate::app::palette::{ink, ink_muted, ink_unavailable};
 use crate::app::parts::{paint_triangle_left, paint_triangle_right};
 use crate::app::style::body_font;
 
@@ -26,10 +26,10 @@ pub fn stepper(
     enabled: bool,
 ) -> Option<StepDirection> {
     let painter = ui.painter();
-    let ink = if enabled { INK } else { INK_MUTED };
-    let value_galley = painter.layout_no_wrap(value.to_owned(), body_font(), ink);
+    let value_ink = if enabled { ink() } else { ink_muted() };
+    let value_galley = painter.layout_no_wrap(value.to_owned(), body_font(), value_ink);
     let note_galley =
-        note.map(|note| painter.layout_no_wrap(note.to_owned(), body_font(), INK_MUTED));
+        note.map(|note| painter.layout_no_wrap(note.to_owned(), body_font(), ink_muted()));
     let arrows = if enabled {
         2.0 * (STEPPER_ARROW_WIDTH_PX + STEPPER_GAP_PX)
     } else {
@@ -50,20 +50,26 @@ pub fn stepper(
     painter.galley(
         pos2(left, middle - value_galley.size().y / 2.0),
         value_galley.clone(),
-        ink,
+        value_ink,
     );
     left += value_galley.size().x + STEPPER_GAP_PX;
     if let Some(galley) = note_galley {
         painter.galley(
             pos2(left, middle - galley.size().y / 2.0),
             galley.clone(),
-            INK_MUTED,
+            ink_muted(),
         );
         left += galley.size().x + STEPPER_GAP_PX;
     }
     let forward = enabled.then(|| arrow_hit(ui, &row, left, "stepper-forward"));
     let painter = ui.painter();
-    let arrow_ink = |response: &Response| if response.hovered() { INK } else { INK_MUTED };
+    let arrow_ink = |response: &Response| {
+        if response.hovered() {
+            ink()
+        } else {
+            ink_muted()
+        }
+    };
     if let Some(back) = &back {
         paint_triangle_left(painter, pos2(rect.left(), middle), arrow_ink(back));
     }
@@ -89,7 +95,7 @@ pub fn stepper_line(ui: &mut Ui, label: &str, value: &str, enabled: bool) -> Opt
         vec2(ui.available_width(), STEPPER_HEIGHT_PX),
         Sense::hover(),
     );
-    let label_ink = if enabled { INK } else { INK_UNAVAILABLE };
+    let label_ink = if enabled { ink() } else { ink_unavailable() };
     ui.painter().text(
         pos2(rect.left() + STEPPER_LINE_LABEL_LEFT_PX, rect.center().y),
         Align2::LEFT_CENTER,
@@ -99,7 +105,7 @@ pub fn stepper_line(ui: &mut Ui, label: &str, value: &str, enabled: bool) -> Opt
     );
     let value_width = ui
         .painter()
-        .layout_no_wrap(value.to_owned(), body_font(), INK)
+        .layout_no_wrap(value.to_owned(), body_font(), ink())
         .size()
         .x;
     let arrows = if enabled {

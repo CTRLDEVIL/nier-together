@@ -3,7 +3,7 @@ use nt_launcher_core::{Easing, STATUS_INVERT_MS};
 
 use crate::app::motion::{changed_since, with_clock};
 use crate::app::pages::status_ink::status_ink;
-use crate::app::palette::{HAIRLINE, INK, INK_MUTED, INK_UNAVAILABLE, SAND};
+use crate::app::palette::{hairline, ink, ink_muted, ink_unavailable, sand};
 use crate::app::parts::caps_galley;
 use crate::app::style::body_font;
 use crate::lobby::PlayerStatus;
@@ -45,14 +45,14 @@ pub(super) fn draw_seat_ledger(ui: &mut Ui, rect: Rect, ledger: &SeatLedger, sea
             vec2(rect.width(), LEDGER_ROW_HEIGHT_PX),
         );
         paint_row_frame(ui, row, index + 1 == keys.len());
-        let key_galley = caps_galley(ui.painter(), key, INK_MUTED);
+        let key_galley = caps_galley(ui.painter(), key, ink_muted());
         ui.painter().galley(
             pos2(
                 row.left() + LEDGER_SIDE_PADDING_PX,
                 row.center().y - key_galley.size().y / 2.0,
             ),
             key_galley,
-            INK_MUTED,
+            ink_muted(),
         );
         let value_right = pos2(row.right() - LEDGER_SIDE_PADDING_PX, row.center().y);
         match index {
@@ -64,7 +64,7 @@ pub(super) fn draw_seat_ledger(ui: &mut Ui, rect: Rect, ledger: &SeatLedger, sea
 }
 
 fn paint_row_frame(ui: &Ui, row: Rect, last: bool) {
-    let stroke = Stroke::new(1.0, HAIRLINE);
+    let stroke = Stroke::new(1.0, hairline());
     ui.painter().hline(row.x_range(), row.top() + 0.5, stroke);
     if last {
         ui.painter()
@@ -74,14 +74,14 @@ fn paint_row_frame(ui: &Ui, row: Rect, last: bool) {
 
 fn draw_character(ui: &Ui, right: Pos2, cell: &CharacterCell) {
     match cell {
-        CharacterCell::Fixed(label) => paint_plain(ui, right, label, INK),
-        CharacterCell::Empty => paint_plain(ui, right, NOTHING_YET_TEXT, INK_UNAVAILABLE),
+        CharacterCell::Fixed(label) => paint_plain(ui, right, label, ink()),
+        CharacterCell::Empty => paint_plain(ui, right, NOTHING_YET_TEXT, ink_unavailable()),
     }
 }
 
 fn draw_status(ui: &Ui, right: Pos2, status: Option<PlayerStatus>, seat_number: usize) {
     let Some(status) = status else {
-        paint_plain(ui, right, NOTHING_YET_TEXT, INK_UNAVAILABLE);
+        paint_plain(ui, right, NOTHING_YET_TEXT, ink_unavailable());
         return;
     };
     let since = changed_since(ui, Id::unique((STATUS_SALT, seat_number)), status.text());
@@ -97,15 +97,15 @@ fn draw_status(ui: &Ui, right: Pos2, status: Option<PlayerStatus>, seat_number: 
     let galley = caps_galley(ui.painter(), status.text(), ink);
     let at = Align2::RIGHT_CENTER.anchor_size(right, galley.size()).min;
     let block = Rect::from_min_size(at, galley.size()).expand2(STATUS_INVERT_PADDING_PX);
-    ui.painter().rect_filled(block, 0.0, SAND);
+    ui.painter().rect_filled(block, 0.0, sand());
     ui.painter().galley(at, galley, ink);
 }
 
 fn draw_ping(ui: &Ui, right: Pos2, ping: &PingCell) {
     match ping {
-        PingCell::Local => paint_caps(ui, right, LOCAL_PING_TEXT, INK_MUTED),
-        PingCell::Millis(millis) => paint_plain(ui, right, &format!("{millis} ms"), INK),
-        PingCell::Unknown => paint_plain(ui, right, NOTHING_YET_TEXT, INK_UNAVAILABLE),
+        PingCell::Local => paint_caps(ui, right, LOCAL_PING_TEXT, ink_muted()),
+        PingCell::Millis(millis) => paint_plain(ui, right, &format!("{millis} ms"), ink()),
+        PingCell::Unknown => paint_plain(ui, right, NOTHING_YET_TEXT, ink_unavailable()),
     }
 }
 

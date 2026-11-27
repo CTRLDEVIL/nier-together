@@ -1,14 +1,14 @@
 use eframe::egui::{Painter, Rect, Stroke};
 
-use crate::app::palette::{GRID_LINE, GROUND};
+use crate::app::palette::{grid_line, ground};
 
 const GRID_CELL_PX: f32 = 24.0;
 const GRID_LIFT_PX: f32 = 4.0;
 
 /// The page ground: the dark fill and a faint 24 px grid.
 pub fn paint_grid_ground(painter: &Painter, rect: Rect) {
-    painter.rect_filled(rect, 0.0, GROUND);
-    let stroke = Stroke::new(1.0, GRID_LINE);
+    painter.rect_filled(rect, 0.0, ground());
+    let stroke = Stroke::new(1.0, grid_line());
     let mut y = rect.top() - GRID_LIFT_PX;
     while y < rect.bottom() {
         if y >= rect.top() {

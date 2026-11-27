@@ -6,7 +6,7 @@ use crate::app::pages::console_heading::{CONSOLE_HEADING_HEIGHT_PX, paint_consol
 use crate::app::pages::console_log::{console_log_height, paint_console_log_newest_in_view};
 use crate::app::pages::lobby::session_open;
 use crate::app::pages::tabs::{SIDE_GUTTER_PX, lobby_tab};
-use crate::app::palette::{GROUND, SCAN_LINE};
+use crate::app::palette::{ground, scan_line};
 use crate::app::parts::paint_grid_ground;
 use crate::app::{JoinDialog, Launcher, NetForms, Screen, Tab, console_script};
 
@@ -43,7 +43,7 @@ pub(super) fn draw_boot_console(
     });
     let mut back = false;
     egui::CentralPanel::default()
-        .frame(Frame::NONE.fill(GROUND))
+        .frame(Frame::NONE.fill(ground()))
         .show(ui, |ui| {
             let whole = ui.max_rect();
             let clicked = ui
@@ -128,7 +128,7 @@ fn paint_console(
 
 fn paint_scan_lines(ui: &Ui, whole: Rect) {
     let painter = ui.painter();
-    let stroke = Stroke::new(1.0, SCAN_LINE);
+    let stroke = Stroke::new(1.0, scan_line());
     let mut y = whole.top();
     while y < whole.bottom() {
         painter.hline(whole.x_range(), y + 0.5, stroke);

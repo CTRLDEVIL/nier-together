@@ -6,7 +6,7 @@ use eframe::egui::{
 use nt_launcher_core::{COPIED_HOLD_SECONDS, copied_shown};
 
 use crate::app::motion::{sweep_toward, with_clock};
-use crate::app::palette::{GROUND, HAIRLINE_STRONG, HOVER_WASH, INK, INK_MUTED, INK_ON_SAND};
+use crate::app::palette::{ground, hairline_strong, hover_wash, ink, ink_muted, ink_on_sand};
 use crate::app::parts::{caps_galley, paint_in_two_inks, paint_square, paint_sweep_fill};
 
 const COPY_LINE_SIDE_PADDING_PX: f32 = 12.0;
@@ -33,10 +33,10 @@ pub fn copy_line(
     width: f32,
     font: FontId,
 ) -> Response {
-    copy_line_inked(ui, id_salt, text, copy_value, width, font, INK)
+    copy_line_inked(ui, id_salt, text, copy_value, width, font, ink())
 }
 
-/// A copy line whose text rests in `ink` instead of the plain ink.
+/// A copy line whose text rests in `rest_ink` instead of the plain ink.
 pub fn copy_line_inked(
     ui: &mut Ui,
     id_salt: &str,
@@ -44,7 +44,7 @@ pub fn copy_line_inked(
     copy_value: &str,
     width: f32,
     font: FontId,
-    ink: Color32,
+    rest_ink: Color32,
 ) -> Response {
     let id = copy_line_id(id_salt);
     let now = ui.input(|input| input.time);
@@ -54,7 +54,7 @@ pub fn copy_line_inked(
     let right_part = if sweep.is_empty() {
         COPY_MARK_BOX_PX
     } else {
-        caps_galley(ui.painter(), COPIED_LABEL, INK_ON_SAND)
+        caps_galley(ui.painter(), COPIED_LABEL, ink_on_sand())
             .size()
             .x
             + COPIED_SQUARE_TO_TEXT_PX
@@ -66,7 +66,7 @@ pub fn copy_line_inked(
         .lines()
         .map(|line| {
             ui.painter()
-                .layout_job(elided_line_job(line, font.clone(), INK, text_width))
+                .layout_job(elided_line_job(line, font.clone(), ink(), text_width))
         })
         .collect();
     let text_height: f32 = lines.iter().map(|line| line.size().y).sum();
@@ -90,16 +90,20 @@ pub fn copy_line_inked(
     let right_middle = pos2(rect.right() - COPY_LINE_SIDE_PADDING_PX, rect.center().y);
     let text_left = rect.left() + COPY_LINE_SIDE_PADDING_PX;
     paint_in_two_inks(painter, rect, covered, |painter, on_sand| {
-        let ink = if on_sand { INK_ON_SAND } else { ink };
+        let text_ink = if on_sand { ink_on_sand() } else { rest_ink };
         let mut line_top = rect.top() + COPY_LINE_TOP_PADDING_PX;
         for line in &lines {
-            painter.galley_with_override_text_color(pos2(text_left, line_top), line.clone(), ink);
+            painter.galley_with_override_text_color(
+                pos2(text_left, line_top),
+                line.clone(),
+                text_ink,
+            );
             line_top += line.size().y;
         }
         if on_sand {
             paint_copied_label(painter, right_middle);
         } else {
-            let mark = if hovered { INK } else { INK_MUTED };
+            let mark = if hovered { ink() } else { ink_muted() };
             paint_copy_mark(painter, right_middle, mark);
         }
     });
@@ -130,13 +134,13 @@ fn elided_line_job(text: &str, font: FontId, color: Color32, width: f32) -> Layo
 
 fn paint_rest_frame(painter: &Painter, rect: Rect, hovered: bool) {
     if hovered {
-        painter.rect_filled(rect, 0.0, HOVER_WASH);
-        painter.rect_stroke(rect, 0.0, Stroke::new(1.0, INK), StrokeKind::Inside);
+        painter.rect_filled(rect, 0.0, hover_wash());
+        painter.rect_stroke(rect, 0.0, Stroke::new(1.0, ink()), StrokeKind::Inside);
     } else {
         painter.hline(
             rect.x_range(),
             rect.bottom() - 0.5,
-            Stroke::new(1.0, HAIRLINE_STRONG),
+            Stroke::new(1.0, hairline_strong()),
         );
     }
 }
@@ -152,17 +156,17 @@ fn paint_copy_mark(painter: &Painter, right_middle: Pos2, color: Color32) {
     painter.rect_stroke(back, 0.0, Stroke::new(1.0, color), StrokeKind::Inside);
     let front = back.translate(vec2(COPY_MARK_OFFSET_PX, COPY_MARK_OFFSET_PX));
     // A 1 px ground-coloured gap separates the front square from the outline behind it.
-    painter.rect_filled(front.expand(1.0), 0.0, GROUND);
+    painter.rect_filled(front.expand(1.0), 0.0, ground());
     painter.rect_filled(front, 0.0, color);
 }
 
 fn paint_copied_label(painter: &Painter, right_middle: Pos2) {
-    let galley = caps_galley(painter, COPIED_LABEL, INK_ON_SAND);
+    let galley = caps_galley(painter, COPIED_LABEL, ink_on_sand());
     let text_left = right_middle.x - galley.size().x;
     painter.galley(
         pos2(text_left, right_middle.y - galley.size().y / 2.0),
         galley,
-        INK_ON_SAND,
+        ink_on_sand(),
     );
     paint_square(
         painter,
@@ -171,6 +175,6 @@ fn paint_copied_label(painter: &Painter, right_middle: Pos2) {
             right_middle.y,
         ),
         COPIED_SQUARE_SIDE_PX,
-        INK_ON_SAND,
+        ink_on_sand(),
     );
 }

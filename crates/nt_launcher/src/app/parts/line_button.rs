@@ -1,7 +1,7 @@
 use eframe::egui::{Response, Sense, Stroke, StrokeKind, Ui, vec2};
 use kindred_ui_style::LINE_BUTTON_SIDE_PADDING_PX;
 
-use crate::app::palette::{HATCH_LINE, HOVER_WASH, INK, INK_MUTED, INK_UNAVAILABLE, NOT_READY};
+use crate::app::palette::{hatch_line, hover_wash, ink, ink_muted, ink_unavailable, not_ready};
 use crate::app::parts::{caps_galley, paint_hatching};
 
 pub use kindred_ui_style::LINE_BUTTON_HEIGHT_PX;
@@ -23,7 +23,7 @@ pub fn line_button(
     enabled: bool,
 ) -> Response {
     let padding = side_padding.unwrap_or(LINE_BUTTON_SIDE_PADDING_PX);
-    let galley = caps_galley(ui.painter(), label, INK);
+    let galley = caps_galley(ui.painter(), label, ink());
     let size = vec2(galley.size().x + 2.0 * padding, height);
     let sense = if enabled {
         Sense::click()
@@ -33,15 +33,15 @@ pub fn line_button(
     let (rect, response) = ui.allocate_exact_size(size, sense);
     let painter = ui.painter();
     let (rest_border, ink) = match (enabled, tone) {
-        (false, _) => (INK_UNAVAILABLE, INK_UNAVAILABLE),
-        (true, LineTone::Plain) => (INK_MUTED, INK),
-        (true, LineTone::Warm) => (NOT_READY, NOT_READY),
+        (false, _) => (ink_unavailable(), ink_unavailable()),
+        (true, LineTone::Plain) => (ink_muted(), ink()),
+        (true, LineTone::Warm) => (not_ready(), not_ready()),
     };
     let border = if !enabled {
-        paint_hatching(painter, rect, HATCH_LINE);
+        paint_hatching(painter, rect, hatch_line());
         rest_border
     } else if response.hovered() {
-        painter.rect_filled(rect, 0.0, HOVER_WASH);
+        painter.rect_filled(rect, 0.0, hover_wash());
         ink
     } else {
         rest_border

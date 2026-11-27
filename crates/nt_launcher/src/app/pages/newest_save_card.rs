@@ -1,6 +1,6 @@
 use eframe::egui::Ui;
 
-use crate::app::palette::{INK, INK_MUTED};
+use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::{ValueLettering, section_heading, value_line};
 
 const NEWEST_SAVE_HEADING: &str = "Co-op save";
@@ -17,6 +17,6 @@ pub(super) fn draw_newest_save_card(ui: &mut Ui) {
         NEWEST_SAVE_LABEL,
         NEWEST_SAVE_VALUE,
         ValueLettering::Body,
-        (INK_MUTED, INK),
+        (ink_muted(), ink()),
     );
 }

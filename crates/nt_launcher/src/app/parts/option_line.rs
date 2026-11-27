@@ -3,7 +3,7 @@ use eframe::egui::{
 };
 use kindred_ui_style::{OPTION_LINE_HEIGHT_PX, OPTION_TREE_ARM_END_X_PX, OPTION_TREE_X_PX};
 
-use crate::app::palette::{HAIRLINE_STRONG, HATCH_LINE, INK, INK_UNAVAILABLE};
+use crate::app::palette::{hairline_strong, hatch_line, ink, ink_unavailable};
 use crate::app::parts::{ControlLook, on_off_square, paint_hatching};
 use crate::app::style::body_font;
 
@@ -32,11 +32,15 @@ pub fn option_line(
     let unavailable = look == ControlLook::Unavailable;
     let painter = ui.painter();
     if unavailable {
-        paint_hatching(painter, rect, HATCH_LINE);
+        paint_hatching(painter, rect, hatch_line());
     }
     paint_tree_lines(ui, rect, nesting);
     let label_left = nesting.label_left_px();
-    let ink = if unavailable { INK_UNAVAILABLE } else { INK };
+    let ink = if unavailable {
+        ink_unavailable()
+    } else {
+        ink()
+    };
     ui.painter().text(
         pos2(rect.left() + label_left, rect.center().y),
         Align2::LEFT_CENTER,
@@ -64,7 +68,7 @@ fn paint_tree_lines(ui: &Ui, rect: Rect, nesting: OptionNesting) {
         OptionNesting::Branch => rect.bottom(),
         OptionNesting::LastBranch => rect.center().y,
     };
-    let stroke = Stroke::new(1.0, HAIRLINE_STRONG);
+    let stroke = Stroke::new(1.0, hairline_strong());
     let x = rect.left() + OPTION_TREE_X_PX + 0.5;
     let painter = ui.painter();
     painter.vline(x, rect.top()..=bottom, stroke);

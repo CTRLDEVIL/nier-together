@@ -3,12 +3,13 @@ use kindred_ui_style::{ON_OFF_HEIGHT_PX, ON_OFF_SQUARE_SIDE_PX, ON_OFF_TEXT_TO_S
 
 use crate::app::palette::from_shared;
 use crate::app::parts::{ControlLook, caps_galley, paint_open_square, paint_square};
+use crate::app::theme::theme;
 
 /// "ON" with a filled square or "OFF" with an open one. Clicking flips `on` when the look is editable; a
 /// read-only switch is muted and an unavailable one greyed, and neither reacts.
 pub fn on_off_square(ui: &mut Ui, on: &mut bool, look: ControlLook) -> Response {
     let enabled = look.editable();
-    let ink = from_shared(look.switch_ink(*on));
+    let ink = from_shared(look.switch_ink_in(&theme().palette, *on));
     let word = if *on { "On" } else { "Off" };
     let galley = caps_galley(ui.painter(), word, ink);
     let width = galley.size().x + ON_OFF_TEXT_TO_SQUARE_PX + ON_OFF_SQUARE_SIDE_PX;

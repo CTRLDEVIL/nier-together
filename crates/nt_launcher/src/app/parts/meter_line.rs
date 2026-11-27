@@ -7,6 +7,7 @@ use kindred_ui_style::{
 use crate::app::palette::from_shared;
 use crate::app::parts::{ControlLook, segmented_meter};
 use crate::app::style::body_font;
+use crate::app::theme::theme;
 
 /// A labelled amount: the label on one line, the segmented meter and the amount as a percentage under it.
 /// Returns true when the amount changed.
@@ -22,8 +23,8 @@ pub fn meter_line(
         vec2(ui.available_width(), METER_LINE_HEIGHT_PX),
         Sense::hover(),
     );
-    let ink = from_shared(look.amount_ink());
-    let label_ink = from_shared(look.label_ink());
+    let ink = from_shared(look.amount_ink_in(&theme().palette));
+    let label_ink = from_shared(look.label_ink_in(&theme().palette));
     let left = rect.left() + METER_LINE_LEFT_PX;
     let painter = ui.painter();
     painter.text(

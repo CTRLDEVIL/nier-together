@@ -1,7 +1,7 @@
 use eframe::egui::{Painter, Rect, vec2};
 use nt_launcher_core::Sweep;
 
-use crate::app::palette::{HARD_SHADOW, SAND};
+use crate::app::palette::{hard_shadow, sand};
 
 /// The sand fill of a selected control, `sweep` of the way across `rect`, over its hard offset shadow.
 /// Returns the part of `rect` it covers.
@@ -19,9 +19,9 @@ pub fn paint_sweep_fill(
     painter.rect_filled(
         covered.translate(vec2(shadow_offset_px, shadow_offset_px)),
         0.0,
-        HARD_SHADOW,
+        hard_shadow(),
     );
-    painter.rect_filled(covered, 0.0, SAND);
+    painter.rect_filled(covered, 0.0, sand());
     covered
 }
 

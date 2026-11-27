@@ -16,5 +16,6 @@ pub fn check_for_update(
         own,
         platform,
         NIER_APP.default_game().game_id(),
+        &NIER_APP.user_agent(),
     )
 }

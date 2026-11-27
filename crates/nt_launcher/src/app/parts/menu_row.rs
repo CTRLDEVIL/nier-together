@@ -5,7 +5,7 @@ use kindred_ui_style::{
 };
 
 use crate::app::motion::sweep_toward;
-use crate::app::palette::{HATCH_LINE, HOVER_WASH, INK, INK_ON_SAND, INK_UNAVAILABLE};
+use crate::app::palette::{hatch_line, hover_wash, ink, ink_on_sand, ink_unavailable};
 use crate::app::parts::{
     caps_galley, paint_hatching, paint_in_two_inks, paint_square, paint_sweep_fill,
 };
@@ -46,25 +46,25 @@ pub fn menu_row(
     let painter = ui.painter();
     let covered = if available {
         if response.hovered() && !sweep.is_full() {
-            painter.rect_filled(rect, 0.0, HOVER_WASH);
+            painter.rect_filled(rect, 0.0, hover_wash());
         }
         paint_sweep_fill(painter, rect, sweep, MENU_ROW_SHADOW_OFFSET_PX)
     } else {
-        paint_hatching(painter, rect, HATCH_LINE);
+        paint_hatching(painter, rect, hatch_line());
         Rect::from_x_y_ranges(rect.left()..=rect.left(), rect.y_range())
     };
     paint_in_two_inks(painter, rect, covered, |painter, on_sand| {
         let ink = match (available, on_sand) {
-            (false, _) => INK_UNAVAILABLE,
-            (true, true) => INK_ON_SAND,
-            (true, false) => INK,
+            (false, _) => ink_unavailable(),
+            (true, true) => ink_on_sand(),
+            (true, false) => ink(),
         };
         if on_sand {
             paint_square(
                 painter,
                 pos2(rect.left() + MENU_ROW_SQUARE_CENTRE_X_PX, rect.center().y),
                 MENU_ROW_SQUARE_SIDE_PX,
-                INK_ON_SAND,
+                ink_on_sand(),
             );
         }
         painter.text(

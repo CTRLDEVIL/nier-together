@@ -19,6 +19,7 @@ mod screen;
 mod state;
 mod style;
 mod tasks;
+mod theme;
 mod updates;
 mod window;
 
@@ -33,8 +34,9 @@ pub use fixture::{
     draw_parts_sheet, fixture_campaign_card, fixture_card_without_seat, fixture_launcher,
 };
 pub use forms::NetForms;
-pub use game_look::{GameLook, GameMark, TitleFace, game_look};
+pub use game_look::game_look;
 pub use join_dialog::JoinDialog;
+pub use kindred_ui_style::{GameLook, GameMark, TitleFace};
 pub use lobby_failure::LobbyFailure;
 pub use log_upload::LogUploader;
 pub use pages::{Tab, draw};

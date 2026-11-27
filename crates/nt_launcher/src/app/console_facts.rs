@@ -3,6 +3,7 @@ use nt_launcher_core::{
     JoiningFacts, TimedProgress, hosting_script, joining_script, protocol_version_of, ticket_check,
 };
 
+use crate::app::theme::theme;
 use crate::app::{ConsoleRun, Launcher, NetForms};
 use crate::home::folder_display;
 use crate::install::ModStatus;
@@ -48,6 +49,7 @@ pub fn console_script(
         player_name: &player_name,
         mode: mode_label,
         seats: mode_label.map(|_| rules.max_players),
+        strings: theme().console_strings,
     };
     match task {
         ConsoleTask::Hosting => {

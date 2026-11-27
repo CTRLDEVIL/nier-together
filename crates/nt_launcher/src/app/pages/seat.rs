@@ -4,7 +4,7 @@ use nt_launcher_core::SeatArt;
 use crate::app::pages::big_name::{BIG_NAME_HEIGHT_PX, big_name_field, paint_big_name};
 use crate::app::pages::seat_art::paint_seat_art;
 use crate::app::pages::seat_ledger::{LEDGER_ROW_HEIGHT_PX, SeatLedger, draw_seat_ledger};
-use crate::app::palette::{HATCH_LINE, INK, INK_MUTED, INK_UNAVAILABLE};
+use crate::app::palette::{hatch_line, ink, ink_muted, ink_unavailable};
 use crate::app::parts::{caps_galley, paint_hatching_shifted, paint_square};
 
 const LEDGER_ROWS: f32 = 3.0;
@@ -55,7 +55,7 @@ pub(super) fn draw_seat(
 ) {
     let art_rect = Rect::from_min_size(rect.min, vec2(rect.width(), seat_art_height(rect)));
     if matches!(seat.name, SeatName::Open(_)) {
-        paint_hatching_shifted(ui.painter(), art_rect, HATCH_LINE, seat.hatch_shift_px);
+        paint_hatching_shifted(ui.painter(), art_rect, hatch_line(), seat.hatch_shift_px);
     } else {
         paint_seat_art(ui.painter(), art_rect, art, crop, seat.art_shown);
     }
@@ -80,16 +80,16 @@ pub(super) fn draw_seat(
 
 fn paint_meta(ui: &Ui, seat: &Seat, top: f32, left: f32, right: f32) {
     let painter = ui.painter();
-    let number = caps_galley(painter, &format!("{:02}", seat.number), INK_MUTED);
+    let number = caps_galley(painter, &format!("{:02}", seat.number), ink_muted());
     let middle = top + number.size().y / 2.0;
     let role_left = left + number.size().x + SEAT_META_GAP_PX;
-    painter.galley(pos2(left, top), number, INK_MUTED);
-    let role = caps_galley(painter, seat.role, INK_MUTED);
-    painter.galley(pos2(role_left, top), role, INK_MUTED);
+    painter.galley(pos2(left, top), number, ink_muted());
+    let role = caps_galley(painter, seat.role, ink_muted());
+    painter.galley(pos2(role_left, top), role, ink_muted());
     if seat.you {
-        let you = caps_galley(painter, YOU_LABEL, INK);
+        let you = caps_galley(painter, YOU_LABEL, ink());
         let you_left = right - you.size().x;
-        painter.galley(pos2(you_left, top), you, INK);
+        painter.galley(pos2(you_left, top), you, ink());
         paint_square(
             painter,
             pos2(
@@ -97,15 +97,15 @@ fn paint_meta(ui: &Ui, seat: &Seat, top: f32, left: f32, right: f32) {
                 middle,
             ),
             YOU_SQUARE_SIDE_PX,
-            INK,
+            ink(),
         );
     }
 }
 
 fn draw_name(ui: &mut Ui, rect: Rect, name: SeatName) {
     match name {
-        SeatName::Fixed(text) => paint_big_name(ui, rect, text, INK),
-        SeatName::Open(text) => paint_big_name(ui, rect, text, INK_UNAVAILABLE),
+        SeatName::Fixed(text) => paint_big_name(ui, rect, text, ink()),
+        SeatName::Open(text) => paint_big_name(ui, rect, text, ink_unavailable()),
         SeatName::Typed(text) => big_name_field(ui, rect, text),
     }
 }

@@ -10,8 +10,8 @@ use crate::app::pages::seat::SeatName;
 use crate::app::pages::seat_ledger::PingCell;
 use crate::app::pages::status_ink::status_ink;
 use crate::app::palette::{
-    HAIRLINE, HARD_SHADOW, HATCH_LINE, INK, INK_MUTED, INK_MUTED_ON_SAND, INK_ON_SAND,
-    INK_UNAVAILABLE, SAND,
+    hairline, hard_shadow, hatch_line, ink, ink_muted, ink_muted_on_sand, ink_on_sand,
+    ink_unavailable, sand,
 };
 use crate::app::parts::{paint_hatching, spaced_job};
 use crate::app::style::{body_font, caps_font};
@@ -71,32 +71,32 @@ pub(super) fn paint_roster_header(ui: &Ui, rect: Rect, grid: &RosterGrid) {
             painter,
             cell,
             middle,
-            roster_caps(painter, key, INK_MUTED),
-            INK_MUTED,
+            roster_caps(painter, key, ink_muted()),
+            ink_muted(),
         );
     }
     paint_right(
         painter,
         grid.ping.max,
         middle,
-        roster_caps(painter, PING_KEY, INK_MUTED),
-        INK_MUTED,
+        roster_caps(painter, PING_KEY, ink_muted()),
+        ink_muted(),
     );
 }
 
 pub(super) fn paint_open_row(ui: &Ui, rect: Rect, grid: &RosterGrid, number: usize, last: bool) {
     let painter = ui.painter();
-    paint_hatching(painter, rect, HATCH_LINE);
+    paint_hatching(painter, rect, hatch_line());
     paint_row_lines(painter, rect, last);
     let middle = rect.center().y;
-    let number_galley = painter.layout_no_wrap(format!("{number:02}"), body_font(), INK_MUTED);
-    paint_left(painter, grid.number, middle, number_galley, INK_MUTED);
+    let number_galley = painter.layout_no_wrap(format!("{number:02}"), body_font(), ink_muted());
+    paint_left(painter, grid.number, middle, number_galley, ink_muted());
     paint_left(
         painter,
         grid.name,
         middle,
-        roster_caps(painter, OPEN_SEAT_TEXT, INK_UNAVAILABLE),
-        INK_UNAVAILABLE,
+        roster_caps(painter, OPEN_SEAT_TEXT, ink_unavailable()),
+        ink_unavailable(),
     );
 }
 
@@ -112,9 +112,9 @@ pub(super) fn draw_roster_row(
 ) -> bool {
     let cursor = look == RowLook::Cursor;
     let (ink, muted) = if cursor {
-        (INK_ON_SAND, INK_MUTED_ON_SAND)
+        (ink_on_sand(), ink_muted_on_sand())
     } else {
-        (INK, INK_MUTED)
+        (ink(), ink_muted())
     };
     {
         let painter = ui.painter();
@@ -122,9 +122,9 @@ pub(super) fn draw_roster_row(
             painter.rect_filled(
                 rect.translate(vec2(CURSOR_SHADOW_OFFSET_PX, CURSOR_SHADOW_OFFSET_PX)),
                 0.0,
-                HARD_SHADOW,
+                hard_shadow(),
             );
-            painter.rect_filled(rect, 0.0, SAND);
+            painter.rect_filled(rect, 0.0, sand());
         } else {
             paint_row_lines(painter, rect, last);
         }
@@ -179,7 +179,7 @@ pub(super) fn draw_roster_row(
     painter.rect_stroke(
         button,
         0.0,
-        Stroke::new(1.0, INK_ON_SAND),
+        Stroke::new(1.0, ink_on_sand()),
         eframe::egui::StrokeKind::Inside,
     );
     painter.galley(
@@ -188,7 +188,7 @@ pub(super) fn draw_roster_row(
             button.center().y - label.size().y / 2.0,
         ),
         label,
-        INK_ON_SAND,
+        ink_on_sand(),
     );
     ui.interact(
         button,
@@ -199,7 +199,7 @@ pub(super) fn draw_roster_row(
 }
 
 fn remove_rect(painter: &Painter, grid: &RosterGrid, middle: f32) -> (Rect, Arc<Galley>) {
-    let label = roster_caps(painter, REMOVE_LABEL, INK_ON_SAND);
+    let label = roster_caps(painter, REMOVE_LABEL, ink_on_sand());
     let size = label.size() + vec2(REMOVE_PADDING_PX.0, REMOVE_PADDING_PX.1) * 2.0;
     let button = Rect::from_min_size(
         pos2(
@@ -234,7 +234,7 @@ fn draw_name(
             false,
         ),
         SeatName::Open(text) => (
-            paint_name_text(&clipped, cell.min, middle, text, INK_UNAVAILABLE),
+            paint_name_text(&clipped, cell.min, middle, text, ink_unavailable()),
             false,
         ),
         SeatName::Typed(text) => {
@@ -286,7 +286,7 @@ fn paint_name_text(painter: &Painter, left: f32, middle: f32, text: &str, ink: C
 }
 
 fn paint_row_lines(painter: &Painter, rect: Rect, last: bool) {
-    let stroke = Stroke::new(1.0, HAIRLINE);
+    let stroke = Stroke::new(1.0, hairline());
     painter.hline(rect.x_range(), rect.top() + 0.5, stroke);
     if last {
         painter.hline(rect.x_range(), rect.bottom() - 0.5, stroke);

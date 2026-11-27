@@ -16,6 +16,7 @@ pub static NIER_APP: AppIdentity = AppIdentity {
     app_dir_name: APP_DIR_NAME,
     old_app_dir_names: &OLD_APP_DIR_NAMES,
     env_prefixes: NIER_ENV_PREFIXES,
+    user_agent_name: "niertogether-launcher",
     log_bundle_title: "niertogether log bundle",
     github_repo: "Jooty/nier-together",
     release_update_url: RELEASE_UPDATE_URL,

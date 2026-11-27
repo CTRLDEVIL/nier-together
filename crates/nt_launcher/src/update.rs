@@ -2,19 +2,21 @@ mod apply;
 mod channel;
 mod check;
 mod decision;
+mod fetch;
 mod manifest;
 
 pub use apply::{apply_hook_update, apply_update};
 pub use channel::{build_config, own_channel_label, resolve_build_config};
 pub use check::check_for_update;
 pub use decision::own_build;
+pub use fetch::{download_verified, http_get};
 pub use kindred_launcher_core::update::{
     AvailableUpdate, BuildConfig, BuildInputs, Channel, FileKind, GameHook, HTTP_TIMEOUT_SECONDS,
     MANIFEST_SIGNATURE_SUFFIX, MAX_MANIFEST_BYTES, Manifest, ManifestFile, OLD_HOOK_DLL_SUFFIX,
     OwnBuild, RELEASE_CHANNEL_NAME, ReinstallDecision, SHORT_COMMIT_LENGTH, STAGING_DIR_NAME,
-    UpdateError, UpdatePlan, base_url_of, channel_label, download_verified, http_get, is_newer,
-    new_name_or_old, parse_manifest, reinstall_decision, restore_hook_dll, short_commit,
-    swap_in_hook_dll, untouched_install_line, verify_file, verify_manifest_signature, with_query,
+    UpdateError, UpdatePlan, base_url_of, channel_label, is_newer, new_name_or_old, parse_manifest,
+    reinstall_decision, restore_hook_dll, short_commit, swap_in_hook_dll, untouched_install_line,
+    verify_file, verify_manifest_signature, with_query,
 };
 pub use manifest::pick_files;
 

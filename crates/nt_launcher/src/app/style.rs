@@ -11,11 +11,10 @@ use kindred_ui_style::{
 };
 
 use super::palette;
+use super::theme::theme;
 
 pub use kindred_ui_style::CAPS_LETTER_SPACING_EM;
 
-const GARAMOND_FONT_NAME: &str = "EB Garamond";
-const GARAMOND_FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/EBGaramond-Variable.ttf");
 const SANS_REGULAR_FONT_NAME: &str = "Noto Sans JP Latin";
 const SANS_LIGHT_FONT_NAME: &str = "Noto Sans JP Latin Light";
 const SANS_MEDIUM_FONT_NAME: &str = "Noto Sans JP Latin Medium";
@@ -28,61 +27,61 @@ const INTERACT_HEIGHT_PX: f32 = 28.0;
 
 pub fn launcher_visuals() -> Visuals {
     let mut visuals = Visuals::dark();
-    visuals.panel_fill = palette::GROUND;
-    visuals.window_fill = palette::BAND;
-    visuals.window_stroke = Stroke::new(BORDER_WIDTH_PX, palette::HAIRLINE_STRONG);
-    visuals.extreme_bg_color = palette::BAND;
-    visuals.faint_bg_color = palette::BAND;
-    visuals.code_bg_color = palette::BAND;
-    visuals.override_text_color = Some(palette::INK);
-    visuals.warn_fg_color = palette::NOT_READY;
-    visuals.error_fg_color = palette::NOT_READY;
-    visuals.hyperlink_color = palette::INK;
-    visuals.selection.bg_fill = palette::HARD_SHADOW;
-    visuals.selection.stroke = Stroke::new(BORDER_WIDTH_PX, palette::INK);
+    visuals.panel_fill = palette::ground();
+    visuals.window_fill = palette::band();
+    visuals.window_stroke = Stroke::new(BORDER_WIDTH_PX, palette::hairline_strong());
+    visuals.extreme_bg_color = palette::band();
+    visuals.faint_bg_color = palette::band();
+    visuals.code_bg_color = palette::band();
+    visuals.override_text_color = Some(palette::ink());
+    visuals.warn_fg_color = palette::not_ready();
+    visuals.error_fg_color = palette::not_ready();
+    visuals.hyperlink_color = palette::ink();
+    visuals.selection.bg_fill = palette::hard_shadow();
+    visuals.selection.stroke = Stroke::new(BORDER_WIDTH_PX, palette::ink());
     visuals.window_corner_radius = CornerRadius::ZERO;
     visuals.menu_corner_radius = CornerRadius::ZERO;
     visuals.window_shadow.offset = [5, 5];
     visuals.window_shadow.blur = 0;
     visuals.window_shadow.spread = 0;
-    visuals.window_shadow.color = palette::HARD_SHADOW;
+    visuals.window_shadow.color = palette::hard_shadow();
     visuals.popup_shadow = visuals.window_shadow;
     let states = [
         (
             &mut visuals.widgets.noninteractive,
-            palette::GROUND,
-            palette::HAIRLINE,
+            palette::ground(),
+            palette::hairline(),
         ),
         (
             &mut visuals.widgets.inactive,
-            palette::BAND,
-            palette::INK_MUTED,
+            palette::band(),
+            palette::ink_muted(),
         ),
         (
             &mut visuals.widgets.hovered,
-            palette::HOVER_WASH,
-            palette::INK,
+            palette::hover_wash(),
+            palette::ink(),
         ),
         (
             &mut visuals.widgets.active,
-            palette::HARD_SHADOW,
-            palette::INK,
+            palette::hard_shadow(),
+            palette::ink(),
         ),
-        (&mut visuals.widgets.open, palette::BAND, palette::INK),
+        (&mut visuals.widgets.open, palette::band(), palette::ink()),
     ];
     for (widget, fill, border) in states {
         widget.corner_radius = CornerRadius::ZERO;
         widget.weak_bg_fill = fill;
         widget.bg_fill = fill;
         widget.bg_stroke = Stroke::new(BORDER_WIDTH_PX, border);
-        widget.fg_stroke = Stroke::new(BORDER_WIDTH_PX, palette::INK);
+        widget.fg_stroke = Stroke::new(BORDER_WIDTH_PX, palette::ink());
         widget.expansion = 0.0;
     }
     visuals
 }
 
-pub fn garamond_family() -> FontFamily {
-    FontFamily::Name(GARAMOND_FONT_NAME.into())
+pub fn serif_family() -> FontFamily {
+    FontFamily::Name(theme().serif_face.family_name.into())
 }
 
 pub fn light_family() -> FontFamily {
@@ -120,7 +119,7 @@ pub fn apply_launcher_look(ctx: &Context) {
 fn install_launcher_fonts(ctx: &Context) {
     let mut fonts = FontDefinitions::default();
     let faces = [
-        (GARAMOND_FONT_NAME, GARAMOND_FONT_BYTES),
+        (theme().serif_face.family_name, theme().serif_face.bytes),
         (SANS_REGULAR_FONT_NAME, SANS_REGULAR_FONT_BYTES),
         (SANS_LIGHT_FONT_NAME, SANS_LIGHT_FONT_BYTES),
         (SANS_MEDIUM_FONT_NAME, SANS_MEDIUM_FONT_BYTES),
@@ -137,7 +136,7 @@ fn install_launcher_fonts(ctx: &Context) {
         .cloned()
         .unwrap_or_default();
     for (family, name) in [
-        (garamond_family(), GARAMOND_FONT_NAME),
+        (serif_family(), theme().serif_face.family_name),
         (light_family(), SANS_LIGHT_FONT_NAME),
         (medium_family(), SANS_MEDIUM_FONT_NAME),
     ] {

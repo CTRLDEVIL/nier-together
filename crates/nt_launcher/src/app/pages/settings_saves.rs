@@ -1,7 +1,7 @@
 use eframe::egui::{ScrollArea, Ui};
 
 use crate::app::Launcher;
-use crate::app::palette::{INK_MUTED, INK_UNAVAILABLE};
+use crate::app::palette::{ink_muted, ink_unavailable};
 use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, MenuValue, StepDirection, caps_label, line_button, menu_row,
     section_heading, stepper,
@@ -90,7 +90,7 @@ fn sub_head(ui: &mut Ui, text: &str, gap: f32) {
     ui.add_space(gap);
     ui.horizontal(|ui| {
         ui.add_space(SIDE_INSET_PX);
-        caps_label(ui, text, INK_MUTED);
+        caps_label(ui, text, ink_muted());
     });
     ui.add_space(SUB_HEAD_TO_LIST_PX);
 }
@@ -109,7 +109,7 @@ fn draw_copy_from(ui: &mut Ui, launcher: &mut Launcher) {
             ui.label(
                 eframe::egui::RichText::new("No saves of your own were found")
                     .font(body_font())
-                    .color(INK_UNAVAILABLE),
+                    .color(ink_unavailable()),
             );
             return;
         }
@@ -136,7 +136,7 @@ fn draw_backup_list(ui: &mut Ui, launcher: &mut Launcher) {
             ui.label(
                 eframe::egui::RichText::new("No backups yet")
                     .font(body_font())
-                    .color(INK_UNAVAILABLE),
+                    .color(ink_unavailable()),
             );
         });
         return;

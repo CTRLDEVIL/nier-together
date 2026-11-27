@@ -1,6 +1,6 @@
 use eframe::egui::{Rect, Sense, Ui, UiBuilder, pos2, vec2};
 
-use crate::app::palette::{HATCH_LINE_DENSE, INK};
+use crate::app::palette::{hatch_line_dense, ink};
 use crate::app::parts::{
     ControlLook, LINE_BUTTON_HEIGHT_PX, LineTone, MenuValue, UpdateLineState, caps_label,
     command_button, copy_line, copy_line_id, line_button, menu_row, on_off_square,
@@ -76,7 +76,7 @@ pub fn draw_parts_sheet(ui: &mut Ui) {
         ui.add_space(SHEET_GAP_PX);
         section_heading(ui, "Options", None);
         ui.horizontal(|ui| {
-            caps_label(ui, "Names over players", INK);
+            caps_label(ui, "Names over players", ink());
             on_off_square(ui, &mut true, ControlLook::Editable);
             on_off_square(ui, &mut false, ControlLook::Editable);
             on_off_square(ui, &mut true, ControlLook::ReadOnly);
@@ -166,6 +166,6 @@ pub fn draw_parts_sheet(ui: &mut Ui) {
             vec2(SHEET_COPY_LINE_WIDTH_PX, SHEET_HATCH_HEIGHT_PX),
             Sense::hover(),
         );
-        paint_hatching(ui.painter(), hatched, HATCH_LINE_DENSE);
+        paint_hatching(ui.painter(), hatched, hatch_line_dense());
     });
 }

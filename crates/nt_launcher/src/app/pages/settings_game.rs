@@ -2,7 +2,7 @@ use std::path::Path;
 
 use eframe::egui::{Color32, FontId, Id, Label, Response, RichText, Ui};
 
-use crate::app::palette::{INK, INK_MUTED, NOT_READY};
+use crate::app::palette::{ink, ink_muted, not_ready};
 use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, UpdateLineState, caps_label, copy_line, fact_line, field_line,
     line_button, section_heading, update_line,
@@ -50,7 +50,7 @@ fn draw_folder(ui: &mut Ui, launcher: &mut Launcher, editing: bool) {
         (Some(dir), true) => {
             let full = dir.display().to_string();
             let shown = folder_two_lines(&home_as_tilde(dir));
-            fact_line(ui, "Folder", INK_MUTED, |ui| {
+            fact_line(ui, "Folder", ink_muted(), |ui| {
                 ui.add_space(-COPY_LINE_INSET_PX);
                 copy_line(
                     ui,
@@ -64,17 +64,17 @@ fn draw_folder(ui: &mut Ui, launcher: &mut Launcher, editing: bool) {
         }
         (Some(dir), false) => {
             let note = format!("No game executable in {}", dir.display());
-            fact_line(ui, "Folder", NOT_READY, |ui| {
-                fact_text(ui, note, small_font(), NOT_READY);
+            fact_line(ui, "Folder", not_ready(), |ui| {
+                fact_text(ui, note, small_font(), not_ready());
             });
         }
         (None, _) => {
-            fact_line(ui, "Folder", NOT_READY, |ui| {
+            fact_line(ui, "Folder", not_ready(), |ui| {
                 fact_text(
                     ui,
                     "Not found: type the folder and press Apply",
                     body_font(),
-                    NOT_READY,
+                    not_ready(),
                 );
             });
         }
@@ -82,7 +82,7 @@ fn draw_folder(ui: &mut Ui, launcher: &mut Launcher, editing: bool) {
     if !editing {
         return;
     }
-    fact_line(ui, "New folder", INK_MUTED, |ui| {
+    fact_line(ui, "New folder", ink_muted(), |ui| {
         ui.spacing_mut().item_spacing.x = BUTTON_GAP_PX;
         field_line(
             ui,
@@ -170,7 +170,7 @@ fn folder_two_lines(full: &str) -> String {
 
 fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
     let (mod_text, mod_ink) = mod_line(launcher);
-    fact_line(ui, "Mod", INK_MUTED, |ui| {
+    fact_line(ui, "Mod", ink_muted(), |ui| {
         fact_text(ui, mod_text, body_font(), mod_ink);
     });
     if let Some(ready) = ready_build(launcher).map(str::to_owned) {
@@ -188,7 +188,7 @@ fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
         } else {
             (format!("Build {ready} ready"), UpdateLineState::Held)
         };
-        let clicked = fact_line(ui, "Update", NOT_READY, |ui| {
+        let clicked = fact_line(ui, "Update", not_ready(), |ui| {
             ui.add_space(-COPY_LINE_INSET_PX);
             update_line(
                 ui,
@@ -205,13 +205,13 @@ fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
         }
     }
     let (build_text, build_ink) = match &launcher.dll_source {
-        Some(path) => (middle_cut(&home_as_tilde(path)), INK),
+        Some(path) => (middle_cut(&home_as_tilde(path)), ink()),
         None => (
             format!("No {} next to the launcher", launcher.profile.hook_dll_name),
-            NOT_READY,
+            not_ready(),
         ),
     };
-    fact_line(ui, "Build", INK_MUTED, |ui| {
+    fact_line(ui, "Build", ink_muted(), |ui| {
         fact_text(ui, build_text, small_font(), build_ink);
     });
     let proton = launcher
@@ -219,31 +219,31 @@ fn draw_mod_facts(ui: &mut Ui, launcher: &mut Launcher) {
         .as_ref()
         .and_then(|game| game.proton_prefix.as_ref())
         .map(|path| home_as_tilde(path));
-    fact_line(ui, "Proton", INK_MUTED, |ui| match proton {
-        Some(path) => fact_text(ui, path, small_font(), INK),
-        None => fact_text(ui, "None", body_font(), INK_MUTED),
+    fact_line(ui, "Proton", ink_muted(), |ui| match proton {
+        Some(path) => fact_text(ui, path, small_font(), ink()),
+        None => fact_text(ui, "None", body_font(), ink_muted()),
     });
     let (process, process_ink) = process_line(launcher);
-    fact_line(ui, "Process", INK_MUTED, |ui| {
+    fact_line(ui, "Process", ink_muted(), |ui| {
         fact_text(ui, process, body_font(), process_ink);
     });
 }
 
 fn mod_line(launcher: &Launcher) -> (String, Color32) {
     if !launcher.profile.support.install {
-        return ("Not built yet".to_owned(), INK_MUTED);
+        return ("Not built yet".to_owned(), ink_muted());
     }
     let build = installed_build(launcher);
     match launcher.mod_status {
-        ModStatus::NotInstalled => ("Not installed".to_owned(), NOT_READY),
-        ModStatus::Current => (with_build("Installed", build), INK),
-        ModStatus::Outdated => (with_build("Installed, older", build), NOT_READY),
+        ModStatus::NotInstalled => ("Not installed".to_owned(), not_ready()),
+        ModStatus::Current => (with_build("Installed", build), ink()),
+        ModStatus::Outdated => (with_build("Installed, older", build), not_ready()),
         ModStatus::Foreign => (
             format!(
                 "A different {} is in the game folder",
                 launcher.profile.loader_dll_name
             ),
-            NOT_READY,
+            not_ready(),
         ),
     }
 }
@@ -277,10 +277,10 @@ fn process_line(launcher: &Launcher) -> (&'static str, Color32) {
         launcher.link.game_linked,
         launcher.any_game_running,
     ) {
-        (true, true, _) => ("Running, linked to the launcher", INK),
-        (true, false, _) => ("Running, not linked yet", NOT_READY),
-        (false, _, true) => ("Another copy of the game is running", NOT_READY),
-        (false, _, false) => ("Not running", INK_MUTED),
+        (true, true, _) => ("Running, linked to the launcher", ink()),
+        (true, false, _) => ("Running, not linked yet", not_ready()),
+        (false, _, true) => ("Another copy of the game is running", not_ready()),
+        (false, _, false) => ("Not running", ink_muted()),
     }
 }
 
@@ -345,7 +345,7 @@ fn draw_buttons(ui: &mut Ui, launcher: &mut Launcher, found: bool) -> bool {
             toggle_editor = true;
         }
         if launcher.busy() {
-            caps_label(ui, "Working", INK_MUTED);
+            caps_label(ui, "Working", ink_muted());
         }
     });
     toggle_editor

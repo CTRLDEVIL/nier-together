@@ -16,7 +16,7 @@ use crate::app::pages::scale_up_dialog::draw_scale_up_dialog;
 use crate::app::pages::settings::draw_settings;
 use crate::app::pages::ticket_dialog::draw_ticket_dialog;
 use crate::app::pages::top_bar::{TOP_BAR_HEIGHT_PX, draw_home_bar, draw_logs_bar, draw_top_bar};
-use crate::app::palette::GROUND;
+use crate::app::palette::ground;
 use crate::app::parts::{DOUBLE_RULE_HEIGHT_PX, paint_double_rule, paint_grid_ground};
 use crate::app::{
     EndedLobby, Launcher, LobbyFailure, NetForms, RESTART_TAB_LOGS, RESTART_TAB_SETTINGS, Screen,
@@ -104,7 +104,7 @@ pub fn draw(ui: &mut Ui, tab: &mut Tab, launcher: &mut Launcher, forms: &mut Net
             Screen::Logs => draw_logs_bar(ui, launcher),
         });
     egui::CentralPanel::default()
-        .frame(Frame::NONE.fill(GROUND))
+        .frame(Frame::NONE.fill(ground()))
         .show(ui, |ui| {
             let whole = ui.max_rect();
             let painter = ui.painter();
@@ -213,6 +213,6 @@ fn follow_the_lobby_tab(tab: &mut Tab, launcher: &mut Launcher) {
 
 fn bar_frame() -> Frame {
     Frame::NONE
-        .fill(GROUND)
+        .fill(ground())
         .inner_margin(Margin::symmetric(SIDE_GUTTER_PX as i8, 0))
 }

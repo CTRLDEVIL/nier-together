@@ -1,9 +1,9 @@
 use eframe::egui::{Align, FontId, Layout, Rect, Ui, UiBuilder, pos2, vec2};
 
 use crate::app::pages::dialog_frame::show_dialog;
-use crate::app::palette::{INK, INK_MUTED};
+use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::{LINE_BUTTON_HEIGHT_PX, LineTone, command_button, line_button};
-use crate::app::style::{body_font, garamond_family};
+use crate::app::style::{body_font, serif_family};
 use crate::app::{Launcher, NetForms};
 
 const DIALOG_SIZE_PX: (f32, f32) = (560.0, 248.0);
@@ -46,19 +46,19 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, guest_name: &str) -> Option<bool> {
     let inner = dialog.shrink(DIALOG_PADDING_PX);
     let title = painter.layout_no_wrap(
         scale_up_title(guest_name),
-        FontId::new(TITLE_PX, garamond_family()),
-        INK,
+        FontId::new(TITLE_PX, serif_family()),
+        ink(),
     );
     let title_height = title.size().y;
-    painter.galley(inner.min, title, INK);
+    painter.galley(inner.min, title, ink());
     let body_top = inner.top() + title_height + TITLE_TO_BODY_PX;
     let body = painter.layout(
         scale_up_body(guest_name),
         body_font(),
-        INK_MUTED,
+        ink_muted(),
         inner.width(),
     );
-    painter.galley(pos2(inner.left(), body_top), body, INK_MUTED);
+    painter.galley(pos2(inner.left(), body_top), body, ink_muted());
     let command_row = Rect::from_min_max(
         pos2(inner.left(), inner.bottom() - COMMAND_SIZE_PX.1),
         inner.right_bottom(),

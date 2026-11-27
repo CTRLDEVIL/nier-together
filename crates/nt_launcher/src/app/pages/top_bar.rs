@@ -2,7 +2,7 @@ use eframe::egui::{Align2, FontId, Id, Rect, Response, Sense, Stroke, Ui, UiBuil
 
 use crate::app::motion::sweep_toward;
 use crate::app::pages::game_title::game_title_job;
-use crate::app::palette::{HAIRLINE_STRONG, HOVER_WASH, INK, INK_MUTED, INK_ON_SAND};
+use crate::app::palette::{hairline_strong, hover_wash, ink, ink_muted, ink_on_sand};
 use crate::app::parts::{
     caps_galley, paint_in_two_inks, paint_sweep_fill, paint_triangle_left, spaced_job, text_control,
 };
@@ -34,7 +34,7 @@ const LOGS_DIVIDER_HEIGHT_PX: f32 = 28.0;
 pub(super) fn draw_home_bar(ui: &mut Ui, launcher: &mut Launcher) {
     let rect = ui.max_rect();
     let middle = rect.center().y;
-    let logs = caps_galley(ui.painter(), LOGS_LABEL, INK);
+    let logs = caps_galley(ui.painter(), LOGS_LABEL, ink());
     let logs_rect = Align2::RIGHT_CENTER.anchor_size(pos2(rect.right(), middle), logs.size());
     let logs_clicked = ui
         .scope_builder(UiBuilder::new().max_rect(logs_rect), |ui| {
@@ -49,19 +49,23 @@ pub(super) fn draw_home_bar(ui: &mut Ui, launcher: &mut Launcher) {
     painter.vline(
         divider_x + 0.5,
         middle - LOGS_DIVIDER_HEIGHT_PX / 2.0..=middle + LOGS_DIVIDER_HEIGHT_PX / 2.0,
-        Stroke::new(1.0, HAIRLINE_STRONG),
+        Stroke::new(1.0, hairline_strong()),
     );
     let title = painter.layout_job(spaced_job(
         &WINDOW_TITLE.to_uppercase(),
         FontId::new(HOME_TITLE_SIZE_PX, light_family()),
-        INK,
+        ink(),
         HOME_TITLE_LETTER_SPACING_EM,
     ));
-    painter.galley(pos2(rect.left(), middle - title.size().y / 2.0), title, INK);
+    painter.galley(
+        pos2(rect.left(), middle - title.size().y / 2.0),
+        title,
+        ink(),
+    );
     let version = caps_galley(
         painter,
         &format!("{LAUNCHER_VERSION_PREFIX}{}", env!("CARGO_PKG_VERSION")),
-        INK_MUTED,
+        ink_muted(),
     );
     let at = Align2::RIGHT_CENTER
         .anchor_size(
@@ -69,7 +73,7 @@ pub(super) fn draw_home_bar(ui: &mut Ui, launcher: &mut Launcher) {
             version.size(),
         )
         .min;
-    painter.galley(at, version, INK_MUTED);
+    painter.galley(at, version, ink_muted());
 }
 
 pub(super) fn draw_logs_bar(ui: &mut Ui, launcher: &mut Launcher) {
@@ -82,7 +86,7 @@ pub(super) fn draw_logs_bar(ui: &mut Ui, launcher: &mut Launcher) {
     let title = ui.painter().layout_job(spaced_job(
         &LOGS_LABEL.to_uppercase(),
         FontId::new(HOME_TITLE_SIZE_PX, light_family()),
-        INK,
+        ink(),
         HOME_TITLE_LETTER_SPACING_EM,
     ));
     ui.painter().galley(
@@ -91,7 +95,7 @@ pub(super) fn draw_logs_bar(ui: &mut Ui, launcher: &mut Launcher) {
             middle - title.size().y / 2.0,
         ),
         title,
-        INK,
+        ink(),
     );
 }
 
@@ -115,7 +119,7 @@ pub(super) fn draw_top_bar(
         face,
         TOP_BAR_GARAMOND_TITLE_PX,
         TOP_BAR_CAPS_TITLE_PX,
-        INK,
+        ink(),
     ));
     let room_for_title = rect.right() - tabs_width - title_left;
     let title_column = TITLE_COLUMN_WIDTH_PX
@@ -131,7 +135,7 @@ pub(super) fn draw_top_bar(
     let title_top = middle - title.size().y / 2.0;
     ui.painter()
         .with_clip_rect(title_rect)
-        .galley(pos2(title_left, title_top), title, INK);
+        .galley(pos2(title_left, title_top), title, ink());
     let tabs_rect = Rect::from_min_size(
         pos2(title_left + title_column, middle - TAB_HEIGHT_PX / 2.0),
         vec2(tabs_width, TAB_HEIGHT_PX),
@@ -149,7 +153,7 @@ pub(super) fn draw_top_bar(
 }
 
 fn back_button(ui: &mut Ui, left: f32, middle: f32) -> Response {
-    let galley = caps_galley(ui.painter(), "Home", INK);
+    let galley = caps_galley(ui.painter(), "Home", ink());
     let width =
         BACK_TRIANGLE_WIDTH_PX + BACK_TRIANGLE_TO_TEXT_PX + galley.size().x + BACK_RIGHT_PADDING_PX;
     let rect = Rect::from_min_size(
@@ -157,10 +161,10 @@ fn back_button(ui: &mut Ui, left: f32, middle: f32) -> Response {
         vec2(width, BACK_DIVIDER_HEIGHT_PX),
     );
     let response = ui.interact(rect, Id::unique("top-bar-back-home"), Sense::click());
-    let color = INK;
+    let color = ink();
     let painter = ui.painter();
     if response.hovered() {
-        painter.rect_filled(rect, 0.0, HOVER_WASH);
+        painter.rect_filled(rect, 0.0, hover_wash());
     }
     paint_triangle_left(painter, pos2(left, middle), color);
     let text_left = left + BACK_TRIANGLE_WIDTH_PX + BACK_TRIANGLE_TO_TEXT_PX;
@@ -172,7 +176,7 @@ fn back_button(ui: &mut Ui, left: f32, middle: f32) -> Response {
     painter.vline(
         rect.right() - 0.5,
         rect.y_range(),
-        Stroke::new(1.0, HAIRLINE_STRONG),
+        Stroke::new(1.0, hairline_strong()),
     );
     response
 }
@@ -182,14 +186,14 @@ fn tabs_width(ui: &Ui, shown: &[(Tab, &str)]) -> f32 {
     shown
         .iter()
         .map(|(_, label)| {
-            caps_galley(ui.painter(), label, INK).size().x + 2.0 * TAB_SIDE_PADDING_PX
+            caps_galley(ui.painter(), label, ink()).size().x + 2.0 * TAB_SIDE_PADDING_PX
         })
         .sum::<f32>()
         + gaps
 }
 
 fn tab_button(ui: &mut Ui, label: &str, selected: bool) -> Response {
-    let galley = caps_galley(ui.painter(), label, INK);
+    let galley = caps_galley(ui.painter(), label, ink());
     let size = vec2(galley.size().x + 2.0 * TAB_SIDE_PADDING_PX, TAB_HEIGHT_PX);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     let sweep = sweep_toward(ui, response.id.with(TAB_SWEEP_SALT), selected);
@@ -197,12 +201,12 @@ fn tab_button(ui: &mut Ui, label: &str, selected: bool) -> Response {
     let text_at = rect.center() - galley.size() / 2.0;
     let covered = paint_sweep_fill(painter, rect, sweep, TAB_SHADOW_OFFSET_PX);
     let rest_ink = if response.hovered() || selected {
-        INK
+        ink()
     } else {
-        INK_MUTED
+        ink_muted()
     };
     paint_in_two_inks(painter, rect, covered, |painter, on_sand| {
-        let ink = if on_sand { INK_ON_SAND } else { rest_ink };
+        let ink = if on_sand { ink_on_sand() } else { rest_ink };
         painter.galley_with_override_text_color(text_at, galley.clone(), ink);
     });
     response

@@ -2,7 +2,7 @@ use eframe::egui::{Label, RichText, ScrollArea, Sense, Stroke, Ui, vec2};
 
 use crate::app::Launcher;
 use crate::app::motion::page_section;
-use crate::app::palette::{HAIRLINE, INK, INK_MUTED, INK_UNAVAILABLE};
+use crate::app::palette::{hairline, ink, ink_muted, ink_unavailable};
 use crate::app::parts::{LINE_BUTTON_HEIGHT_PX, LineTone, line_button, section_heading};
 use crate::app::style::{body_font, small_font};
 
@@ -31,10 +31,10 @@ fn draw_log(ui: &mut Ui, launcher: &Launcher) {
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             if launcher.log.is_empty() {
-                log_line(ui, "Nothing logged yet", INK_UNAVAILABLE);
+                log_line(ui, "Nothing logged yet", ink_unavailable());
             }
             for line in &launcher.log {
-                log_line(ui, line, INK);
+                log_line(ui, line, ink());
             }
         });
 }
@@ -69,7 +69,9 @@ fn draw_commands(ui: &mut Ui, launcher: &mut Launcher) {
             launcher.open_logs_folder();
         }
         if let Some(note) = &launcher.export_note {
-            ui.add(Label::new(RichText::new(note).font(small_font()).color(INK_MUTED)).truncate());
+            ui.add(
+                Label::new(RichText::new(note).font(small_font()).color(ink_muted())).truncate(),
+            );
         }
     });
 }
@@ -93,6 +95,6 @@ fn log_line(ui: &mut Ui, text: &str, ink: eframe::egui::Color32) {
     ui.painter().hline(
         rect.x_range(),
         rect.bottom() - 0.5,
-        Stroke::new(1.0, HAIRLINE),
+        Stroke::new(1.0, hairline()),
     );
 }

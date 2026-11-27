@@ -1,26 +1,86 @@
 use eframe::egui::Color32;
-use kindred_ui_style as shared;
 
-pub const GROUND: Color32 = from_shared(shared::GROUND);
-pub const BAND: Color32 = from_shared(shared::BAND);
-pub const INK: Color32 = from_shared(shared::INK);
-pub const INK_MUTED: Color32 = from_shared(shared::INK_MUTED);
-pub const INK_UNAVAILABLE: Color32 = from_shared(shared::INK_UNAVAILABLE);
-pub const INK_ON_SAND: Color32 = from_shared(shared::INK_ON_SAND);
-pub const INK_MUTED_ON_SAND: Color32 = from_shared(shared::INK_MUTED_ON_SAND);
-pub const SAND: Color32 = from_shared(shared::SAND);
-pub const HARD_SHADOW: Color32 = from_shared(shared::HARD_SHADOW);
-pub const HAIRLINE: Color32 = from_shared(shared::HAIRLINE);
-pub const HAIRLINE_STRONG: Color32 = from_shared(shared::HAIRLINE_STRONG);
-pub const GRID_LINE: Color32 = from_shared(shared::GRID_LINE);
-pub const HATCH_LINE: Color32 = from_shared(shared::HATCH_LINE);
-pub const HATCH_LINE_DENSE: Color32 = from_shared(shared::HATCH_LINE_DENSE);
-pub const HOVER_WASH: Color32 = from_shared(shared::HOVER_WASH);
-pub const READY: Color32 = from_shared(shared::READY);
-pub const NOT_READY: Color32 = from_shared(shared::NOT_READY);
-pub const READY_ON_SAND: Color32 = from_shared(shared::READY_ON_SAND);
-pub const NOT_READY_ON_SAND: Color32 = from_shared(shared::NOT_READY_ON_SAND);
-pub const SCAN_LINE: Color32 = from_shared(shared::SCAN_LINE);
+use super::theme::theme;
+
+pub fn ground() -> Color32 {
+    from_shared(theme().palette.ground)
+}
+
+pub fn band() -> Color32 {
+    from_shared(theme().palette.band)
+}
+
+pub fn ink() -> Color32 {
+    from_shared(theme().palette.ink)
+}
+
+pub fn ink_muted() -> Color32 {
+    from_shared(theme().palette.ink_muted)
+}
+
+pub fn ink_unavailable() -> Color32 {
+    from_shared(theme().palette.ink_unavailable)
+}
+
+pub fn ink_on_sand() -> Color32 {
+    from_shared(theme().palette.ink_on_sand)
+}
+
+pub fn ink_muted_on_sand() -> Color32 {
+    from_shared(theme().palette.ink_muted_on_sand)
+}
+
+pub fn sand() -> Color32 {
+    from_shared(theme().palette.sand)
+}
+
+pub fn hard_shadow() -> Color32 {
+    from_shared(theme().palette.hard_shadow)
+}
+
+pub fn hairline() -> Color32 {
+    from_shared(theme().palette.hairline)
+}
+
+pub fn hairline_strong() -> Color32 {
+    from_shared(theme().palette.hairline_strong)
+}
+
+pub fn grid_line() -> Color32 {
+    from_shared(theme().palette.grid_line)
+}
+
+pub fn hatch_line() -> Color32 {
+    from_shared(theme().palette.hatch_line)
+}
+
+pub fn hatch_line_dense() -> Color32 {
+    from_shared(theme().palette.hatch_line_dense)
+}
+
+pub fn hover_wash() -> Color32 {
+    from_shared(theme().palette.hover_wash)
+}
+
+pub fn ready() -> Color32 {
+    from_shared(theme().palette.ready)
+}
+
+pub fn not_ready() -> Color32 {
+    from_shared(theme().palette.not_ready)
+}
+
+pub fn ready_on_sand() -> Color32 {
+    from_shared(theme().palette.ready_on_sand)
+}
+
+pub fn not_ready_on_sand() -> Color32 {
+    from_shared(theme().palette.not_ready_on_sand)
+}
+
+pub fn scan_line() -> Color32 {
+    from_shared(theme().palette.scan_line)
+}
 
 pub const fn from_shared(rgba: [u8; 4]) -> Color32 {
     Color32::from_rgba_unmultiplied_const(rgba[0], rgba[1], rgba[2], rgba[3])
