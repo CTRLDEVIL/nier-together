@@ -10,7 +10,7 @@ use automata_game::pad_press::{
     pad_words_after_press,
 };
 use automata_game::partner::code_starts_with;
-use nt_hook::diagnostics::log_line;
+use kindred_hook::diagnostics::log_line;
 
 use crate::game_calls::GameCalls;
 
@@ -52,7 +52,7 @@ pub fn install_pad_press(calls: GameCalls) -> bool {
     // SAFETY: the address passed the byte checks for this function of the verified build; the
     // replacement takes the same one integer argument and calls the original first.
     let hooked = unsafe {
-        nt_hook::detour::hook_address(
+        kindred_hook::detour::hook_address(
             "input update's last call (back press on the pad snapshot, whole function)",
             calls.address_value(INPUT_UPDATE_TAIL_FUNCTION) as usize,
             input_update_tail_detour as *const () as *mut c_void,

@@ -1,5 +1,5 @@
 use eframe::egui::{Align, Color32, Layout, Sense, Ui, pos2, vec2};
-use nt_ui_style::{FACT_KEY_LEFT_PX, FACT_KEY_TOP_PX, FACT_KEY_WIDTH_PX, FACT_LINE_MIN_HEIGHT_PX};
+use kindred_ui_style::{FACT_KEY_LEFT_PX, FACT_KEY_TOP_PX, FACT_KEY_WIDTH_PX, FACT_LINE_MIN_HEIGHT_PX};
 
 use crate::app::parts::caps_galley;
 

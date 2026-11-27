@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use nt_hook::build_gate::PE_HEADER_READ_LEN;
+use kindred_hook::build_gate::PE_HEADER_READ_LEN;
 use nt_launcher_core::GameProfile;
 
 use crate::steam::library::{library_paths, manifest_install_dir};

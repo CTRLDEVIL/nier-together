@@ -1,4 +1,4 @@
-use nt_wire::SessionRules;
+use kindred_wire::SessionRules;
 
 use crate::profile::{GameMode, GameProfile};
 

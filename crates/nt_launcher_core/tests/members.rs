@@ -1,5 +1,5 @@
 use nt_launcher_core::{LinkStatus, Members};
-use nt_net::PeerId;
+use kindred_net::PeerId;
 use replicant_proto::Message;
 
 const HOST_PEER: PeerId = PeerId([1; 32]);

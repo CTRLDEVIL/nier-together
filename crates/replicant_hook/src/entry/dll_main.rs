@@ -1,12 +1,11 @@
 use core::ffi::c_void;
 
-use nt_hook::diagnostics::{LogSettings, configure};
-use nt_hook::entry::handle_dll_event;
-use nt_hook::hook_env::read_env;
+use kindred_hook::diagnostics::{LogSettings, configure};
+use kindred_hook::entry::handle_dll_event;
 use windows_sys::Win32::Foundation::{HINSTANCE, TRUE};
 use windows_sys::core::BOOL;
 
-use crate::net::{AutoConfig, LOG_ENV, resolve_log_path};
+use crate::net::{AutoConfig, LOG_ENV, read_nier_env, resolve_log_path};
 use crate::overlay::install_when_renderer_ready;
 
 const BUILD_COMMIT: &str = env!("NT_BUILD_COMMIT");
@@ -26,7 +25,7 @@ pub extern "system" fn DllMain(_module: HINSTANCE, reason: u32, reserved: *mut c
 }
 
 fn replicant_log_path() -> String {
-    resolve_log_path(read_env(LOG_ENV), || {
+    resolve_log_path(read_nier_env(LOG_ENV), || {
         AutoConfig::load_beside_game()
             .ok()
             .flatten()

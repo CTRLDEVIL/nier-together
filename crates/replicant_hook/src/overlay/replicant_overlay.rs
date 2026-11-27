@@ -1,6 +1,6 @@
 use hudhook::RenderContext;
 use hudhook::imgui::{Context, Io, Key, Ui};
-use nt_hook::overlay::OverlayGame;
+use kindred_hook::overlay::OverlayGame;
 use replicant_game::Replicant;
 
 use crate::build_gate::{GateError, VerifiedBuild};

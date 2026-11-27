@@ -1,4 +1,4 @@
-use nt_net::{LinkProgress, LookupMeans, PathRoute};
+use kindred_net::{LinkProgress, LookupMeans, PathRoute};
 use replicant_proto::RejectReason;
 
 use crate::event::NetState;

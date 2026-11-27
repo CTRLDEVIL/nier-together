@@ -36,10 +36,11 @@ pub fn process_config_home() -> Option<&'static ConfigHome> {
     PROCESS_HOME
         .get_or_init(|| {
             open_config_home(
-                nt_wire::read_env_os_noting_old_name(crate::config::CONFIG_DIR_ENV, |note| {
-                    eprintln!("{note}");
-                })
-                .as_deref(),
+                replicant_proto::NIER_ENV_PREFIXES
+                    .read_env_os_noting_old_name(crate::config::CONFIG_DIR_ENV, |note| {
+                        eprintln!("{note}");
+                    })
+                    .as_deref(),
                 dirs::config_dir(),
                 LOCK_RETRY_COUNT,
             )

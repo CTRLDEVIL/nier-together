@@ -21,9 +21,8 @@ mod seat_transfer;
 
 use std::time::Duration;
 
-use nt_wire::STORY_MODE;
-
-pub use nt_wire::SessionRules;
+pub use kindred_wire::SessionRules;
+pub use profile::STORY_MODE;
 
 pub(crate) const STORY_RULES: SessionRules = SessionRules {
     mode: STORY_MODE,

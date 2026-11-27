@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use nt_wire::SessionRules;
+use kindred_wire::SessionRules;
 
 use crate::lobby_rules::{current_mode, lobby_permissions};
 use crate::profile::{FreeRoamMap, GameProfile};

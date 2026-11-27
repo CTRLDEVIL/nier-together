@@ -6,7 +6,7 @@ use nt_launcher_core::{
     NetState, SessionEndCause, SessionEndSide, after_session_end, judge_rejection_text,
     session_end_log_line,
 };
-use nt_net::LeaveReason;
+use kindred_net::LeaveReason;
 use replicant_proto::RejectReason;
 
 use crate::bridge::{connect, rig, wait_until};

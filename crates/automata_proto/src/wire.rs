@@ -19,15 +19,25 @@ pub use automata_game::story_follow::{
 pub use automata_game::travel::TeleportRequest;
 pub use character_hello::CharacterHello;
 pub use codec::{decode, encode};
-pub use message::Message;
-pub use nt_wire::{
+pub use kindred_wire::{
     BuildGate, GameReadiness, Hello, LobbyCharacter, LobbyReady, LobbyStart, MAX_MESSAGE_BYTES,
     Member, Ping, Pong, Reject, RejectReason, Welcome, WireError,
 };
+pub use message::Message;
 pub use path_info::PathInfo;
 pub use player_state::PlayerState;
 
+use kindred_wire::{EnvPrefixes, InvitePrefixes};
+
 pub const PROTOCOL_VERSION: u16 = 1037;
+pub const NIER_ENV_PREFIXES: EnvPrefixes = EnvPrefixes {
+    current: "NIERTOGETHER_",
+    legacy: "NIER_COOP_",
+};
+pub const NIER_INVITE_PREFIXES: InvitePrefixes = InvitePrefixes {
+    key: "rcn2",
+    address: "rcn1",
+};
 pub const MAX_PLAYERS: u8 = 16;
 pub const MAX_DISPLAY_NAME_BYTES: usize = 32;
 pub const MAX_POSITION_ABS: f32 = 1_000_000.0;

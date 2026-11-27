@@ -1,5 +1,5 @@
 use automata_game::build::SUPPORTED_PE_IDENTITIES;
-use nt_wire::{BuildGate, GameMessage};
+use kindred_wire::{BuildGate, GameMessage};
 
 use crate::bridge::{Bridge, BridgeParts, GameBridge};
 use crate::launcher_game::{GameLink, build_gate_of};

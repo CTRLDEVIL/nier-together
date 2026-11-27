@@ -214,8 +214,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 name = "automata_game"
 version = "0.1.0"
 dependencies = [
- "nt_hook",
- "nt_wire",
+ "kindred_hook",
+ "kindred_wire",
  "serde",
 ]
 
@@ -226,10 +226,10 @@ dependencies = [
  "automata_game",
  "automata_proto",
  "hudhook",
- "nt_hook",
- "nt_net",
- "nt_ui_style",
- "nt_wire",
+ "kindred_hook",
+ "kindred_net",
+ "kindred_ui_style",
+ "kindred_wire",
  "serde",
  "toml",
  "windows-sys 0.61.2",
@@ -240,7 +240,7 @@ name = "automata_proto"
 version = "0.1.0"
 dependencies = [
  "automata_game",
- "nt_wire",
+ "kindred_wire",
  "postcard",
  "serde",
 ]
@@ -2429,6 +2429,52 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "kindred_hook"
+version = "0.1.0"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#fd5ada624de3c2daef4cacdf73231cf2b41dde72"
+dependencies = [
+ "hudhook",
+ "imgui",
+ "kindred_net",
+ "kindred_ui_style",
+ "kindred_wire",
+ "minhook",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "kindred_net"
+version = "0.1.0"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#fd5ada624de3c2daef4cacdf73231cf2b41dde72"
+dependencies = [
+ "data-encoding",
+ "futures-lite",
+ "iroh",
+ "kindred_wire",
+ "postcard",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
+name = "kindred_ui_style"
+version = "0.1.0"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#fd5ada624de3c2daef4cacdf73231cf2b41dde72"
+dependencies = [
+ "epaint_default_fonts",
+]
+
+[[package]]
+name = "kindred_wire"
+version = "0.1.0"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#fd5ada624de3c2daef4cacdf73231cf2b41dde72"
+dependencies = [
+ "postcard",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "kittest"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3043,21 +3089,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nt_hook"
-version = "0.1.0"
-dependencies = [
- "hudhook",
- "image",
- "imgui",
- "minhook",
- "nt_net",
- "nt_ui_style",
- "nt_wire",
- "serde",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "nt_launcher"
 version = "0.1.0"
 dependencies = [
@@ -3067,11 +3098,11 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "image",
- "nt_hook",
+ "kindred_hook",
+ "kindred_net",
+ "kindred_ui_style",
+ "kindred_wire",
  "nt_launcher_core",
- "nt_net",
- "nt_ui_style",
- "nt_wire",
  "replicant_game",
  "replicant_proto",
  "self-replace",
@@ -3090,27 +3121,13 @@ dependencies = [
  "automata_game",
  "automata_proto",
  "flate2",
- "nt_hook",
- "nt_net",
- "nt_wire",
+ "kindred_hook",
+ "kindred_net",
+ "kindred_wire",
  "replicant_game",
  "replicant_proto",
  "serde",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "nt_net"
-version = "0.1.0"
-dependencies = [
- "data-encoding",
- "futures-lite",
- "iroh",
- "nt_wire",
- "postcard",
- "serde",
- "thiserror 2.0.21",
- "tokio",
 ]
 
 [[package]]
@@ -3123,22 +3140,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "nt_ui_style"
-version = "0.1.0"
-dependencies = [
- "epaint_default_fonts",
-]
-
-[[package]]
-name = "nt_wire"
-version = "0.1.0"
-dependencies = [
- "postcard",
- "serde",
  "thiserror 2.0.21",
 ]
 
@@ -4106,7 +4107,7 @@ checksum = "19b30a45b0cd0bcca8037f3d0dc3421eaf95327a17cad11964fb8179b4fc4832"
 name = "replicant_game"
 version = "0.1.0"
 dependencies = [
- "nt_hook",
+ "kindred_hook",
  "replicant_proto",
  "toml",
 ]
@@ -4116,11 +4117,11 @@ name = "replicant_hook"
 version = "0.1.0"
 dependencies = [
  "hudhook",
+ "kindred_hook",
+ "kindred_net",
+ "kindred_ui_style",
+ "kindred_wire",
  "minhook",
- "nt_hook",
- "nt_net",
- "nt_ui_style",
- "nt_wire",
  "replicant_game",
  "replicant_proto",
  "ruzstd",
@@ -4133,7 +4134,7 @@ dependencies = [
 name = "replicant_proto"
 version = "0.1.0"
 dependencies = [
- "nt_wire",
+ "kindred_wire",
  "postcard",
  "serde",
  "serde_json",

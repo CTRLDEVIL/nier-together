@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use nt_wire::SessionRules;
+use kindred_wire::SessionRules;
 use replicant_proto::{
     CampaignCard, GameReadiness, LobbyReady, PartnerBody, PlayerSettings, RejectReason,
     SeatRefusal, SessionOptions,

@@ -1,4 +1,4 @@
-use nt_hook::diagnostics::log_line;
+use kindred_hook::diagnostics::log_line;
 
 use crate::game_calls::GameCalls;
 

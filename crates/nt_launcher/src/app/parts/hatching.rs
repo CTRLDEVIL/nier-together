@@ -1,5 +1,5 @@
 use eframe::egui::{Color32, Painter, Rect, Stroke, pos2};
-use nt_ui_style::HATCH_PERIOD_PX;
+use kindred_ui_style::HATCH_PERIOD_PX;
 
 pub const HATCH_STEP_ALONG_PX: f32 = HATCH_PERIOD_PX * std::f32::consts::SQRT_2;
 

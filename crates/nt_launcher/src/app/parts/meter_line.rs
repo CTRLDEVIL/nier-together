@@ -1,5 +1,5 @@
 use eframe::egui::{Align2, Sense, Ui, UiBuilder, pos2, vec2};
-use nt_ui_style::{
+use kindred_ui_style::{
     METER_LINE_HEIGHT_PX, METER_LINE_LABEL_MIDDLE_PX, METER_LINE_LEFT_PX, METER_LINE_METER_TOP_PX,
     METER_ROW_HEIGHT_PX,
 };

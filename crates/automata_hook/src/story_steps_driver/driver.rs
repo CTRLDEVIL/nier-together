@@ -9,9 +9,9 @@ use automata_game::story_steps::{
     story_steps_off_line, story_steps_on_line,
 };
 use automata_proto::Message;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::net_clock_ms;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::net_clock_ms;
 
 use crate::game_calls::GameCalls;
 use crate::game_hooks::{

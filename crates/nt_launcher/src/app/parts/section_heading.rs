@@ -1,5 +1,5 @@
 use eframe::egui::{Align2, FontId, Sense, Ui, pos2, vec2};
-use nt_ui_style::{
+use kindred_ui_style::{
     HEADING_ROW_HEIGHT_PX, HEADING_SQUARE_SIDE_PX, HEADING_SQUARE_TO_TEXT_PX,
     HEADING_TO_RULE_GAP_PX,
 };

@@ -28,4 +28,4 @@ impl AutomataLinkState {
 }
 
 pub type NetShared =
-    nt_hook::net::NetShared<BodySnapshot, PlayerState, PartnerWatch, AutomataLinkState>;
+    kindred_hook::net::NetShared<BodySnapshot, PlayerState, PartnerWatch, AutomataLinkState>;

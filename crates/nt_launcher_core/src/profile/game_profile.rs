@@ -1,4 +1,4 @@
-use nt_hook::build_gate::PeIdentity;
+use kindred_hook::build_gate::PeIdentity;
 
 use crate::profile::{CharacterArt, FreeRoamMap, GameMode};
 

@@ -1,5 +1,5 @@
-use nt_net::ProgressEntry;
-use nt_wire::SessionRules;
+use kindred_net::ProgressEntry;
+use kindred_wire::SessionRules;
 use replicant_proto::{CampaignCard, LobbyReady, PartnerBody, PlayerSettings, SessionOptions};
 
 use crate::{ConnectionReport, NetError, NetStatus};

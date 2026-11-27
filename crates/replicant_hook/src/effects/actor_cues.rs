@@ -10,7 +10,7 @@ use std::sync::{LazyLock, Mutex, OnceLock, PoisonError};
 
 use windows_sys::Win32::System::Diagnostics::Debug::RtlCaptureStackBackTrace;
 
-use nt_hook::line_budget::LineBudget;
+use kindred_hook::line_budget::LineBudget;
 use replicant_game::GameMemory;
 use replicant_game::effects::{
     ActorCueCall, ActorCueMoment, AttachedCueEffect, AttachedCueEffects, CopyForCue, FirstCues,

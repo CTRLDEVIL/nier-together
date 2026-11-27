@@ -17,7 +17,7 @@ use crate::diagnostics::log_line;
 use crate::game_hooks::last_pop;
 use crate::net::net_clock_ms;
 use crate::story_jump::mod_native_call_running;
-use nt_hook::detour::hook_address;
+use kindred_hook::detour::hook_address;
 
 static REMOVAL: Mutex<StoryRemoval> = Mutex::new(StoryRemoval::new());
 static ORIGINAL_ACTIVATE: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());

@@ -6,12 +6,13 @@ use nt_launcher_core::{
     LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, LinkStatus, MemberChange, Members,
     NetState, PathKind, TransportFactory,
 };
-use nt_net::{
+use kindred_net::{
     Channel, Invite, LINK_INVITE_PREFIX, LINK_LAUNCHER_PEER, LocalLinkTransport, LoopbackNetwork,
     LoopbackTransport, PeerId, Role, Session, SessionConfig, SessionEvent, Transport,
     TransportEvent,
 };
-use nt_wire::{Envelope, STORY_MODE, SessionRules, decode_enveloped, encode_enveloped};
+use nt_launcher_core::STORY_MODE;
+use kindred_wire::{Envelope, SessionRules, decode_enveloped, encode_enveloped};
 use replicant_proto::{
     CampaignCard, EnemyGone, EnemyGoneReason, EnemyId, GameReadiness, LOBBY_MODE_NEW_GAME,
     LobbyReady, Message, PartnerBody, PlayerSettings, PlayerState, SaveSummary, SeatOutcome,

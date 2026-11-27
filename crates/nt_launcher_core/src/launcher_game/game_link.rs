@@ -1,6 +1,6 @@
 use std::fmt::Debug;
 
-use nt_wire::BuildGate;
+use kindred_wire::BuildGate;
 use replicant_game::build::PeIdentity;
 
 use crate::bridge::{BridgeParts, GameBridge};

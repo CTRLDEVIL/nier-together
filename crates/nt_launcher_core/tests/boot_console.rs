@@ -5,7 +5,7 @@ use nt_launcher_core::{
     ConsoleLineKind, ConsoleSave, ConsoleScript, ConsoleView, HostingFacts, JoiningFacts, NetState,
     StepEnd, TimedProgress, hosting_script, joining_script, judge_rejection_text,
 };
-use nt_net::{LinkProgress, PathRoute};
+use kindred_net::{LinkProgress, PathRoute};
 use replicant_proto::RejectReason;
 
 const TICKET: &str = "rcn1fixtureticketlongerthantwelve";

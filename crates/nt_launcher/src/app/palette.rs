@@ -1,5 +1,5 @@
 use eframe::egui::Color32;
-use nt_ui_style as shared;
+use kindred_ui_style as shared;
 
 pub const GROUND: Color32 = from_shared(shared::GROUND);
 pub const BAND: Color32 = from_shared(shared::BAND);

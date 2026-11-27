@@ -2,8 +2,8 @@ use std::sync::OnceLock;
 
 use automata_game::build::SUPPORTED_PE_IDENTITIES;
 use automata_game::save_redirect::{SaveBoot, SaveRedirectStatus};
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
 
 use crate::character_setting::character_from_launcher;
 use crate::game_hooks::{install_save_redirect, log_second_copy_state};

@@ -1,13 +1,13 @@
 use eframe::egui::{
     Align, Align2, Layout, Rect, Response, Sense, Stroke, Ui, UiBuilder, pos2, vec2,
 };
-use nt_ui_style::{OPTION_LINE_HEIGHT_PX, OPTION_TREE_ARM_END_X_PX, OPTION_TREE_X_PX};
+use kindred_ui_style::{OPTION_LINE_HEIGHT_PX, OPTION_TREE_ARM_END_X_PX, OPTION_TREE_X_PX};
 
 use crate::app::palette::{HAIRLINE_STRONG, HATCH_LINE, INK, INK_UNAVAILABLE};
 use crate::app::parts::{ControlLook, on_off_square, paint_hatching};
 use crate::app::style::body_font;
 
-pub use nt_ui_style::OptionNesting;
+pub use kindred_ui_style::OptionNesting;
 
 /// One on/off option: its label, a tree line when it is nested, and the on/off square at the right. An
 /// unavailable option is hatched and greyed. Clicking anywhere on an editable line flips it.

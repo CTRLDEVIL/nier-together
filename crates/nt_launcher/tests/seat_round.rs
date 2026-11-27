@@ -10,7 +10,7 @@ use nt_launcher_core::{
     LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState,
     SEAT_DELIVERY_TIMEOUT_SECONDS, StartGateStep, TransportFactory,
 };
-use nt_net::{LoopbackNetwork, Transport};
+use kindred_net::{LoopbackNetwork, Transport};
 use replicant_game::story_progress::{
     SLOT_BYTES, SLOTS_FILE_OFFSET, fix_header_checksum, fix_slot_checksum, seat_bytes_of,
 };

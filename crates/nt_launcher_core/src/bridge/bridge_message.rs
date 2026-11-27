@@ -1,4 +1,4 @@
-use nt_wire::LobbyMessage;
+use kindred_wire::LobbyMessage;
 use replicant_proto::{
     CampaignCard, PartnerBody, PlayerSettings, SeatPart, SeatReceipt, SessionOptions,
 };

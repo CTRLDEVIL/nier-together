@@ -1,5 +1,5 @@
 use eframe::egui::{Align2, Rect, Response, Sense, Ui, pos2, vec2};
-use nt_ui_style::{
+use kindred_ui_style::{
     MENU_ROW_HEIGHT_PX, MENU_ROW_LEFT_PADDING_PX, MENU_ROW_RIGHT_PADDING_PX,
     MENU_ROW_SHADOW_OFFSET_PX, MENU_ROW_SQUARE_CENTRE_X_PX, MENU_ROW_SQUARE_SIDE_PX,
 };

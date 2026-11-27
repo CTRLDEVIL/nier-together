@@ -7,8 +7,9 @@ use automata_game::save_redirect::SaveRole;
 use automata_game::start::{HIGHEST_SAVE_SLOT, StartConfig, StartMode, route_lead};
 use automata_game::story_gate::StoryRule;
 use automata_game::story_steps::StoryStepsMode;
-use nt_hook::hook_env::{log_old_env_names_in_use, read_env};
-use nt_hook::net::{LINK_ENV, game_folder, read_config_text};
+use automata_proto::NIER_ENV_PREFIXES;
+use kindred_hook::hook_env::{log_old_env_names_in_use, read_env};
+use kindred_hook::net::game_folder;
 
 use crate::character_setting::{CHARACTER_ENV, ROLE_ENV, choose_character, choose_role};
 use crate::start_setting::ENEMY_COUNTS_FOLLOW_THE_HOST_ENV;
@@ -25,6 +26,7 @@ use crate::start_setting::{
     SHARED_ENEMIES_ENV, START_ENV, START_INDEX_ENV, START_SLOT_ENV, START_TOGETHER_ENV, STORY_ENV,
 };
 use crate::start_setting::{GUEST_WATCHES_THE_OPENING_ENV, WATCHING_ENDS_AT_ENV};
+use crate::start_setting::{LINK_ENV, NIER_LINK_FILES};
 use crate::start_setting::{PARTNER_FLIGHT_UNIT_ENV, SAVE_TOGETHER_ENV};
 
 #[derive(Debug, Clone, Default)]
@@ -384,38 +386,44 @@ pub fn choose_game_settings(env: SettingsEnv, config_text: Option<&str>) -> Game
 
 pub fn settings_from_launcher() -> GameSettings {
     let config_text = game_folder()
-        .and_then(|folder| read_config_text(&folder).ok())
+        .and_then(|folder| NIER_LINK_FILES.read_config_text(&folder).ok())
         .flatten();
     let env = SettingsEnv {
-        character: read_env(CHARACTER_ENV),
-        role: read_env(ROLE_ENV),
-        partner_character: read_env(PARTNER_CHARACTER_ENV),
-        start: read_env(START_ENV),
-        start_index: read_env(START_INDEX_ENV),
-        start_slot: read_env(START_SLOT_ENV),
-        link: read_env(LINK_ENV),
-        partner_drive: read_env(PARTNER_DRIVE_ENV),
-        story: read_env(STORY_ENV),
-        autopilot: read_env(AUTOPILOT_ENV),
-        start_together: read_env(START_TOGETHER_ENV),
-        one_loading_screen: read_env(ONE_LOADING_SCREEN_ENV),
-        every_load_together: read_env(EVERY_LOAD_TOGETHER_ENV),
-        shared_enemies: read_env(SHARED_ENEMIES_ENV),
-        downed_revive: read_env(DOWNED_REVIVE_ENV),
-        events_together: read_env(EVENTS_TOGETHER_ENV),
-        events_started_for_the_partner: read_env(EVENTS_STARTED_FOR_THE_PARTNER_ENV),
-        partner_flight_unit: read_env(PARTNER_FLIGHT_UNIT_ENV),
-        save_together: read_env(SAVE_TOGETHER_ENV),
-        skip_vote: read_env(SKIP_VOTE_ENV),
-        partner_flight_take_over: read_env(PARTNER_FLIGHT_TAKE_OVER_ENV),
-        enemy_counts_follow_the_host: read_env(ENEMY_COUNTS_FOLLOW_THE_HOST_ENV),
-        shared_defeat: read_env(SHARED_DEFEAT_ENV),
-        story_steps: read_env(STORY_STEPS_ENV),
-        guest_watches_the_opening: read_env(GUEST_WATCHES_THE_OPENING_ENV),
-        watching_ends_at: read_env(WATCHING_ENDS_AT_ENV),
-        partner_body_keeps_its_slot: read_env(PARTNER_BODY_KEEPS_ITS_SLOT_ENV),
-        watched_hero_follows_flight: read_env(WATCHED_HERO_FOLLOWS_FLIGHT_ENV),
-        event_pause_together: read_env(EVENT_PAUSE_TOGETHER_ENV),
+        character: read_env(&NIER_ENV_PREFIXES, CHARACTER_ENV),
+        role: read_env(&NIER_ENV_PREFIXES, ROLE_ENV),
+        partner_character: read_env(&NIER_ENV_PREFIXES, PARTNER_CHARACTER_ENV),
+        start: read_env(&NIER_ENV_PREFIXES, START_ENV),
+        start_index: read_env(&NIER_ENV_PREFIXES, START_INDEX_ENV),
+        start_slot: read_env(&NIER_ENV_PREFIXES, START_SLOT_ENV),
+        link: read_env(&NIER_ENV_PREFIXES, LINK_ENV),
+        partner_drive: read_env(&NIER_ENV_PREFIXES, PARTNER_DRIVE_ENV),
+        story: read_env(&NIER_ENV_PREFIXES, STORY_ENV),
+        autopilot: read_env(&NIER_ENV_PREFIXES, AUTOPILOT_ENV),
+        start_together: read_env(&NIER_ENV_PREFIXES, START_TOGETHER_ENV),
+        one_loading_screen: read_env(&NIER_ENV_PREFIXES, ONE_LOADING_SCREEN_ENV),
+        every_load_together: read_env(&NIER_ENV_PREFIXES, EVERY_LOAD_TOGETHER_ENV),
+        shared_enemies: read_env(&NIER_ENV_PREFIXES, SHARED_ENEMIES_ENV),
+        downed_revive: read_env(&NIER_ENV_PREFIXES, DOWNED_REVIVE_ENV),
+        events_together: read_env(&NIER_ENV_PREFIXES, EVENTS_TOGETHER_ENV),
+        events_started_for_the_partner: read_env(
+            &NIER_ENV_PREFIXES,
+            EVENTS_STARTED_FOR_THE_PARTNER_ENV,
+        ),
+        partner_flight_unit: read_env(&NIER_ENV_PREFIXES, PARTNER_FLIGHT_UNIT_ENV),
+        save_together: read_env(&NIER_ENV_PREFIXES, SAVE_TOGETHER_ENV),
+        skip_vote: read_env(&NIER_ENV_PREFIXES, SKIP_VOTE_ENV),
+        partner_flight_take_over: read_env(&NIER_ENV_PREFIXES, PARTNER_FLIGHT_TAKE_OVER_ENV),
+        enemy_counts_follow_the_host: read_env(
+            &NIER_ENV_PREFIXES,
+            ENEMY_COUNTS_FOLLOW_THE_HOST_ENV,
+        ),
+        shared_defeat: read_env(&NIER_ENV_PREFIXES, SHARED_DEFEAT_ENV),
+        story_steps: read_env(&NIER_ENV_PREFIXES, STORY_STEPS_ENV),
+        guest_watches_the_opening: read_env(&NIER_ENV_PREFIXES, GUEST_WATCHES_THE_OPENING_ENV),
+        watching_ends_at: read_env(&NIER_ENV_PREFIXES, WATCHING_ENDS_AT_ENV),
+        partner_body_keeps_its_slot: read_env(&NIER_ENV_PREFIXES, PARTNER_BODY_KEEPS_ITS_SLOT_ENV),
+        watched_hero_follows_flight: read_env(&NIER_ENV_PREFIXES, WATCHED_HERO_FOLLOWS_FLIGHT_ENV),
+        event_pause_together: read_env(&NIER_ENV_PREFIXES, EVENT_PAUSE_TOGETHER_ENV),
     };
     let settings = choose_game_settings(env, config_text.as_deref());
     log_old_env_names_in_use();

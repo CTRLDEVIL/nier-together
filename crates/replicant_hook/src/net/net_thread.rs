@@ -2,19 +2,19 @@ use std::io;
 use std::ops::Deref;
 use std::time::Instant;
 
-use nt_hook::net::LinkPeer;
-use nt_net::Transport;
+use kindred_hook::net::LinkPeer;
+use kindred_net::Transport;
 use replicant_game::readiness::PlayReads;
 use replicant_proto::{GameReadiness, Message, PlayerSettings, SessionOptions};
 
 use crate::net::replicant_net::ReplicantNet;
 
 pub struct NetThread {
-    inner: nt_hook::net::NetThread<ReplicantNet>,
+    inner: kindred_hook::net::NetThread<ReplicantNet>,
 }
 
 impl Deref for NetThread {
-    type Target = nt_hook::net::NetThread<ReplicantNet>;
+    type Target = kindred_hook::net::NetThread<ReplicantNet>;
 
     fn deref(&self) -> &Self::Target {
         &self.inner
@@ -26,7 +26,7 @@ impl NetThread {
     where
         T: Transport + 'static,
     {
-        nt_hook::net::NetThread::spawn(
+        kindred_hook::net::NetThread::spawn(
             ReplicantNet::default(),
             transport,
             LinkPeer::launcher_on_port(link_port),

@@ -1,5 +1,5 @@
 use eframe::egui::{FontId, Frame, Margin, Response, RichText, Sense, Stroke, TextEdit, Ui, vec2};
-use nt_ui_style::FIELD_LINE_HEIGHT_PX;
+use kindred_ui_style::FIELD_LINE_HEIGHT_PX;
 
 use crate::app::palette::{INK, INK_MUTED, INK_UNAVAILABLE};
 

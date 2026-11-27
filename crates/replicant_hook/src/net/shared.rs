@@ -17,10 +17,10 @@ fn guest_is_watched() -> bool {
 }
 
 pub type NetShared =
-    nt_hook::net::NetShared<LocalSnapshot, PlayerState, PartnerWatch, ReplicantLinkState>;
-pub type RemotePlayer = nt_hook::net::RemotePlayer<PlayerState>;
+    kindred_hook::net::NetShared<LocalSnapshot, PlayerState, PartnerWatch, ReplicantLinkState>;
+pub type RemotePlayer = kindred_hook::net::RemotePlayer<PlayerState>;
 pub type SharedNet =
-    nt_hook::net::SharedNet<LocalSnapshot, PlayerState, PartnerWatch, ReplicantLinkState>;
+    kindred_hook::net::SharedNet<LocalSnapshot, PlayerState, PartnerWatch, ReplicantLinkState>;
 
 pub trait NetSharedExt {
     /// The partner's watch, or an empty one while no partner is in the session.

@@ -1,4 +1,4 @@
-use nt_wire::MAX_SESSION_SLOTS;
+use kindred_wire::MAX_SESSION_SLOTS;
 
 pub const ROSTER_COLUMN_SEATS: usize = 8;
 

@@ -128,11 +128,11 @@ mod world_objects;
 mod zone_rules;
 
 #[cfg(windows)]
-use nt_hook::{build_gate, diagnostics, memory};
+use kindred_hook::{build_gate, diagnostics, memory};
 
 #[cfg(windows)]
-pub use nt_hook::build_gate::{GateError, VerifiedBuild};
+pub use kindred_hook::build_gate::{GateError, VerifiedBuild};
 #[cfg(windows)]
-pub use nt_hook::detour::{Detour, DetourError};
+pub use kindred_hook::detour::{Detour, DetourError};
 #[cfg(windows)]
-pub use nt_hook::memory::InProcessMemory;
+pub use kindred_hook::memory::InProcessMemory;

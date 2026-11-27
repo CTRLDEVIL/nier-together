@@ -9,15 +9,16 @@ use automata_game::shared_defeat::DefeatNote;
 use automata_game::story_follow::{StoryAsk, StoryAskAnswer, StoryMove};
 use automata_game::story_steps::{StoryStepAnswer, StoryStepAsk, StoryStepDone};
 use automata_game::travel::TeleportRequest;
-use nt_wire::{
-    GameMessage, GameReadiness, Hello, LinkPayload, LobbyCharacter, LobbyMessage, LobbyPayload,
-    LobbyReady, LobbyStart, Member, MemberPing, Ping, Pong, Reject, SessionRules, Welcome,
+use kindred_wire::{
+    EnvPrefixes, GameMessage, GameReadiness, Hello, InvitePrefixes, LinkPayload, LobbyCharacter,
+    LobbyMessage, LobbyPayload, LobbyReady, LobbyStart, Member, MemberPing, Ping, Pong, Reject,
+    SessionRules, Welcome,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::wire::{
-    CharacterHello, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS, PROTOCOL_VERSION, PathInfo, PlayerState,
-    WireError,
+    CharacterHello, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS, NIER_ENV_PREFIXES, NIER_INVITE_PREFIXES,
+    PROTOCOL_VERSION, PathInfo, PlayerState, WireError,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -316,6 +317,9 @@ impl Message {
 impl GameMessage for Message {
     const PROTOCOL_VERSION: u16 = PROTOCOL_VERSION;
     const MAX_PLAYERS: u8 = MAX_PLAYERS;
+    const ALPN: &'static [u8] = b"rc-net/1";
+    const ENV_PREFIXES: EnvPrefixes = NIER_ENV_PREFIXES;
+    const INVITE_PREFIXES: InvitePrefixes = NIER_INVITE_PREFIXES;
 
     fn from_link(payload: LinkPayload) -> Self {
         match payload {

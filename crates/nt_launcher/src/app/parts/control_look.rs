@@ -1,1 +1,1 @@
-pub use nt_ui_style::ControlLook;
+pub use kindred_ui_style::ControlLook;

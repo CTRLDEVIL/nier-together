@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use nt_net::{IrohConfig, IrohTransport, NetError, Transport};
+use kindred_net::{IrohConfig, IrohTransport, NetError, Transport};
 use replicant_proto::{BuildGate, MAX_DISPLAY_NAME_BYTES};
 
 use crate::DEFAULT_PLAYER_NAME;

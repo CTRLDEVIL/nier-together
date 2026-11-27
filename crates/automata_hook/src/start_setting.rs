@@ -1,7 +1,19 @@
 mod game_settings;
 
+use kindred_hook::net::LinkFiles;
+
+use crate::log_settings::DEFAULT_LOG_FILE_NAME;
+
 pub use game_settings::{GameSettings, SettingsEnv, choose_game_settings, settings_from_launcher};
 
+pub const LINK_ENV: &str = "NIERTOGETHER_LINK";
+pub const AUTO_CONFIG_FILE_NAME: &str = "niertogether.toml";
+pub const OLD_AUTO_CONFIG_FILE_NAMES: &[&str] = &["nier-coop.toml", "replicant-coop.toml"];
+pub const NIER_LINK_FILES: LinkFiles = LinkFiles {
+    config_file_name: AUTO_CONFIG_FILE_NAME,
+    old_config_file_names: OLD_AUTO_CONFIG_FILE_NAMES,
+    log_file_name: DEFAULT_LOG_FILE_NAME,
+};
 pub const PARTNER_CHARACTER_ENV: &str = "NIERTOGETHER_PARTNER_CHARACTER";
 pub const START_ENV: &str = "NIERTOGETHER_START";
 pub const START_INDEX_ENV: &str = "NIERTOGETHER_START_INDEX";

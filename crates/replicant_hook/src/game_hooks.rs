@@ -41,7 +41,7 @@ pub use noclip::{
     is_enabled as noclip_enabled, is_installed as noclip_installed, set_enabled as set_noclip,
 };
 pub use noclip_keys::{game_window_is_foreground, set_keyboard_taken_by_overlay};
-pub(crate) use nt_hook::detour::hook_address;
+pub(crate) use kindred_hook::detour::hook_address;
 pub use script_runner_log::log_runner_state;
 pub(crate) use script_runner_log::{
     host_led_run, host_led_runs_enter_phase, last_native, last_pause_on, last_pop,

@@ -81,6 +81,6 @@ pub mod world_objects;
 pub mod zone_rules;
 
 pub use game::{ActorModel, BodyMotion, Displacement, GameError, NoclipInput, Position, Replicant};
-pub use nt_hook::memory::{GameMemory, MemoryError, WriteAccess, is_executable, write_access};
-pub use nt_hook::{crash_report, log_stamp, memory};
+pub use kindred_hook::memory::{GameMemory, MemoryError, WriteAccess, is_executable, write_access};
+pub use kindred_hook::{crash_report, log_stamp, memory};
 pub use phases::{PHASE_TABLE, PhaseEntry};

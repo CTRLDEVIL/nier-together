@@ -2,7 +2,7 @@ use eframe::egui::{
     Area, Color32, Id, Key, Order, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
 };
 use nt_launcher_core::{GameProfile, whole_coop_saves_folder};
-use nt_ui_style::{LINE_BUTTON_HEIGHT_PX, LINE_BUTTON_SIDE_PADDING_PX};
+use kindred_ui_style::{LINE_BUTTON_HEIGHT_PX, LINE_BUTTON_SIDE_PADDING_PX};
 
 use crate::app::pages::lobby::session_open;
 use crate::app::palette::{

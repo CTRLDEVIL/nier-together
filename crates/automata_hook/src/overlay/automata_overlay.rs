@@ -1,6 +1,6 @@
 use hudhook::RenderContext;
 use hudhook::imgui::{Context, Io, Ui};
-use nt_hook::overlay::OverlayGame;
+use kindred_hook::overlay::OverlayGame;
 
 use crate::game_hooks::set_menu_open;
 use crate::hud;

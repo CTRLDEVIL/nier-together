@@ -1,8 +1,8 @@
 use std::thread;
 use std::time::{Duration, Instant};
 
-use nt_net::{Invite, Role, Session, SessionConfig, SessionEvent, Transport};
-use nt_wire::{GameMessage, RejectReason};
+use kindred_net::{Invite, Role, Session, SessionConfig, SessionEvent, Transport};
+use kindred_wire::{GameMessage, RejectReason};
 
 use crate::report::{ConnectionReport, PathKind, RttStats, judge};
 use crate::{
@@ -14,7 +14,7 @@ const HOST_SLOT: u8 = 0;
 
 #[derive(Default)]
 struct Gathered {
-    peer: Option<nt_net::PeerId>,
+    peer: Option<kindred_net::PeerId>,
     host_name: Option<String>,
     rejected: Option<RejectReason>,
     rtts: Vec<Duration>,
@@ -43,7 +43,7 @@ impl Gathered {
     fn sample<M: GameMessage>(
         &mut self,
         session: &Session<Box<dyn Transport>, M>,
-        peer: nt_net::PeerId,
+        peer: kindred_net::PeerId,
     ) {
         let stats = session.transport().link_stats(peer);
         let rtt = stats
@@ -60,7 +60,7 @@ impl Gathered {
     fn finish_counts<M: GameMessage>(
         &mut self,
         session: &Session<Box<dyn Transport>, M>,
-        peer: nt_net::PeerId,
+        peer: kindred_net::PeerId,
     ) {
         let Some(counts) = session.ping_counts(peer) else {
             return;

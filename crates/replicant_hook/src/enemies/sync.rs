@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Instant;
 
-use nt_hook::line_budget::LineBudget;
+use kindred_hook::line_budget::LineBudget;
 use replicant_game::effects::actor_cue_goes_to_enemy_sync;
 use replicant_game::enemies::{
     CountLog, CubeStateLog, ENEMY_ID_LIST_INTERVAL_MS, ENEMY_MIRROR_DELAY_MS, ENEMY_ROUND_CAPACITY,

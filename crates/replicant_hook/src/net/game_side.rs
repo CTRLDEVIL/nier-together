@@ -93,7 +93,7 @@ pub fn start_auto() {
         Ok(None) => log_line("net: no niertogether.toml, co-op is off"),
         Err(error) => log_line(&format!("net: {error}")),
     }
-    nt_hook::hook_env::log_old_env_names_in_use();
+    kindred_hook::hook_env::log_old_env_names_in_use();
 }
 
 fn read_snapshot(game: &Replicant<InProcessMemory>) -> Option<LocalSnapshot> {

@@ -1,5 +1,5 @@
 use eframe::egui::{Response, Sense, Ui, pos2, vec2};
-use nt_ui_style::{ON_OFF_HEIGHT_PX, ON_OFF_SQUARE_SIDE_PX, ON_OFF_TEXT_TO_SQUARE_PX};
+use kindred_ui_style::{ON_OFF_HEIGHT_PX, ON_OFF_SQUARE_SIDE_PX, ON_OFF_TEXT_TO_SQUARE_PX};
 
 use crate::app::palette::from_shared;
 use crate::app::parts::{ControlLook, caps_galley, paint_open_square, paint_square};

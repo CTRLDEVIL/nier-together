@@ -24,7 +24,7 @@ use nt_launcher_core::{
     GameProfile, INVALID_TICKET_TEXT, LauncherScale, REPLICANT, SessionEndCause, banner_facts,
     judge_rejection_text, map_banner_path, rules_with_map,
 };
-use nt_net::{
+use kindred_net::{
     AddressKind, AddressReach, IrohConfig, IrohTransport, LOCAL_LOOKUP_PORT, LinkProgress,
     LookupMeans, PathRoute, ProgressEntry, Transport,
 };
@@ -827,6 +827,7 @@ fn readable_ticket() -> String {
     let mut transport = IrohTransport::new(IrohConfig {
         use_relays_and_lookup: false,
         local_lookup_port: SNAPSHOT_LOOKUP_PORT,
+        ..IrohConfig::for_game::<replicant_proto::Message>()
     })
     .expect("endpoint binds");
     transport.host().expect("invite").as_str().to_owned()

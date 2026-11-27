@@ -10,9 +10,9 @@ use automata_game::enemy_lead::{
 };
 use automata_game::save_redirect::SaveRole;
 use automata_proto::Message;
-use nt_hook::diagnostics::log_line;
-use nt_hook::log_stamp::unix_millis_now;
-use nt_hook::net::NetThread;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::log_stamp::unix_millis_now;
+use kindred_hook::net::NetThread;
 
 use crate::enemies_driver::driver_state::EnemiesDriver;
 use crate::enemies_driver::lead_state::LedEnemy;

@@ -1,10 +1,12 @@
 use automata_game::character::Character;
 use automata_game::save_redirect::SaveRole;
-use nt_hook::hook_env::read_env;
-use nt_hook::net::{game_folder, read_config_text};
+use automata_proto::NIER_ENV_PREFIXES;
+use kindred_hook::hook_env::read_env;
+use kindred_hook::net::game_folder;
 use serde::Deserialize;
 
 use crate::character_setting::{CHARACTER_ENV, GUEST_ROLE_TEXT, HOST_ROLE_TEXT, ROLE_ENV};
+use crate::start_setting::NIER_LINK_FILES;
 
 #[derive(Deserialize, Default)]
 struct CharacterKeys {
@@ -79,9 +81,12 @@ pub fn choose_role(env_role: Option<String>, config_text: Option<&str>) -> SaveR
 
 pub fn role_from_launcher() -> SaveRole {
     let config_text = game_folder()
-        .and_then(|folder| read_config_text(&folder).ok())
+        .and_then(|folder| NIER_LINK_FILES.read_config_text(&folder).ok())
         .flatten();
-    choose_role(read_env(ROLE_ENV), config_text.as_deref())
+    choose_role(
+        read_env(&NIER_ENV_PREFIXES, ROLE_ENV),
+        config_text.as_deref(),
+    )
 }
 
 fn role_of(role_text: Option<&str>) -> SaveRole {
@@ -94,11 +99,11 @@ fn role_of(role_text: Option<&str>) -> SaveRole {
 
 pub fn character_from_launcher() -> CharacterChoice {
     let config_text = game_folder()
-        .and_then(|folder| read_config_text(&folder).ok())
+        .and_then(|folder| NIER_LINK_FILES.read_config_text(&folder).ok())
         .flatten();
     choose_character(
-        read_env(CHARACTER_ENV),
-        read_env(ROLE_ENV),
+        read_env(&NIER_ENV_PREFIXES, CHARACTER_ENV),
+        read_env(&NIER_ENV_PREFIXES, ROLE_ENV),
         config_text.as_deref(),
     )
 }

@@ -129,6 +129,11 @@ pub use guest_watches::GuestWatches;
 pub use host_defeat_screen::{DEFEAT_SCREEN_ITEM_COUNT, DefeatPick, HostDefeatScreen};
 pub use item_counts::{ItemCountEntry, ItemCounts, ItemTake, MAX_ITEM_COUNT_ENTRIES};
 pub use item_pickup::{ItemPickup, PickupSource};
+pub use kindred_wire::{
+    BuildGate, GameReadiness, Hello, LOBBY_MODE_CONTINUE, LOBBY_MODE_NEW_GAME, LobbyCharacter,
+    LobbyReady, LobbyStart, MAX_LOBBY_SLOT, Member, Ping, Pong, Reject, RejectReason, Welcome,
+    WireError,
+};
 pub use lift_call::{LiftCall, LiftCallAnswer, LiftCallOutcome};
 pub use lobby::LobbyBody;
 pub use message::{Message, PathInfo};
@@ -139,11 +144,6 @@ pub use music_state::{
     MusicState, NO_MUSIC_TRACK,
 };
 pub use npc::{NpcId, NpcSnapshot, NpcState, NpcTalk};
-pub use nt_wire::{
-    BuildGate, GameReadiness, Hello, LOBBY_MODE_CONTINUE, LOBBY_MODE_NEW_GAME, LobbyCharacter,
-    LobbyReady, LobbyStart, MAX_LOBBY_SLOT, Member, Ping, Pong, Reject, RejectReason, Welcome,
-    WireError,
-};
 pub use part_pickup::{MAX_PICKUP_PART_GROUP, PartPickup};
 pub use partner_activity::PartnerActivity;
 pub use partner_body::{
@@ -206,7 +206,18 @@ pub use tutorial_prompt::{FIRST_TUTORIAL_ID, LAST_TUTORIAL_ID, TutorialPrompt};
 pub use weapon_state::WeaponState;
 pub use world_object::{WorldObjectBroken, WorldObjectKey, WorldObjectMoved};
 
+use kindred_wire::{EnvPrefixes, InvitePrefixes};
+
 pub const PROTOCOL_VERSION: u16 = 81;
+pub const STORY_MODE: u8 = 0;
+pub const NIER_ENV_PREFIXES: EnvPrefixes = EnvPrefixes {
+    current: "NIERTOGETHER_",
+    legacy: "NIER_COOP_",
+};
+pub const NIER_INVITE_PREFIXES: InvitePrefixes = InvitePrefixes {
+    key: "rcn2",
+    address: "rcn1",
+};
 pub const NO_SIDE_VIEW_DOOR: u16 = 0;
 pub const MAX_BLOCK_ID: u16 = 1023;
 pub const ENEMY_SPEC_BYTES: usize = 160;
@@ -214,7 +225,7 @@ pub const ENEMY_SPEC_SLOT_COUNT: u16 = 256;
 pub const MAX_ENEMY_ACTOR_NAME_BYTES: usize = 32;
 pub const MAX_ENEMY_SCALE: f32 = 100.0;
 pub const MAX_FADE_SECONDS: f32 = 30.0;
-pub use nt_wire::MAX_MESSAGE_BYTES;
+pub use kindred_wire::MAX_MESSAGE_BYTES;
 pub const MAX_DISPLAY_NAME_BYTES: usize = 32;
 pub const MAX_PLAYERS: u8 = 2;
 pub const MAX_PHASE_POINT: i32 = 99;

@@ -6,9 +6,11 @@ use automata_game::exe::{ExeVariant, exe_difference_line};
 use automata_game::load_gate::StoryPlace;
 use automata_game::partner::{BodySnapshot, partner_character_note};
 use automata_proto::{CharacterHello, LoadSignal, Message, PlayerState};
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::{LinkAccess, NetGame, NetState, PlayerOf, RemotePlayer, net_clock_ms};
-use nt_net::Channel;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::{
+    LinkAccess, LinkFiles, NetGame, NetState, PlayerOf, RemotePlayer, net_clock_ms,
+};
+use kindred_net::Channel;
 
 use crate::net::attendance::local_unattended;
 use crate::net::flight_report::local_flight_report;
@@ -19,6 +21,7 @@ use crate::net::partner_watch::PartnerWatch;
 use crate::net::playing_event::local_playing_event;
 use crate::net::story_place::local_story_place;
 use crate::net::watching::local_watching;
+use crate::start_setting::NIER_LINK_FILES;
 
 #[derive(Debug)]
 pub struct AutomataNet {
@@ -152,6 +155,8 @@ impl NetGame for AutomataNet {
     type PeerState = PlayerState;
     type PlayerWatch = PartnerWatch;
     type Extras = AutomataLinkState;
+
+    const LINK_FILES: LinkFiles = NIER_LINK_FILES;
 
     fn kind_name(message: &Message) -> &'static str {
         message.kind_name()

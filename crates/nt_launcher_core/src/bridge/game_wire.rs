@@ -1,4 +1,4 @@
-use nt_wire::BuildGate;
+use kindred_wire::BuildGate;
 
 use crate::bridge::{BridgeParts, GameBridge};
 use crate::launcher_game::LauncherGame;

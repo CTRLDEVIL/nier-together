@@ -1,4 +1,4 @@
-use nt_wire::SessionRules;
+use kindred_wire::SessionRules;
 
 #[derive(Debug, Clone, Copy)]
 pub struct StartInputs<'a> {

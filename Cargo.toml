@@ -51,11 +51,11 @@ automata_game = { path = "crates/automata_game" }
 automata_proto = { path = "crates/automata_proto" }
 automata_hook = { path = "crates/automata_hook" }
 replicant_game = { path = "crates/replicant_game" }
-nt_ui_style = { path = "crates/nt_ui_style" }
-nt_wire = { path = "crates/nt_wire" }
-nt_hook = { path = "crates/nt_hook" }
+kindred_ui_style = { git = "https://github.com/Jooty/kindred.git", branch = "main" }
+kindred_wire = { git = "https://github.com/Jooty/kindred.git", branch = "main" }
+kindred_hook = { git = "https://github.com/Jooty/kindred.git", branch = "main" }
 replicant_proto = { path = "crates/replicant_proto" }
-nt_net = { path = "crates/nt_net", default-features = false }
+kindred_net = { git = "https://github.com/Jooty/kindred.git", branch = "main", default-features = false }
 nt_launcher_core = { path = "crates/nt_launcher_core" }
 
 [workspace.lints.rust]

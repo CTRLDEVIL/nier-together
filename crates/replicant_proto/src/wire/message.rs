@@ -1,6 +1,6 @@
-use nt_wire::{
-    GameMessage, Hello, LinkPayload, LobbyMessage, LobbyPayload, Member, MemberPing, Ping, Pong,
-    Reject, SessionRules, Welcome,
+use kindred_wire::{
+    EnvPrefixes, GameMessage, Hello, InvitePrefixes, LinkPayload, LobbyMessage, LobbyPayload,
+    Member, MemberPing, Ping, Pong, Reject, SessionRules, Welcome,
 };
 use serde::{Deserialize, Serialize};
 
@@ -15,14 +15,15 @@ use crate::wire::{
     FightTape, FightWindowMark, FollowPhase, GameReadiness, GatherAnswer, GatherForScene,
     GuestWatches, HostDefeatScreen, ItemCounts, ItemPickup, ItemTake, LiftCall, LiftCallAnswer,
     LobbyBody, LobbyCharacter, LobbyReady, LobbyStart, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS,
-    MessageHandlerRan, MusicState, NpcSnapshot, NpcTalk, PROTOCOL_VERSION, PartPickup,
-    PartnerNotice, PausedHits, PlayerHit, PlayerSettings, PlayerState, PowerModelEnded,
-    PowerModelMotion, PowerModelState, PrologueLevel, RuleRoomBreak, SceneFollow, ScriptMessage,
-    ScriptRoll, SeatPart, SeatReceipt, SessionOptions, SharedFunctionRan, ShotCue, SideViewState,
-    SkipPromptAnswer, SkipPromptVerdict, SkyAssets, SkyRecordChunk, SkyState, SoundPlay,
-    StoryArrayPart, StoryCall, StoryChanges, StoryDigest, StoryJump, StoryRefused, StoryRequest,
-    StoryWrite, TalkChoice, TalkWindowSize, TeleportHere, TutorialPrompt, VoiceCharacter,
-    WallBroken, WireError, WorldEffectMove, WorldEffectPlay, WorldObjectBroken, WorldObjectMoved,
+    MessageHandlerRan, MusicState, NIER_ENV_PREFIXES, NIER_INVITE_PREFIXES, NpcSnapshot, NpcTalk,
+    PROTOCOL_VERSION, PartPickup, PartnerNotice, PausedHits, PlayerHit, PlayerSettings,
+    PlayerState, PowerModelEnded, PowerModelMotion, PowerModelState, PrologueLevel, RuleRoomBreak,
+    SceneFollow, ScriptMessage, ScriptRoll, SeatPart, SeatReceipt, SessionOptions,
+    SharedFunctionRan, ShotCue, SideViewState, SkipPromptAnswer, SkipPromptVerdict, SkyAssets,
+    SkyRecordChunk, SkyState, SoundPlay, StoryArrayPart, StoryCall, StoryChanges, StoryDigest,
+    StoryJump, StoryRefused, StoryRequest, StoryWrite, TalkChoice, TalkWindowSize, TeleportHere,
+    TutorialPrompt, VoiceCharacter, WallBroken, WireError, WorldEffectMove, WorldEffectPlay,
+    WorldObjectBroken, WorldObjectMoved,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -610,6 +611,9 @@ fn validate_display_name(name: &str) -> Result<(), WireError> {
 impl GameMessage for Message {
     const PROTOCOL_VERSION: u16 = PROTOCOL_VERSION;
     const MAX_PLAYERS: u8 = MAX_PLAYERS;
+    const ALPN: &'static [u8] = b"rc-net/1";
+    const ENV_PREFIXES: EnvPrefixes = NIER_ENV_PREFIXES;
+    const INVITE_PREFIXES: InvitePrefixes = NIER_INVITE_PREFIXES;
 
     fn from_link(payload: LinkPayload) -> Self {
         match payload {

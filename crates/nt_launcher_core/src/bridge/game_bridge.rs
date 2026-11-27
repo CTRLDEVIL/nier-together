@@ -2,8 +2,8 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use nt_net::{LocalLinkTransport, ProgressBoard};
-use nt_wire::SessionRules;
+use kindred_net::{LocalLinkTransport, ProgressBoard};
+use kindred_wire::SessionRules;
 use replicant_proto::{CampaignCard, LobbyReady, PartnerBody, PlayerSettings, SessionOptions};
 
 use crate::{

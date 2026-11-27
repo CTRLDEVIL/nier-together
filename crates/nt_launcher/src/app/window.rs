@@ -10,8 +10,8 @@ use crate::app::{
 use crate::config::{LauncherConfig, config_path};
 use crate::lobby::character_picked_in_lobby;
 use crate::net::{LauncherCore, LauncherNet, LobbyReady, StubNet};
+use kindred_net::IrohConfig;
 use nt_launcher_core::{LauncherScale, default_profile, iroh_factory};
-use nt_net::IrohConfig;
 use replicant_proto::PartnerBody;
 
 const APP_ID: &str = "niertogether";
@@ -45,7 +45,7 @@ impl LauncherApp {
         let core = match LauncherCore::for_game(
             launcher.profile,
             &launcher.effective_player_name(),
-            iroh_factory(IrohConfig::default()),
+            iroh_factory(IrohConfig::for_game::<replicant_proto::Message>()),
         ) {
             Ok(core) => Some(Arc::new(core)),
             Err(error) => {

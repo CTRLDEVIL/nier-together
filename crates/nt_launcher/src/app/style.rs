@@ -5,14 +5,14 @@ use eframe::egui::{
     TextStyle, Theme, ThemePreference, Vec2, Visuals,
 };
 
-use nt_ui_style::{
+use kindred_ui_style::{
     BODY_FONT_SIZE_PX, CAPS_FONT_SIZE_PX, SANS_LIGHT_FONT_BYTES, SANS_MEDIUM_FONT_BYTES,
     SANS_REGULAR_FONT_BYTES,
 };
 
 use super::palette;
 
-pub use nt_ui_style::CAPS_LETTER_SPACING_EM;
+pub use kindred_ui_style::CAPS_LETTER_SPACING_EM;
 
 const GARAMOND_FONT_NAME: &str = "EB Garamond";
 const GARAMOND_FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/EBGaramond-Variable.ttf");

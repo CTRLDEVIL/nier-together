@@ -1,10 +1,10 @@
 use eframe::egui::{Color32, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
-use nt_ui_style::{METER_CELL_GAP_PX, METER_CELL_HEIGHT_PX, METER_CELL_WIDTH_PX};
+use kindred_ui_style::{METER_CELL_GAP_PX, METER_CELL_HEIGHT_PX, METER_CELL_WIDTH_PX};
 
 use crate::app::palette::{INK_UNAVAILABLE, from_shared};
 use crate::app::parts::ControlLook;
 
-pub use nt_ui_style::METER_ROW_HEIGHT_PX;
+pub use kindred_ui_style::METER_ROW_HEIGHT_PX;
 
 /// A row of `cells` boxes standing in for a slider: `value` out of `max` fills them from the left. Clicking or
 /// dragging over it sets the value to the cell under the pointer when the look is editable.
