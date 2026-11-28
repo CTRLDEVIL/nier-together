@@ -1,5 +1,5 @@
-use replicant_proto::STORY_MODE;
 use kindred_wire::{GameMessage, LinkPayload, SessionRules};
+use replicant_proto::STORY_MODE;
 use replicant_proto::{
     MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS, Member, Message, PROTOCOL_VERSION, Welcome, WireError,
     decode, encode,

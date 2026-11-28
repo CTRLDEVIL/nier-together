@@ -1,12 +1,12 @@
 use std::thread;
 use std::time::Duration;
 
+use kindred_net::LeaveReason;
 use nt_launcher_core::{
     AfterSessionEnd, HOST_UNREACHABLE_TEXT, LauncherCore, LauncherEvent, LauncherNet, LinkStatus,
     NetState, SessionEndCause, SessionEndSide, after_session_end, judge_rejection_text,
     session_end_log_line,
 };
-use kindred_net::LeaveReason;
 use replicant_proto::RejectReason;
 
 use crate::bridge::{connect, rig, wait_until};

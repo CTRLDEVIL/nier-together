@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
+use kindred_net::{IrohConfig, LinkProgress, LookupMeans};
 use nt_launcher_core::{
     HOST_KEY_NOT_FOUND_TEXT, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState,
     PathKind, iroh_factory,
 };
-use kindred_net::{IrohConfig, LinkProgress, LookupMeans};
 
 use crate::bridge::{FakeGame, state_at, wait_until};
 

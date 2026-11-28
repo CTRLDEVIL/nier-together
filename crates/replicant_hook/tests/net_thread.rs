@@ -2,10 +2,10 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use kindred_net::{Channel, LINK_GAME_PEER, LocalLinkTransport, Transport, TransportEvent};
-use replicant_proto::STORY_MODE;
 use kindred_wire::{Envelope, SessionRules, decode_enveloped, encode_enveloped};
 use replicant_hook::net::NetSharedExt;
 use replicant_hook::net::{LocalSnapshot, NetState, NetThread};
+use replicant_proto::STORY_MODE;
 use replicant_proto::{
     BuildGate, CombatEvent, EnemyGone, EnemyGoneReason, EnemyId, FollowPhase, GameReadiness,
     Member, Message, PathInfo, PlayerSettings, PlayerState, Reject, RejectReason, SessionOptions,

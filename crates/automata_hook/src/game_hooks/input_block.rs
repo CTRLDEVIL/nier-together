@@ -65,7 +65,12 @@ fn install_one(build: VerifiedBuild, variant: ExeVariant, hook: InputHook) {
     // SAFETY: the address passed the first-bytes check for this function of the verified build (a
     // guess for the signature until run) and the replacement forwards to the original.
     unsafe {
-        kindred_hook::detour::hook_address(hook.label(), address, replacement as *mut c_void, original);
+        kindred_hook::detour::hook_address(
+            hook.label(),
+            address,
+            replacement as *mut c_void,
+            original,
+        );
     }
 }
 

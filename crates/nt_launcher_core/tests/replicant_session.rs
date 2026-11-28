@@ -8,8 +8,8 @@ use kindred_net::{
     LoopbackTransport, PeerId, REFUSAL_LINGER, Role, Session, SessionConfig, SessionEvent,
     Transport, TransportEvent,
 };
+use kindred_wire::SessionRules;
 use nt_launcher_core::STORY_MODE;
-use kindred_wire::{SessionRules};
 use replicant_proto::{
     BuildGate, CombatEvent, EnemyGone, EnemyGoneReason, EnemyId, FollowPhase, Hello, Member,
     Message, PROTOCOL_VERSION, PlayerState, RejectReason, decode, encode,

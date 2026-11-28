@@ -2,7 +2,9 @@ use kindred_launcher::setup::LauncherConfig;
 
 use crate::DEV_BUILD;
 use crate::app::NierSession;
-use crate::nier_app::{NIER_APP, NIER_THEME};
+use nt_theme::NIER_THEME;
+
+use crate::nier_app::NIER_APP;
 
 const WINDOW_ICON_PNG: &[u8] = include_bytes!("../../assets/icon.png");
 

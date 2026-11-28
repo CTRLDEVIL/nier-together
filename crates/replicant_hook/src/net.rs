@@ -17,12 +17,12 @@ pub use auto_config::{
     NIER_LINK_FILES, read_nier_env, resolve_log_path,
 };
 pub use ghost_wish::{GhostWish, decide_ghost};
-pub use link_state::ReplicantLinkState;
-pub use local_snapshot::LocalSnapshot;
-pub use net_thread::NetThread;
 pub use kindred_hook::net::{
     MAX_RELAYED_INBOX, NetState, SEND_INTERVAL, WORKER_WAKE_INTERVAL, net_clock_ms,
 };
+pub use link_state::ReplicantLinkState;
+pub use local_snapshot::LocalSnapshot;
+pub use net_thread::NetThread;
 pub use replicant_net::ReplicantNet;
 pub use shared::{NetShared, NetSharedExt, RemotePlayer, SharedNet};
 

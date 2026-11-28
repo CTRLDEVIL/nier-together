@@ -6,17 +6,18 @@ use automata_game::build::{COMPAT_PE_IDENTITY, MAIN_PE_IDENTITY};
 use automata_game::character::Character;
 use automata_game::exe::ExeVariant;
 use automata_proto::{CharacterHello, Member, Message, PROTOCOL_VERSION, PlayerState};
-use nt_launcher_core::{
-    AUTOMATA, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState, REPLICANT,
-    TransportFactory, version_difference_text,
-};
 use kindred_net::{
     Channel, Invite, LINK_INVITE_PREFIX, LINK_LAUNCHER_PEER, LocalLinkTransport, LoopbackNetwork,
     Transport, TransportEvent,
 };
-use nt_launcher_core::STORY_MODE;
 use kindred_wire::{
-    BuildGate, Envelope, GameReadiness, Hello, LinkPayload, Reject, RejectReason, SessionRules, Welcome, decode_enveloped_ignoring_trailing, encode_enveloped,
+    BuildGate, Envelope, GameReadiness, Hello, LinkPayload, Reject, RejectReason, SessionRules,
+    Welcome, decode_enveloped_ignoring_trailing, encode_enveloped,
+};
+use nt_launcher_core::STORY_MODE;
+use nt_launcher_core::{
+    AUTOMATA, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState, REPLICANT,
+    TransportFactory, version_difference_text,
 };
 use replicant_game::build::PeIdentity;
 use replicant_proto::{CampaignCard, SaveSummary};

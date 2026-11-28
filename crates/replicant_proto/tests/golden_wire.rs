@@ -1,5 +1,5 @@
-use replicant_proto::STORY_MODE;
 use kindred_wire::{BuildGate, MemberPing, SessionRules};
+use replicant_proto::STORY_MODE;
 use replicant_proto::*;
 
 const GOLDEN_HEX: &str = include_str!("golden_wire.hex");

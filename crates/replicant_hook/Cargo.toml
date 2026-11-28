@@ -19,6 +19,7 @@ kindred_hook = { workspace = true }
 kindred_net = { workspace = true }
 replicant_proto = { workspace = true }
 kindred_ui_style = { workspace = true }
+nt_theme = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
 

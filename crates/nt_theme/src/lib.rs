@@ -1,18 +1,17 @@
 use kindred_ui_style::{ConsoleStrings, GameLook, GameMark, Palette, SerifFace, Theme, TitleFace};
-use nt_launcher_core::{AUTOMATA, REPLICANT};
 
 const GARAMOND_FONT_FAMILY_NAME: &str = "EB Garamond";
-const GARAMOND_FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/EBGaramond-Variable.ttf");
+const GARAMOND_FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/EBGaramond-Variable.ttf");
 const UNTINTED_ART: [u8; 4] = [255, 255, 255, 255];
 
 const NIER_GAME_LOOKS: [GameLook; 2] = [
     GameLook {
-        game_id: REPLICANT.game_id,
+        game_id: "replicant",
         mark: GameMark::Circle,
         title_face: TitleFace::Serif,
     },
     GameLook {
-        game_id: AUTOMATA.game_id,
+        game_id: "automata",
         mark: GameMark::Diamond,
         title_face: TitleFace::SpacedCapitals,
     },

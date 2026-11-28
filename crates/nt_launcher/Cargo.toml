@@ -38,6 +38,7 @@ kindred_launcher_core = { workspace = true }
 kindred_wire = { workspace = true }
 nt_launcher_core = { workspace = true }
 kindred_ui_style = { workspace = true }
+nt_theme = { workspace = true }
 replicant_proto = { workspace = true }
 kindred_net = { workspace = true, features = ["iroh"] }
 egui_kittest = { version = "0.37", default-features = false, features = ["wgpu"], optional = true }

@@ -11,8 +11,8 @@ use automata_game::partner_hud::{
 };
 use hudhook::imgui::Ui;
 use kindred_hook::diagnostics::log_line;
+use kindred_hook::menu_view::menu_palette;
 use kindred_hook::menu_view::parts::{fold_heading, line_button, note_line};
-use kindred_ui_style::INK_MUTED;
 
 use crate::budgeted_log::{log_owned_within, log_within};
 use crate::hud::assets;
@@ -121,7 +121,7 @@ pub(super) fn draw_minimap_tuning(ui: &Ui) {
     note_line(
         ui,
         "The game's minimap places the dot; these nudge it, in pixels of a 1080-line screen.",
-        INK_MUTED,
+        menu_palette().ink_muted,
     );
     if tuning != before {
         *TUNING.lock().unwrap_or_else(PoisonError::into_inner) = tuning;
