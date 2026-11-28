@@ -28,8 +28,10 @@ use crate::app::{
 use crate::config::NierSettings;
 use crate::home::GameCard;
 use crate::lobby::lobby_picks_character_id;
+use crate::two_copies::{adopt_host_core_in_forms, open_linked_cores};
 use kindred_launcher::launcher::RestartRequest;
 use kindred_launcher::pages::{draw_settings, draw_tab_bar};
+use kindred_launcher::two_copies::{TwoCopiesSpec, TwoCopyPorts};
 
 impl Session for NierSession {
     type Game = GameProfile;
@@ -97,6 +99,18 @@ impl Session for NierSession {
                 page_section(ui, 5, |ui| draw_saves_section(ui, launcher));
             }
         }
+    }
+
+    fn two_copies_spec() -> Option<TwoCopiesSpec> {
+        Some(TwoCopiesSpec::DEFAULT)
+    }
+
+    fn open_two_copy_links(launcher: &mut NierLauncher) -> Result<TwoCopyPorts, String> {
+        open_linked_cores(launcher, &TwoCopiesSpec::DEFAULT)
+    }
+
+    fn two_copies_started(launcher: &mut NierLauncher, forms: &mut NetForms) {
+        adopt_host_core_in_forms(launcher, forms);
     }
 
     fn game_switch_allowed(&self) -> bool {

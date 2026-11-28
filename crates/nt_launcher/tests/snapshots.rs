@@ -41,6 +41,7 @@ const NARROW_WINDOW_SIZE_PX: (u32, u32) = (900, 760);
 const GENERATED_ART_SIZE_PX: (usize, usize) = (1920, 620);
 const GENERATED_SUBJECT_SIZE_PX: (usize, usize) = (360, 420);
 const PARTS_SHEET_FRAMES: usize = 3;
+const SETTINGS_DEV_WINDOW_SIZE_PX: (u32, u32) = (1180, 1100);
 const SNAPSHOT_FOLDER: &str = "launcher-snapshots";
 const STAND_IN_BANNER_SIZE_PX: (u32, u32) = (960, 540);
 const FLOODED_CITY_MAP_INDEX: u8 = 4;
@@ -1334,6 +1335,21 @@ fn settings_for_the_second_game() {
         "settings-automata",
         settings_page(&AUTOMATA, "settings-automata"),
     );
+}
+
+#[cfg(feature = "dev")]
+#[test]
+fn settings_dev_section_for_both_games() {
+    for (profile, name) in [
+        (&REPLICANT, "settings-dev-replicant"),
+        (&AUTOMATA, "settings-dev-automata"),
+    ] {
+        render_page_at(
+            name,
+            settings_page(profile, name),
+            SETTINGS_DEV_WINDOW_SIZE_PX,
+        );
+    }
 }
 
 #[test]

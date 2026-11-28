@@ -12,6 +12,7 @@ pub mod saves;
 pub mod seat_round;
 pub mod second_copy;
 pub mod steam;
+pub mod two_copies;
 pub mod update;
 
 pub const DEV_BUILD: bool = cfg!(feature = "dev");

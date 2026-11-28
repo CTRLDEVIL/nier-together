@@ -67,6 +67,9 @@ pub fn run_frame(launcher: &mut NierLauncher, forms: &mut NetForms, now: f64) {
         launcher.session.link = core.link_status();
         launcher.follow_the_hosts_kind();
     }
+    if let Some(guest) = &launcher.session.guest_core {
+        guest.drain_events();
+    }
     launcher.step_seat_round(&*forms.net, now);
     let ready = launcher.own_lobby_ready();
     if launcher.session.lobby_sent != Some(ready) {
@@ -95,6 +98,9 @@ pub fn run_frame(launcher: &mut NierLauncher, forms: &mut NetForms, now: f64) {
 pub fn finish(launcher: &mut NierLauncher) {
     if let Some(core) = &launcher.session.core {
         core.shutdown();
+    }
+    if let Some(guest) = &launcher.session.guest_core {
+        guest.shutdown();
     }
     launcher.release_game_link();
 }

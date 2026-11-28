@@ -38,6 +38,8 @@ mod second_copy;
 mod steam_discovery;
 #[path = "tabs.rs"]
 mod tabs;
+#[path = "two_copies.rs"]
+mod two_copies;
 #[path = "update.rs"]
 mod update;
 #[path = "vdf.rs"]
