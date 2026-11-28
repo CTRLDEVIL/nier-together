@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Id, Rect, Ui, pos2};
 use nt_launcher_core::{
     ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, SEAT_ENTER_MS, SEAT_FIRST_DELAY_MS,

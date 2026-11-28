@@ -1,4 +1,5 @@
 use crate::app::NierLauncher;
+use crate::app::NierLauncherExt;
 use crate::lobby::character_label_of;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

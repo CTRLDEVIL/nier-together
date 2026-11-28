@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Align, FontId, Layout, Rect, Ui, UiBuilder, pos2, vec2};
 
 use crate::app::pages::dialog_frame::show_dialog;

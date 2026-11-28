@@ -2431,7 +2431,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 [[package]]
 name = "kindred_hook"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
  "hudhook",
  "imgui",
@@ -2445,17 +2445,23 @@ dependencies = [
 [[package]]
 name = "kindred_launcher"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
+ "chrono",
+ "dirs",
  "eframe",
+ "image",
+ "kindred_hook",
  "kindred_launcher_core",
  "kindred_ui_style",
+ "serde",
+ "toml",
 ]
 
 [[package]]
 name = "kindred_launcher_core"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
  "dirs",
  "ed25519-dalek",
@@ -2473,7 +2479,7 @@ dependencies = [
 [[package]]
 name = "kindred_net"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
  "data-encoding",
  "futures-lite",
@@ -2487,7 +2493,7 @@ dependencies = [
 [[package]]
 name = "kindred_ui_style"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
  "epaint_default_fonts",
 ]
@@ -2495,7 +2501,7 @@ dependencies = [
 [[package]]
 name = "kindred_wire"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?branch=main#cc920632029bdb1858b9328907ccac0de5c0d81f"
+source = "git+https://github.com/Jooty/kindred.git?branch=main#b9c8054dea98c70802a6f84b474f618f7f2e9ff5"
 dependencies = [
  "postcard",
  "serde",

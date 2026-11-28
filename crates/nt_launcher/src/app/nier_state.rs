@@ -7,8 +7,9 @@ use nt_launcher_core::{
 
 use replicant_proto::{GUEST_BODY, GameReadiness, HOST_BODY, PartnerBody};
 
-use crate::app::NierLauncher;
 use crate::app::event_log_line;
+use crate::app::nier_launcher_ext::NierLauncherSteps;
+use crate::app::{NierLauncher, NierLauncherExt, Role};
 use crate::app::{STEAM_RUN_URL_PREFIX, run_install};
 use crate::config::data_dir;
 use crate::game_link::{
@@ -52,39 +53,22 @@ use replicant_proto::CampaignCard;
 const HOST_MEMBER_SLOT: u8 = 0;
 const GAME_NOT_FOUND_TEXT: &str = "Game not found. Set the folder in Settings.";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Role {
-    Host,
-    Guest,
+pub(crate) struct ResolvedLaunch {
+    pub(crate) name: String,
+    pub(crate) boot_slot: Option<u8>,
+    pub(crate) new_game: Option<(u8, String)>,
+    pub(crate) coop_save_file: Option<String>,
 }
 
-impl Role {
-    pub fn text(self) -> &'static str {
-        match self {
-            Self::Host => "host",
-            Self::Guest => "guest",
-        }
-    }
-}
-
-struct ResolvedLaunch {
-    name: String,
-    boot_slot: Option<u8>,
-    new_game: Option<(u8, String)>,
-    coop_save_file: Option<String>,
-}
-
-impl NierLauncher {
-    /// Picks the kind of game HOST opens the lobby on, for the game chosen now.
-    pub fn take_hosting_kind(&mut self) -> u8 {
+impl NierLauncherExt for NierLauncher {
+    fn take_hosting_kind(&mut self) -> u8 {
         let has_coop_save =
             self.profile.support.saves && self.session.slots.iter().any(|slot| slot.used);
         self.session.lobby_mode = hosting_kind(has_coop_save);
         self.session.lobby_mode
     }
 
-    /// The two checks hosting makes before it asks for a session: the game's folder, and the mod's files.
-    pub fn hosting_checks(&self) -> (Result<(), String>, Result<(), String>) {
+    fn hosting_checks(&self) -> (Result<(), String>, Result<(), String>) {
         let folder = if self.game.is_some() {
             Ok(())
         } else {
@@ -98,14 +82,7 @@ impl NierLauncher {
         (folder, mod_files)
     }
 
-    fn missing_hook_text(&self) -> String {
-        format!(
-            "No {} next to the launcher to install.",
-            self.profile.hook_dll_name
-        )
-    }
-
-    pub fn refresh_saves(&mut self) {
+    fn refresh_saves(&mut self) {
         self.session.backups = coop_backup_root()
             .map(|root| list_backups(&root))
             .unwrap_or_default();
@@ -153,7 +130,7 @@ impl NierLauncher {
         }
     }
 
-    pub fn own_character_id(&self, is_guest: bool) -> &'static str {
+    fn own_character_id(&self, is_guest: bool) -> &'static str {
         own_character_id(
             self.profile,
             self.session.link.rules,
@@ -162,7 +139,7 @@ impl NierLauncher {
         )
     }
 
-    pub fn partner_character_id(&self, is_guest: bool) -> Option<&'static str> {
+    fn partner_character_id(&self, is_guest: bool) -> Option<&'static str> {
         partner_character_id(
             self.profile,
             self.session.link.rules,
@@ -171,44 +148,29 @@ impl NierLauncher {
         )
     }
 
-    pub fn own_character_index(&self, is_guest: bool) -> Option<u8> {
+    fn own_character_index(&self, is_guest: bool) -> Option<u8> {
         character_index_of(self.profile, self.own_character_id(is_guest))
     }
 
-    pub fn own_character_choices(&self) -> Vec<&'static Character> {
+    fn own_character_choices(&self) -> Vec<&'static Character> {
         own_choices(self.profile, self.session.link.rules)
     }
 
-    pub fn set_start(&mut self, start: StartSetting) {
+    fn set_start(&mut self, start: StartSetting) {
         if self.config.game.start != start {
             self.config.game.start = start;
             self.save_config();
         }
     }
 
-    fn wanted_character_id(&self) -> Option<&str> {
-        self.config
-            .game
-            .character_ids
-            .get(self.profile.game_id)
-            .map(String::as_str)
-    }
-
-    fn peer_character_id(&self) -> Option<&'static str> {
-        self.session
-            .link
-            .partner_character()
-            .and_then(|index| character_id_at(self.profile, index))
-    }
-
-    pub fn set_character_id(&mut self, id: &str) {
+    fn set_character_id(&mut self, id: &str) {
         if self.config.game.set_character_id(self.profile.game_id, id) {
             self.log.push(format!("lobby: you picked character {id}"));
             self.save_config();
         }
     }
 
-    pub fn player_name(&self) -> String {
+    fn player_name(&self) -> String {
         self.config
             .game
             .player_name
@@ -216,12 +178,11 @@ impl NierLauncher {
             .unwrap_or_else(|| DEFAULT_PLAYER_NAME.to_owned())
     }
 
-    pub fn effective_player_name(&self) -> String {
+    fn effective_player_name(&self) -> String {
         self.own_seat_name().name
     }
 
-    /// The co-op save picked to continue, when one is.
-    pub fn selected_save(&self) -> Option<&SlotSummary> {
+    fn selected_save(&self) -> Option<&SlotSummary> {
         let picked = self.session.selected_slot?;
         self.session
             .slots
@@ -229,8 +190,7 @@ impl NierLauncher {
             .find(|slot| slot.index == picked && slot.used)
     }
 
-    /// The name on the own seat, the one the session and the game get, and whether it may be typed into.
-    pub fn own_seat_name(&self) -> SeatNameChoice {
+    fn own_seat_name(&self) -> SeatNameChoice {
         let typed = validate_name(&self.session.new_game_name).ok();
         let picked = slot_player_name(&self.session.slots, self.session.selected_slot);
         let stored = self.player_name();
@@ -249,11 +209,11 @@ impl NierLauncher {
         })
     }
 
-    pub fn name_check(&self) -> Result<String, NameError> {
+    fn name_check(&self) -> Result<String, NameError> {
         validate_name(&self.session.new_game_name)
     }
 
-    pub fn lobby_ready_as(&self, is_guest: bool) -> LobbyReady {
+    fn lobby_ready_as(&self, is_guest: bool) -> LobbyReady {
         lobby_ready(ReadyInputs {
             mode: self.session.lobby_mode,
             game_ok: self.can_start_game(),
@@ -268,7 +228,7 @@ impl NierLauncher {
         })
     }
 
-    pub fn own_lobby_body(&self) -> PartnerBody {
+    fn own_lobby_body(&self) -> PartnerBody {
         if self.session.link.guest {
             GUEST_BODY
         } else {
@@ -276,11 +236,11 @@ impl NierLauncher {
         }
     }
 
-    pub fn own_lobby_ready(&self) -> LobbyReady {
+    fn own_lobby_ready(&self) -> LobbyReady {
         self.lobby_ready_as(self.session.link.guest)
     }
 
-    pub fn note_events(&mut self, events: &[LauncherEvent], net: &dyn LauncherNet) {
+    fn note_events(&mut self, events: &[LauncherEvent], net: &dyn LauncherNet) {
         let game_name = self.profile.display_name;
         // A session's end is logged by the page, once it knows where the launcher went.
         self.log.extend(
@@ -341,7 +301,7 @@ impl NierLauncher {
         }
     }
 
-    pub fn release_game_link(&mut self) {
+    fn release_game_link(&mut self) {
         if let Some(copy) = self.session.second_copy.take() {
             copy.kill_tree();
         }
@@ -354,7 +314,7 @@ impl NierLauncher {
         }
     }
 
-    pub fn can_start_game(&self) -> bool {
+    fn can_start_game(&self) -> bool {
         self.game.is_some()
             && self.profile.support.start
             && (!self.any_game_running || crate::DEV_BUILD)
@@ -362,181 +322,18 @@ impl NierLauncher {
             && (self.mod_status == ModStatus::Current || self.dll_source.is_some())
     }
 
-    fn start_as_guest(&mut self) {
-        let own = self.own_lobby_ready();
-        let connected = self.session.link.state == ConnectionState::Connected;
-        if !guest_accepts_start(
-            connected,
-            self.session.link.guest,
-            self.session.lobby_started,
-            own,
-        ) {
-            self.log.push(
-                "ignored a start from the host: not connected, not ready or already started"
-                    .to_owned(),
-            );
-            return;
-        }
-        self.begin_game_launch();
-        self.session.lobby_started = true;
-        self.session.guest_waiting = Some(GuestWaiting::new(own.mode));
-        self.log
-            .push("waiting for the host's game to start".to_owned());
-    }
-
-    fn begin_game_launch(&mut self) {
-        self.session.game_closed = false;
-        self.session.follow_notice = None;
-        self.session.game_linked_since_launch = false;
-        self.session.partner_game_seen_linked =
-            self.session.link.partner_readiness() != GameReadiness::NotLinked;
-    }
-
-    pub(super) fn step_guest_wait(&mut self, now_seconds: f64) {
-        let Some(waiting) = self.session.guest_waiting.as_mut() else {
-            return;
-        };
-        let mode = waiting.mode;
-        match waiting.step(self.session.link.partner_readiness(), now_seconds) {
-            GuestWaitStep::KeepWaiting => {}
-            GuestWaitStep::LaunchNow => {
-                self.session.guest_waiting = None;
-                self.session.lobby_started = false;
-                self.launch(Role::Guest, mode);
-            }
-            GuestWaitStep::GiveUp => {
-                self.session.guest_waiting = None;
-                self.session.lobby_started = false;
-                self.fail_launch(format!(
-                    "the host's game did not start within {GUEST_WAIT_FOR_HOST_GAME_SECONDS:.0} s"
-                ));
-            }
-        }
-    }
-
-    pub(super) fn poll_game_process(&mut self, now_seconds: f64, ctx: &Context) {
-        let pids = game_pids(self.profile);
-        self.any_game_running = !pids.is_empty();
-        self.session.own_game_running = self
-            .session
-            .game_watch
-            .as_ref()
-            .is_some_and(|watch| !watch.pids_running(&pids).is_empty());
-        let Some(watch) = self.session.game_watch.as_mut() else {
-            return;
-        };
-        match watch.step(&pids, now_seconds) {
-            GameWatchStep::Waiting | GameWatchStep::Running => {}
-            GameWatchStep::Exited => {
-                self.session.game_watch = None;
-                self.log.push("the game closed".to_owned());
-                self.mark_game_closed();
-                self.upload_after_game(ctx);
-            }
-            GameWatchStep::NeverAppeared => {
-                self.session.game_watch = None;
-                self.fail_launch(format!(
-                    "the game did not start within {GAME_NEVER_APPEARED_SECONDS:.0} s"
-                ));
-                self.mark_game_closed();
-            }
-        }
-    }
-
-    fn mark_game_closed(&mut self) {
-        let session_up = self.session.link.state == ConnectionState::Connected;
-        let host_close_in_progress = self.session.quit_fallback.take().is_some()
-            || self.session.follow_notice == Some(FollowNotice::HostGameClosed);
-        let already_closed = self.session.game_closed;
-        self.session.game_watch = None;
-        self.session.own_game_running = false;
-        self.session.seat_flush_due |= self.session.link.guest;
-        self.session.game_closed = true;
-        self.session.lobby_started = false;
-        self.session.own_readiness = GameReadiness::NotLinked;
-        if already_closed {
-            return;
-        }
-        self.session.follow_notice = own_close_notice(session_up, host_close_in_progress);
-        match self.session.follow_notice {
-            Some(FollowNotice::HostGameClosed) => {
-                self.log
-                    .push("follow: this game is closed, as the host's game closed".to_owned());
-            }
-            Some(FollowNotice::YourGameClosed) if self.session.link.guest => self.log.push(
-                "follow: your game closed during a session, relaunch and rejoin is offered"
-                    .to_owned(),
-            ),
-            Some(FollowNotice::YourGameClosed) => self.log.push(
-                "follow: your game closed during a session, the guest's game will be closed"
-                    .to_owned(),
-            ),
-            None => {}
-        }
-    }
-
-    pub fn take_quit_request(&mut self) -> bool {
+    fn take_quit_request(&mut self) -> bool {
         std::mem::take(&mut self.session.quit_request_pending)
     }
 
-    pub(super) fn step_follow_host_game(&mut self, now_seconds: f64) {
-        let host_closed = host_game_closed(HostClosedInputs {
-            guest: self.session.link.guest,
-            session_up: self.session.link.state == ConnectionState::Connected,
-            lobby_started: self.session.lobby_started,
-            waiting_for_host_game: self.session.guest_waiting.is_some(),
-            own_game_closed: self.session.game_closed,
-            partner_seen_linked: self.session.partner_game_seen_linked,
-            partner: self.session.link.partner_readiness(),
-            notice_shown: self.session.follow_notice.is_some(),
-        });
-        if host_closed {
-            self.log
-                .push("follow: the host's game closed, asking this game to quit".to_owned());
-            self.session.follow_notice = Some(FollowNotice::HostGameClosed);
-            self.session.quit_request_pending = true;
-            self.session.quit_fallback = Some(QuitFallback::new(now_seconds));
-        }
-        let Some(fallback) = self.session.quit_fallback.as_mut() else {
-            return;
-        };
-        if fallback.step(now_seconds) != QuitStep::EndProcesses {
-            return;
-        }
-        let pids = self
-            .session
-            .game_watch
-            .as_ref()
-            .map(|watch| watch.pids_running(&game_pids(self.profile)))
-            .unwrap_or_default();
-        if let Some(copy) = &self.session.second_copy {
-            self.log
-                .push("follow: the game did not quit in time, ending the second copy".to_owned());
-            copy.force_kill_tree();
-        }
-        if pids.is_empty() {
-            if self.session.second_copy.is_none() {
-                self.log.push(
-                    "follow: the game did not quit in time and no watched process is left to end"
-                        .to_owned(),
-                );
-            }
-            return;
-        }
-        self.log.push(format!(
-            "follow: the game did not quit in time, ending process {pids:?}"
-        ));
-        end_processes(&pids);
-    }
-
-    pub fn can_relaunch_and_rejoin(&self) -> bool {
+    fn can_relaunch_and_rejoin(&self) -> bool {
         self.session.link.guest
             && self.session.follow_notice == Some(FollowNotice::YourGameClosed)
             && self.session.last_launch.is_some()
             && self.session.link.state == ConnectionState::Connected
     }
 
-    pub fn relaunch_and_rejoin(&mut self) {
+    fn relaunch_and_rejoin(&mut self) {
         let Some(last) = self
             .session
             .last_launch
@@ -563,18 +360,7 @@ impl NierLauncher {
         self.session.guest_waiting = Some(GuestWaiting::new(mode));
     }
 
-    fn remember_launch(&mut self, role: Role, mode: u8, resolved: &ResolvedLaunch) {
-        let slot = resolved
-            .boot_slot
-            .or(resolved.new_game.as_ref().map(|(slot, _)| *slot));
-        self.session.last_launch = Some(LastLaunch {
-            guest: role == Role::Guest,
-            mode,
-            slot,
-        });
-    }
-
-    pub fn your_player_status(&self) -> PlayerStatus {
+    fn your_player_status(&self) -> PlayerStatus {
         player_status(
             self.own_lobby_ready().ready,
             self.session.own_readiness,
@@ -582,7 +368,7 @@ impl NierLauncher {
         )
     }
 
-    pub fn their_player_status(&self) -> PlayerStatus {
+    fn their_player_status(&self) -> PlayerStatus {
         let partner = self.session.link.partner();
         let ready = partner
             .and_then(|partner| partner.lobby)
@@ -592,7 +378,7 @@ impl NierLauncher {
         player_status(ready, readiness, closed)
     }
 
-    pub fn launch(&mut self, role: Role, mode: u8) -> bool {
+    fn launch(&mut self, role: Role, mode: u8) -> bool {
         self.switch_launcher_log(role);
         self.note_run_started(role);
         self.refresh();
@@ -672,6 +458,522 @@ impl NierLauncher {
             }
         }
         true
+    }
+
+    fn launch_start(&self) -> StartSetting {
+        launch_start(
+            self.config.game.start,
+            self.profile.support.hook_runs_the_campaign_start,
+            self.session.lobby_mode,
+            current_mode(self.profile, self.session.link.rules)
+                .is_none_or(|mode| mode.is_campaign()),
+            current_map(self.profile, self.session.link.rules).map(|map| map.start_index),
+        )
+    }
+
+    fn player_settings(&self) -> PlayerSettings {
+        self.config.game.player_settings(crate::DEV_BUILD)
+    }
+
+    fn apply_settings(&mut self) {
+        self.save_config();
+        self.write_settings_file();
+    }
+
+    fn copy_launch_command(&mut self, ctx: &Context) {
+        let (Some(game), Some(port)) = (self.game.clone(), self.session.link_port) else {
+            self.log
+                .push("no game or no link port to build the command".to_owned());
+            return;
+        };
+        let Some(resolved) = self.plan_launch(self.session.lobby_mode) else {
+            self.log
+                .push("no valid name or save slot to build the command".to_owned());
+            return;
+        };
+        match build_command(
+            &game,
+            port,
+            &resolved.name,
+            resolved.boot_slot,
+            resolved
+                .new_game
+                .as_ref()
+                .map(|(slot, name)| (*slot, name.as_str())),
+            None,
+        ) {
+            Ok(command) => {
+                ctx.copy_text(command.shell_line());
+                self.log.push(format!(
+                    "copied the launch command: {}",
+                    command.shell_line()
+                ));
+            }
+            Err(error) => self
+                .log
+                .push(format!("could not build the launch command: {error}")),
+        }
+    }
+
+    fn backup_saves(&mut self) {
+        let (Some(game), Some(root)) = (&self.game, backup_root()) else {
+            self.log
+                .push("no game found, so no saves to back up".to_owned());
+            return;
+        };
+        let Some(saves) = save_dir(game) else {
+            self.log
+                .push("could not find the Documents folder".to_owned());
+            return;
+        };
+        let stamp = format_stamp(&chrono::Local::now());
+        match backup_saves(&saves, &root, &stamp) {
+            Ok((_, files)) => self
+                .log
+                .push(format!("saved backup {stamp} ({files} files)")),
+            Err(error) => self.log.push(format!("backup failed: {error}")),
+        }
+        self.refresh_saves();
+    }
+
+    fn backup_coop_saves(&mut self) {
+        let (Some(game), Some(root)) = (&self.game, coop_backup_root()) else {
+            self.log
+                .push("no game found, so no co-op saves to back up".to_owned());
+            return;
+        };
+        let Some(saves) = save_dir(game) else {
+            self.log
+                .push("could not find the Documents folder".to_owned());
+            return;
+        };
+        let stamp = format_stamp(&chrono::Local::now());
+        match backup_coop_file(&saves, &root, &stamp) {
+            Ok(_) => self.log.push(format!("saved co-op backup {stamp}")),
+            Err(error) => self.log.push(format!("co-op backup failed: {error}")),
+        }
+        self.refresh_saves();
+    }
+
+    fn restore_selected_backup(&mut self) {
+        let (Some(game), Some(root), Some(stamp)) = (
+            &self.game,
+            coop_backup_root(),
+            self.session.selected_backup.clone(),
+        ) else {
+            return;
+        };
+        if self.any_game_running {
+            self.log
+                .push("close the game before restoring saves".to_owned());
+            return;
+        }
+        let Some(saves) = save_dir(game) else {
+            self.log
+                .push("could not find the Documents folder".to_owned());
+            return;
+        };
+        let now = format_stamp(&chrono::Local::now());
+        match restore_coop_backup(&saves, &root, &stamp, &now) {
+            Ok(_) => self.log.push(format!(
+                "restored co-op backup {stamp}; the co-op saves it replaced are in before-restore-{now}"
+            )),
+            Err(error) => self.log.push(format!("restore failed: {error}")),
+        }
+        self.refresh_saves();
+    }
+
+    fn copy_normal_slot_into_coop(&mut self) {
+        let (Some(game), Some(from)) = (&self.game, self.session.copy_from_slot) else {
+            return;
+        };
+        if self.any_game_running {
+            self.log
+                .push("close the game before copying a save".to_owned());
+            return;
+        }
+        let Some(saves) = save_dir(game) else {
+            self.log
+                .push("could not find the Documents folder".to_owned());
+            return;
+        };
+        let to = match coop_copy_target_slot(&saves) {
+            Ok(slot) => slot,
+            Err(error) => {
+                self.log.push(format!("copy refused: {error}"));
+                return;
+            }
+        };
+        let stamp = format_stamp(&chrono::Local::now());
+        if let Some(root) = coop_backup_root()
+            && coop_gamedata_path(&saves).is_some_and(|path| path.is_file())
+            && let Err(error) = backup_coop_file(&saves, &root, &format!("before-copy-{stamp}"))
+        {
+            self.log.push(format!(
+                "copy refused: could not back up the co-op file first ({error})"
+            ));
+            return;
+        }
+        match copy_slot_into_coop(&saves, from, to) {
+            Ok(_) => {
+                self.log.push(format!(
+                    "copied normal slot {} into co-op slot {}",
+                    slot_label(from),
+                    slot_label(to)
+                ));
+            }
+            Err(error) => self.log.push(format!("copy failed: {error}")),
+        }
+        self.refresh_saves();
+    }
+
+    fn follow_the_hosts_kind(&mut self) {
+        if !self.session.link.guest || self.session.link.state != ConnectionState::Connected {
+            return;
+        }
+        let host_kind = self
+            .session
+            .link
+            .member(HOST_MEMBER_SLOT)
+            .and_then(|host| host.lobby)
+            .map(|lobby| lobby.mode);
+        let kind = followed_lobby_kind(self.session.lobby_mode, true, host_kind);
+        if kind == self.session.lobby_mode {
+            return;
+        }
+        self.log.push(format!(
+            "lobby: following the host's kind of game (mode {kind})"
+        ));
+        self.session.lobby_mode = kind;
+        self.session.tab_to_follow = Some(kind);
+    }
+
+    fn guest_plays_a_seat(&self) -> bool {
+        self.session.lobby_mode == LOBBY_MODE_CONTINUE
+            && self
+                .session
+                .guest_round
+                .as_ref()
+                .is_some_and(GuestSeatRound::seat_expected)
+    }
+
+    fn campaign_card(&self) -> Option<&CampaignCard> {
+        self.session.guest_round.as_ref()?.card()
+    }
+
+    fn host_start_waiting(&self) -> bool {
+        self.session.pending_host_start.is_some()
+    }
+
+    fn press_start(&mut self, net: &dyn LauncherNet, mode: u8, now_seconds: f64) {
+        self.refresh_saves();
+        let slot = self.session.selected_slot.and_then(|picked| {
+            self.session
+                .slots
+                .iter()
+                .find(|slot| slot.index == picked && slot.used)
+                .cloned()
+        });
+        let guest = self.session.link.partner().map(|partner| partner.slot);
+        let step = match (
+            mode == LOBBY_MODE_CONTINUE,
+            slot,
+            guest,
+            self.session.host_round.as_mut(),
+        ) {
+            (true, Some(slot), Some(guest), Some(round)) => {
+                round.begin_start(net, guest, &slot, now_seconds)
+            }
+            _ => HostStartStep::LaunchNow,
+        };
+        self.take_round_logs();
+        match step {
+            HostStartStep::LaunchNow => {
+                if self.launch(Role::Host, mode) {
+                    net.start_lobby(mode);
+                }
+            }
+            HostStartStep::Waiting => {
+                self.session.pending_host_start = Some(mode);
+            }
+            HostStartStep::Stop(reason) => self.fail_launch(reason),
+        }
+    }
+
+    fn scale_up_offered(&self) -> bool {
+        let picked = self.selected_save().map(|slot| slot.index);
+        scale_up_offered(ScaleUpInputs {
+            viewer_is_guest: self.session.link.guest,
+            continue_mode: self.session.lobby_mode == LOBBY_MODE_CONTINUE,
+            already_started: self.session.lobby_started
+                || self.session.pending_host_start.is_some(),
+            picked_slot: picked,
+            guest_connected: self.session.link.partner().is_some(),
+            picked_slot_has_seat: picked.and_then(|slot| {
+                self.session
+                    .host_round
+                    .as_ref()
+                    .and_then(|round| round.picked_slot_has_seat(slot))
+            }),
+            declined_slot: self.session.scale_up_declined,
+        })
+    }
+
+    fn scale_up_guest_name(&self) -> Option<String> {
+        self.session
+            .link
+            .partner()
+            .map(|partner| partner.name.trim().to_owned())
+    }
+
+    fn decline_scale_up(&mut self) {
+        self.session.scale_up_declined = self.session.selected_slot;
+    }
+
+    fn scale_up_partner(&mut self, net: &dyn LauncherNet) {
+        let (Some(name), Some(round)) =
+            (self.scale_up_guest_name(), self.session.host_round.as_mut())
+        else {
+            return;
+        };
+        if let Err(reason) = round.give_seat_copy(net, &name) {
+            self.log.push(format!(
+                "could not give {name} a copy of the host's save: {reason}"
+            ));
+            self.session.scale_up_declined = self.session.selected_slot;
+        }
+        self.take_round_logs();
+    }
+
+    fn step_seat_round(&mut self, net: &dyn LauncherNet, now_seconds: f64) {
+        if let Some(step) = self
+            .session
+            .host_round
+            .as_mut()
+            .and_then(|round| round.tick(now_seconds))
+        {
+            self.on_start_gate(step, net);
+        }
+        if std::mem::take(&mut self.session.seat_flush_due)
+            && let Some(round) = self.session.guest_round.as_mut()
+        {
+            round.flush(net);
+        }
+        self.session.scale_up_declined = declined_scale_up_kept(
+            self.session.scale_up_declined,
+            self.session.selected_slot,
+            self.session.link.partner().is_some(),
+        );
+        self.send_card_for_pick(net);
+        self.take_round_logs();
+    }
+
+    fn before_leaving(&mut self, net: &dyn LauncherNet) {
+        if self.session.link.guest
+            && let Some(round) = self.session.guest_round.as_mut()
+        {
+            round.flush(net);
+        }
+        self.session.pending_host_start = None;
+        self.take_round_logs();
+    }
+}
+
+impl NierLauncherSteps for NierLauncher {
+    fn missing_hook_text(&self) -> String {
+        format!(
+            "No {} next to the launcher to install.",
+            self.profile.hook_dll_name
+        )
+    }
+
+    fn wanted_character_id(&self) -> Option<&str> {
+        self.config
+            .game
+            .character_ids
+            .get(self.profile.game_id)
+            .map(String::as_str)
+    }
+
+    fn peer_character_id(&self) -> Option<&'static str> {
+        self.session
+            .link
+            .partner_character()
+            .and_then(|index| character_id_at(self.profile, index))
+    }
+
+    fn start_as_guest(&mut self) {
+        let own = self.own_lobby_ready();
+        let connected = self.session.link.state == ConnectionState::Connected;
+        if !guest_accepts_start(
+            connected,
+            self.session.link.guest,
+            self.session.lobby_started,
+            own,
+        ) {
+            self.log.push(
+                "ignored a start from the host: not connected, not ready or already started"
+                    .to_owned(),
+            );
+            return;
+        }
+        self.begin_game_launch();
+        self.session.lobby_started = true;
+        self.session.guest_waiting = Some(GuestWaiting::new(own.mode));
+        self.log
+            .push("waiting for the host's game to start".to_owned());
+    }
+
+    fn begin_game_launch(&mut self) {
+        self.session.game_closed = false;
+        self.session.follow_notice = None;
+        self.session.game_linked_since_launch = false;
+        self.session.partner_game_seen_linked =
+            self.session.link.partner_readiness() != GameReadiness::NotLinked;
+    }
+
+    fn step_guest_wait(&mut self, now_seconds: f64) {
+        let Some(waiting) = self.session.guest_waiting.as_mut() else {
+            return;
+        };
+        let mode = waiting.mode;
+        match waiting.step(self.session.link.partner_readiness(), now_seconds) {
+            GuestWaitStep::KeepWaiting => {}
+            GuestWaitStep::LaunchNow => {
+                self.session.guest_waiting = None;
+                self.session.lobby_started = false;
+                self.launch(Role::Guest, mode);
+            }
+            GuestWaitStep::GiveUp => {
+                self.session.guest_waiting = None;
+                self.session.lobby_started = false;
+                self.fail_launch(format!(
+                    "the host's game did not start within {GUEST_WAIT_FOR_HOST_GAME_SECONDS:.0} s"
+                ));
+            }
+        }
+    }
+
+    fn poll_game_process(&mut self, now_seconds: f64, ctx: &Context) {
+        let pids = game_pids(self.profile);
+        self.any_game_running = !pids.is_empty();
+        self.session.own_game_running = self
+            .session
+            .game_watch
+            .as_ref()
+            .is_some_and(|watch| !watch.pids_running(&pids).is_empty());
+        let Some(watch) = self.session.game_watch.as_mut() else {
+            return;
+        };
+        match watch.step(&pids, now_seconds) {
+            GameWatchStep::Waiting | GameWatchStep::Running => {}
+            GameWatchStep::Exited => {
+                self.session.game_watch = None;
+                self.log.push("the game closed".to_owned());
+                self.mark_game_closed();
+                self.upload_after_game(ctx);
+            }
+            GameWatchStep::NeverAppeared => {
+                self.session.game_watch = None;
+                self.fail_launch(format!(
+                    "the game did not start within {GAME_NEVER_APPEARED_SECONDS:.0} s"
+                ));
+                self.mark_game_closed();
+            }
+        }
+    }
+
+    fn mark_game_closed(&mut self) {
+        let session_up = self.session.link.state == ConnectionState::Connected;
+        let host_close_in_progress = self.session.quit_fallback.take().is_some()
+            || self.session.follow_notice == Some(FollowNotice::HostGameClosed);
+        let already_closed = self.session.game_closed;
+        self.session.game_watch = None;
+        self.session.own_game_running = false;
+        self.session.seat_flush_due |= self.session.link.guest;
+        self.session.game_closed = true;
+        self.session.lobby_started = false;
+        self.session.own_readiness = GameReadiness::NotLinked;
+        if already_closed {
+            return;
+        }
+        self.session.follow_notice = own_close_notice(session_up, host_close_in_progress);
+        match self.session.follow_notice {
+            Some(FollowNotice::HostGameClosed) => {
+                self.log
+                    .push("follow: this game is closed, as the host's game closed".to_owned());
+            }
+            Some(FollowNotice::YourGameClosed) if self.session.link.guest => self.log.push(
+                "follow: your game closed during a session, relaunch and rejoin is offered"
+                    .to_owned(),
+            ),
+            Some(FollowNotice::YourGameClosed) => self.log.push(
+                "follow: your game closed during a session, the guest's game will be closed"
+                    .to_owned(),
+            ),
+            None => {}
+        }
+    }
+
+    fn step_follow_host_game(&mut self, now_seconds: f64) {
+        let host_closed = host_game_closed(HostClosedInputs {
+            guest: self.session.link.guest,
+            session_up: self.session.link.state == ConnectionState::Connected,
+            lobby_started: self.session.lobby_started,
+            waiting_for_host_game: self.session.guest_waiting.is_some(),
+            own_game_closed: self.session.game_closed,
+            partner_seen_linked: self.session.partner_game_seen_linked,
+            partner: self.session.link.partner_readiness(),
+            notice_shown: self.session.follow_notice.is_some(),
+        });
+        if host_closed {
+            self.log
+                .push("follow: the host's game closed, asking this game to quit".to_owned());
+            self.session.follow_notice = Some(FollowNotice::HostGameClosed);
+            self.session.quit_request_pending = true;
+            self.session.quit_fallback = Some(QuitFallback::new(now_seconds));
+        }
+        let Some(fallback) = self.session.quit_fallback.as_mut() else {
+            return;
+        };
+        if fallback.step(now_seconds) != QuitStep::EndProcesses {
+            return;
+        }
+        let pids = self
+            .session
+            .game_watch
+            .as_ref()
+            .map(|watch| watch.pids_running(&game_pids(self.profile)))
+            .unwrap_or_default();
+        if let Some(copy) = &self.session.second_copy {
+            self.log
+                .push("follow: the game did not quit in time, ending the second copy".to_owned());
+            copy.force_kill_tree();
+        }
+        if pids.is_empty() {
+            if self.session.second_copy.is_none() {
+                self.log.push(
+                    "follow: the game did not quit in time and no watched process is left to end"
+                        .to_owned(),
+                );
+            }
+            return;
+        }
+        self.log.push(format!(
+            "follow: the game did not quit in time, ending process {pids:?}"
+        ));
+        end_processes(&pids);
+    }
+
+    fn remember_launch(&mut self, role: Role, mode: u8, resolved: &ResolvedLaunch) {
+        let slot = resolved
+            .boot_slot
+            .or(resolved.new_game.as_ref().map(|(slot, _)| *slot));
+        self.session.last_launch = Some(LastLaunch {
+            guest: role == Role::Guest,
+            mode,
+            slot,
+        });
     }
 
     fn write_character_file(&mut self, role: Role) {
@@ -777,17 +1079,6 @@ impl NierLauncher {
             .then_some(0))
     }
 
-    pub fn launch_start(&self) -> StartSetting {
-        launch_start(
-            self.config.game.start,
-            self.profile.support.hook_runs_the_campaign_start,
-            self.session.lobby_mode,
-            current_mode(self.profile, self.session.link.rules)
-                .is_none_or(|mode| mode.is_campaign()),
-            current_map(self.profile, self.session.link.rules).map(|map| map.start_index),
-        )
-    }
-
     fn resolve_launch(&mut self, mode: u8) -> Option<ResolvedLaunch> {
         let new_game = self.plan_launch(mode)?.new_game.is_some();
         if new_game {
@@ -838,15 +1129,6 @@ impl NierLauncher {
 
     fn fail_launch(&mut self, message: String) {
         self.log.push(message);
-    }
-
-    pub fn player_settings(&self) -> PlayerSettings {
-        self.config.game.player_settings(crate::DEV_BUILD)
-    }
-
-    pub fn apply_settings(&mut self) {
-        self.save_config();
-        self.write_settings_file();
     }
 
     fn write_settings_file(&mut self) {
@@ -928,41 +1210,6 @@ impl NierLauncher {
         }
     }
 
-    pub fn copy_launch_command(&mut self, ctx: &Context) {
-        let (Some(game), Some(port)) = (self.game.clone(), self.session.link_port) else {
-            self.log
-                .push("no game or no link port to build the command".to_owned());
-            return;
-        };
-        let Some(resolved) = self.plan_launch(self.session.lobby_mode) else {
-            self.log
-                .push("no valid name or save slot to build the command".to_owned());
-            return;
-        };
-        match build_command(
-            &game,
-            port,
-            &resolved.name,
-            resolved.boot_slot,
-            resolved
-                .new_game
-                .as_ref()
-                .map(|(slot, name)| (*slot, name.as_str())),
-            None,
-        ) {
-            Ok(command) => {
-                ctx.copy_text(command.shell_line());
-                self.log.push(format!(
-                    "copied the launch command: {}",
-                    command.shell_line()
-                ));
-            }
-            Err(error) => self
-                .log
-                .push(format!("could not build the launch command: {error}")),
-        }
-    }
-
     fn switch_launcher_log(&mut self, role: Role) {
         if self.session.role_log_chosen {
             return;
@@ -992,7 +1239,7 @@ impl NierLauncher {
         self.log.push(message);
     }
 
-    pub(super) fn poll_second_copy(&mut self) {
+    fn poll_second_copy(&mut self) {
         let Some(copy) = &self.session.second_copy else {
             return;
         };
@@ -1018,155 +1265,8 @@ impl NierLauncher {
         }
     }
 
-    pub fn backup_saves(&mut self) {
-        let (Some(game), Some(root)) = (&self.game, backup_root()) else {
-            self.log
-                .push("no game found, so no saves to back up".to_owned());
-            return;
-        };
-        let Some(saves) = save_dir(game) else {
-            self.log
-                .push("could not find the Documents folder".to_owned());
-            return;
-        };
-        let stamp = format_stamp(&chrono::Local::now());
-        match backup_saves(&saves, &root, &stamp) {
-            Ok((_, files)) => self
-                .log
-                .push(format!("saved backup {stamp} ({files} files)")),
-            Err(error) => self.log.push(format!("backup failed: {error}")),
-        }
-        self.refresh_saves();
-    }
-
-    pub fn backup_coop_saves(&mut self) {
-        let (Some(game), Some(root)) = (&self.game, coop_backup_root()) else {
-            self.log
-                .push("no game found, so no co-op saves to back up".to_owned());
-            return;
-        };
-        let Some(saves) = save_dir(game) else {
-            self.log
-                .push("could not find the Documents folder".to_owned());
-            return;
-        };
-        let stamp = format_stamp(&chrono::Local::now());
-        match backup_coop_file(&saves, &root, &stamp) {
-            Ok(_) => self.log.push(format!("saved co-op backup {stamp}")),
-            Err(error) => self.log.push(format!("co-op backup failed: {error}")),
-        }
-        self.refresh_saves();
-    }
-
-    pub fn restore_selected_backup(&mut self) {
-        let (Some(game), Some(root), Some(stamp)) = (
-            &self.game,
-            coop_backup_root(),
-            self.session.selected_backup.clone(),
-        ) else {
-            return;
-        };
-        if self.any_game_running {
-            self.log
-                .push("close the game before restoring saves".to_owned());
-            return;
-        }
-        let Some(saves) = save_dir(game) else {
-            self.log
-                .push("could not find the Documents folder".to_owned());
-            return;
-        };
-        let now = format_stamp(&chrono::Local::now());
-        match restore_coop_backup(&saves, &root, &stamp, &now) {
-            Ok(_) => self.log.push(format!(
-                "restored co-op backup {stamp}; the co-op saves it replaced are in before-restore-{now}"
-            )),
-            Err(error) => self.log.push(format!("restore failed: {error}")),
-        }
-        self.refresh_saves();
-    }
-
-    pub fn copy_normal_slot_into_coop(&mut self) {
-        let (Some(game), Some(from)) = (&self.game, self.session.copy_from_slot) else {
-            return;
-        };
-        if self.any_game_running {
-            self.log
-                .push("close the game before copying a save".to_owned());
-            return;
-        }
-        let Some(saves) = save_dir(game) else {
-            self.log
-                .push("could not find the Documents folder".to_owned());
-            return;
-        };
-        let to = match coop_copy_target_slot(&saves) {
-            Ok(slot) => slot,
-            Err(error) => {
-                self.log.push(format!("copy refused: {error}"));
-                return;
-            }
-        };
-        let stamp = format_stamp(&chrono::Local::now());
-        if let Some(root) = coop_backup_root()
-            && coop_gamedata_path(&saves).is_some_and(|path| path.is_file())
-            && let Err(error) = backup_coop_file(&saves, &root, &format!("before-copy-{stamp}"))
-        {
-            self.log.push(format!(
-                "copy refused: could not back up the co-op file first ({error})"
-            ));
-            return;
-        }
-        match copy_slot_into_coop(&saves, from, to) {
-            Ok(_) => {
-                self.log.push(format!(
-                    "copied normal slot {} into co-op slot {}",
-                    slot_label(from),
-                    slot_label(to)
-                ));
-            }
-            Err(error) => self.log.push(format!("copy failed: {error}")),
-        }
-        self.refresh_saves();
-    }
-
-    /// Once joined, a guest's lobby runs the host's kind of game (new or saved), whichever tab it joined from.
-    pub fn follow_the_hosts_kind(&mut self) {
-        if !self.session.link.guest || self.session.link.state != ConnectionState::Connected {
-            return;
-        }
-        let host_kind = self
-            .session
-            .link
-            .member(HOST_MEMBER_SLOT)
-            .and_then(|host| host.lobby)
-            .map(|lobby| lobby.mode);
-        let kind = followed_lobby_kind(self.session.lobby_mode, true, host_kind);
-        if kind == self.session.lobby_mode {
-            return;
-        }
-        self.log.push(format!(
-            "lobby: following the host's kind of game (mode {kind})"
-        ));
-        self.session.lobby_mode = kind;
-        self.session.tab_to_follow = Some(kind);
-    }
-
-    pub fn guest_plays_a_seat(&self) -> bool {
-        self.session.lobby_mode == LOBBY_MODE_CONTINUE
-            && self
-                .session
-                .guest_round
-                .as_ref()
-                .is_some_and(GuestSeatRound::seat_expected)
-    }
-
-    pub fn campaign_card(&self) -> Option<&CampaignCard> {
-        self.session.guest_round.as_ref()?.card()
-    }
-
     #[cfg(feature = "snapshots")]
-    pub(crate) fn hold_campaign_card(&mut self, card: CampaignCard) {
+    fn hold_campaign_card(&mut self, card: CampaignCard) {
         let mut round = GuestSeatRound::new(None, Vec::new(), std::path::PathBuf::new());
         round.on_event(
             &crate::net::StubNet,
@@ -1176,130 +1276,13 @@ impl NierLauncher {
     }
 
     #[cfg(feature = "snapshots")]
-    pub(crate) fn hold_card_without_seat(&mut self) {
+    fn hold_card_without_seat(&mut self) {
         let Some(slot) = self.selected_save().cloned() else {
             return;
         };
         let mut round = HostSeatRound::new(std::path::PathBuf::new());
         round.hold_card_without_seat(slot);
         self.session.host_round = Some(round);
-    }
-
-    pub fn host_start_waiting(&self) -> bool {
-        self.session.pending_host_start.is_some()
-    }
-
-    pub fn press_start(&mut self, net: &dyn LauncherNet, mode: u8, now_seconds: f64) {
-        self.refresh_saves();
-        let slot = self.session.selected_slot.and_then(|picked| {
-            self.session
-                .slots
-                .iter()
-                .find(|slot| slot.index == picked && slot.used)
-                .cloned()
-        });
-        let guest = self.session.link.partner().map(|partner| partner.slot);
-        let step = match (
-            mode == LOBBY_MODE_CONTINUE,
-            slot,
-            guest,
-            self.session.host_round.as_mut(),
-        ) {
-            (true, Some(slot), Some(guest), Some(round)) => {
-                round.begin_start(net, guest, &slot, now_seconds)
-            }
-            _ => HostStartStep::LaunchNow,
-        };
-        self.take_round_logs();
-        match step {
-            HostStartStep::LaunchNow => {
-                if self.launch(Role::Host, mode) {
-                    net.start_lobby(mode);
-                }
-            }
-            HostStartStep::Waiting => {
-                self.session.pending_host_start = Some(mode);
-            }
-            HostStartStep::Stop(reason) => self.fail_launch(reason),
-        }
-    }
-
-    pub fn scale_up_offered(&self) -> bool {
-        let picked = self.selected_save().map(|slot| slot.index);
-        scale_up_offered(ScaleUpInputs {
-            viewer_is_guest: self.session.link.guest,
-            continue_mode: self.session.lobby_mode == LOBBY_MODE_CONTINUE,
-            already_started: self.session.lobby_started
-                || self.session.pending_host_start.is_some(),
-            picked_slot: picked,
-            guest_connected: self.session.link.partner().is_some(),
-            picked_slot_has_seat: picked.and_then(|slot| {
-                self.session
-                    .host_round
-                    .as_ref()
-                    .and_then(|round| round.picked_slot_has_seat(slot))
-            }),
-            declined_slot: self.session.scale_up_declined,
-        })
-    }
-
-    pub fn scale_up_guest_name(&self) -> Option<String> {
-        self.session
-            .link
-            .partner()
-            .map(|partner| partner.name.trim().to_owned())
-    }
-
-    pub fn decline_scale_up(&mut self) {
-        self.session.scale_up_declined = self.session.selected_slot;
-    }
-
-    pub fn scale_up_partner(&mut self, net: &dyn LauncherNet) {
-        let (Some(name), Some(round)) =
-            (self.scale_up_guest_name(), self.session.host_round.as_mut())
-        else {
-            return;
-        };
-        if let Err(reason) = round.give_seat_copy(net, &name) {
-            self.log.push(format!(
-                "could not give {name} a copy of the host's save: {reason}"
-            ));
-            self.session.scale_up_declined = self.session.selected_slot;
-        }
-        self.take_round_logs();
-    }
-
-    pub fn step_seat_round(&mut self, net: &dyn LauncherNet, now_seconds: f64) {
-        if let Some(step) = self
-            .session
-            .host_round
-            .as_mut()
-            .and_then(|round| round.tick(now_seconds))
-        {
-            self.on_start_gate(step, net);
-        }
-        if std::mem::take(&mut self.session.seat_flush_due)
-            && let Some(round) = self.session.guest_round.as_mut()
-        {
-            round.flush(net);
-        }
-        self.session.scale_up_declined = declined_scale_up_kept(
-            self.session.scale_up_declined,
-            self.session.selected_slot,
-            self.session.link.partner().is_some(),
-        );
-        self.send_card_for_pick(net);
-        self.take_round_logs();
-    }
-
-    pub fn before_leaving(&mut self, net: &dyn LauncherNet) {
-        if self.session.link.guest
-            && let Some(round) = self.session.guest_round.as_mut()
-        {
-            round.flush(net);
-        }
-        self.session.pending_host_start = None;
-        self.take_round_logs();
     }
 
     fn feed_seat_rounds(&mut self, event: &LauncherEvent, net: &dyn LauncherNet) {

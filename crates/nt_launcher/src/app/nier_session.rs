@@ -1,12 +1,16 @@
-use nt_launcher_core::SessionEndCause;
-use replicant_proto::GameReadiness;
+use std::sync::Arc;
+
+use nt_launcher_core::{LauncherCore, SessionEndCause};
+use replicant_proto::{GameReadiness, PartnerBody};
 
 use crate::app::{CoopSaveMenu, Launcher};
 use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{MapBannerStore, PortraitArtStore};
 use crate::install::GameWatch;
 use crate::lobby::{FollowNotice, GuestWaiting, LastLaunch, QuitFallback};
-use crate::net::{DEFAULT_PLAYER_NAME, LOBBY_MODE_NEW_GAME, LinkStatus, SessionOptions};
+use crate::net::{
+    DEFAULT_PLAYER_NAME, LOBBY_MODE_NEW_GAME, LinkStatus, LobbyReady, SessionOptions,
+};
 use crate::saves::SlotSummary;
 use crate::seat_round::{GuestSeatRound, HostSeatRound};
 use crate::second_copy::SecondCopy;
@@ -50,6 +54,12 @@ pub struct NierSession {
     pub(super) pending_host_start: Option<u8>,
     pub(super) seat_flush_due: bool,
     pub(super) scale_up_declined: Option<u8>,
+    pub core: Option<Arc<LauncherCore>>,
+    pub name_sent_to_core: String,
+    pub game_id_sent_to_core: &'static str,
+    pub lobby_sent: Option<LobbyReady>,
+    pub body_sent: Option<PartnerBody>,
+    pub character_sent: Option<u8>,
 }
 
 impl NierSession {
@@ -96,6 +106,12 @@ impl NierSession {
             pending_host_start: None,
             seat_flush_due: false,
             scale_up_declined: None,
+            core: None,
+            name_sent_to_core: String::new(),
+            game_id_sent_to_core: "",
+            lobby_sent: None,
+            body_sent: None,
+            character_sent: None,
         }
     }
 }

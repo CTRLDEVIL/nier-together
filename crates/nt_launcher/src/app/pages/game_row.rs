@@ -1,10 +1,10 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::text::LayoutJob;
 use eframe::egui::{Align, Color32, Id, Layout, Rect, TextFormat, Ui, UiBuilder, pos2, vec2};
 use nt_launcher_core::{ART_FADE_MS, Easing, ROW_ART_BRIGHTEN_MS, banner_facts};
 
 use crate::app::motion::{changed_since, ease_toward, with_clock};
 use crate::app::pages::banner_shapes::paint_banner_shapes;
-use crate::app::pages::game_title::game_title_job;
 use crate::app::pages::lobby::session_open;
 use crate::app::pages::nier_tabs::lobby_tab;
 use crate::app::pages::tone::tone_color;
@@ -16,6 +16,7 @@ use crate::app::parts::{
 use crate::app::style::{body_font, small_font};
 use crate::app::{JoinDialog, NetForms, NierLauncher, Tab, UpdateState, game_look};
 use crate::home::{BannerArtState, CardTone, CardView, GameCard, card_view};
+use kindred_launcher::pages::game_title_job;
 
 use super::delete_saves_menu::open_on_right_click;
 use super::row_art::{RowArtLight, paint_row_art};

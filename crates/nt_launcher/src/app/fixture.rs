@@ -1,5 +1,6 @@
 use eframe::egui::{Rect, Sense, Ui, UiBuilder, pos2, vec2};
 
+use crate::app::nier_launcher_ext::NierLauncherSteps;
 use crate::app::palette::{hatch_line_dense, ink};
 use crate::app::parts::{
     ControlLook, LINE_BUTTON_HEIGHT_PX, LineTone, MenuValue, UpdateLineState, caps_label,
@@ -11,6 +12,7 @@ use crate::app::{NierLauncher, Screen};
 use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{GameCard, MapBannerStore};
 use crate::net::LinkStatus;
+use crate::nier_app::nier_config;
 use nt_launcher_core::{GameProfile, default_profile};
 use replicant_proto::CampaignCard;
 
@@ -30,7 +32,11 @@ pub fn fixture_launcher(
     link: LinkStatus,
     screen: Screen,
 ) -> NierLauncher {
-    let mut launcher = NierLauncher::from_parts(LauncherConfig::<NierSettings>::default(), None);
+    let mut launcher = NierLauncher::from_parts(
+        &nier_config(),
+        LauncherConfig::<NierSettings>::default(),
+        None,
+    );
     launcher.profile = profile;
     let active = cards
         .iter()

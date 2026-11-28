@@ -2,13 +2,13 @@ use eframe::egui::{Align, Key, Layout, Rect, Ui, UiBuilder, pos2};
 use nt_launcher_core::ticket_check;
 
 use crate::app::pages::dialog_frame::show_dialog;
-use crate::app::pages::game_title::game_title_job;
 use crate::app::pages::ticket_field::ticket_field;
 use crate::app::palette::{ink, ink_muted, not_ready};
 use crate::app::parts::{caps_galley, command_button};
 use crate::app::style::small_font;
 use crate::app::{NetForms, NierLauncher, game_look};
 use crate::net::LOBBY_MODE_NEW_GAME;
+use kindred_launcher::pages::game_title_job;
 
 const DIALOG_SIZE_PX: (f32, f32) = (520.0, 248.0);
 const DIALOG_PADDING_PX: f32 = 28.0;

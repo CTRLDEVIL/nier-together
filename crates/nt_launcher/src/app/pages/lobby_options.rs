@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::Ui;
 use kindred_ui_style::{ENEMY_DAMAGE_METER_CELLS, ENEMY_HEALTH_METER_CELLS};
 use nt_launcher_core::{

@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use nt_launcher_core::{
     ConnectionState, ConsoleGameFacts, ConsoleSave, ConsoleScript, ConsoleTask, HostingFacts,
     JoiningFacts, TimedProgress, hosting_script, joining_script, protocol_version_of, ticket_check,

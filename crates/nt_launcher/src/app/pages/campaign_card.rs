@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Label, RichText, Ui};
 use replicant_proto::{GUEST_BODY, SaveSummary};
 

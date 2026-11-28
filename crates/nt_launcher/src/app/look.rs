@@ -1,10 +1,9 @@
 use eframe::egui::{Context, Visuals};
-use kindred_launcher::theme::set_theme;
 
-use crate::nier_app::NIER_THEME;
+use crate::nier_app::nier_config;
 
 pub fn install_theme() {
-    set_theme(&NIER_THEME);
+    nier_config().install();
 }
 
 pub fn apply_launcher_look(ctx: &Context) {

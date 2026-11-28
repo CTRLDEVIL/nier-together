@@ -6,10 +6,10 @@ use crate::app::pages::console_heading::{CONSOLE_HEADING_HEIGHT_PX, paint_consol
 use crate::app::pages::console_log::{console_log_height, paint_console_log_newest_in_view};
 use crate::app::pages::lobby::session_open;
 use crate::app::pages::nier_tabs::lobby_tab;
-use crate::app::pages::shell::SIDE_GUTTER_PX;
 use crate::app::palette::{ground, scan_line};
 use crate::app::parts::paint_grid_ground;
 use crate::app::{JoinDialog, NetForms, NierLauncher, Screen, console_script};
+use kindred_launcher::pages::SIDE_GUTTER_PX;
 
 const HEADING_TO_LOG_PX: f32 = 20.0;
 const LOG_TO_BAND_PX: f32 = 18.0;

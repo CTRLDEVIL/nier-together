@@ -1,10 +1,11 @@
 use kindred_hook::build_gate::PeIdentity;
 use kindred_hook::net::LinkFiles;
 use kindred_launcher_core::GameProfile as LauncherGameProfile;
+use kindred_launcher_core::banner_art::BannerFacts;
 use kindred_wire::EnvPrefixes;
 use replicant_proto::NIER_ENV_PREFIXES;
 
-use crate::profile::{CharacterArt, FreeRoamMap, GameMode};
+use crate::profile::{CharacterArt, FreeRoamMap, GameMode, game_of};
 
 const NIER_OLD_LINK_FILE_NAMES: &[&str] = &["nier-coop.toml", "replicant-coop.toml"];
 const NIER_LOG_FILE_NAME: &str = "niertogether.log";
@@ -105,5 +106,17 @@ impl LauncherGameProfile for GameProfile {
             old_config_file_names: NIER_OLD_LINK_FILE_NAMES,
             log_file_name: NIER_LOG_FILE_NAME,
         }
+    }
+
+    fn banner(&self) -> BannerFacts {
+        game_of(self).banner()
+    }
+
+    fn game_dir_in_legacy_config_field(&self) -> bool {
+        game_of(self).game_dir_in_legacy_config_field()
+    }
+
+    fn supports_install(&self) -> bool {
+        self.support.install
     }
 }

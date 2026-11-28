@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{
     Align, Align2, Layout, Rect, Response, Ui, UiBuilder, pos2, text::LayoutJob, vec2,
 };

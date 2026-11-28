@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Rangef, Rect, Ui, pos2};
 use nt_launcher_core::{
     ROSTER_COLUMN_SEATS, RosterSeat, WHOLE_PICTURE_STRIP, current_map, map_pick_offered,

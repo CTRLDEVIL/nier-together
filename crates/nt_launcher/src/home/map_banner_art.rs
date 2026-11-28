@@ -5,7 +5,7 @@ use eframe::egui::{Context, TextureHandle, TextureOptions};
 use nt_launcher_core::map_banner_path;
 
 use crate::config::data_dir;
-use crate::home::banner_art::decode_banner_image;
+use kindred_launcher::home::decode_banner_image;
 
 const MAP_BANNER_TEXTURE_NAME_PREFIX: &str = "map-banner-";
 

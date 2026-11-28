@@ -2,7 +2,6 @@ use eframe::egui::{Align2, FontId, Id, Painter, Rect, Stroke, Ui, pos2, vec2};
 use nt_launcher_core::{ConsoleTask, ConsoleView, Easing, METER_FOLLOW_MS};
 
 use crate::app::motion::ease_toward;
-use crate::app::pages::game_title::game_title_job;
 use crate::app::palette::{hairline_strong, ink, ink_muted};
 use crate::app::parts::{
     DOUBLE_RULE_HEIGHT_PX, caps_galley, meter_width, paint_double_rule, paint_meter_cells,
@@ -10,6 +9,7 @@ use crate::app::parts::{
 };
 use crate::app::style::{CAPS_LETTER_SPACING_EM, caps_font, medium_family};
 use crate::app::{NierLauncher, game_look};
+use kindred_launcher::pages::game_title_job;
 
 pub(super) const CONSOLE_HEADING_HEIGHT_PX: f32 = 112.0;
 const BAR_HEIGHT_PX: f32 = 60.0;

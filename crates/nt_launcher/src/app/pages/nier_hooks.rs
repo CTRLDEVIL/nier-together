@@ -1,3 +1,4 @@
+use crate::app::nier_launcher_ext::NierLauncherSteps;
 use eframe::egui::{Context, Rect, Ui};
 
 use nt_launcher_core::{ALL_PROFILES, GameProfile, default_profile};
@@ -15,19 +16,23 @@ use crate::app::pages::nier_tabs::{
     Tab, follow_the_lobby_tab, follow_the_session_ends, on_a_lobby_tab,
 };
 use crate::app::pages::scale_up_dialog::draw_scale_up_dialog;
-use crate::app::pages::settings::draw_settings;
 use crate::app::pages::settings_in_game::draw_in_game_section;
 use crate::app::pages::settings_saves::draw_saves_section;
 use crate::app::pages::settings_start::draw_start_section;
 use crate::app::pages::ticket_dialog::draw_ticket_dialog;
-use crate::app::pages::top_bar::draw_top_bar;
-use crate::app::session::{OwnGameState, Session, SettingsSlot};
-use crate::app::{NetForms, NierLauncher, NierSession, Screen};
-use crate::config::{LauncherConfig, NierSettings};
+use crate::app::window::{finish, new_forms, run_frame};
+use crate::app::{
+    NetForms, NierLauncher, NierLauncherExt, NierSession, OwnGameState, Screen, Session,
+    SettingsSlot,
+};
+use crate::config::NierSettings;
 use crate::home::GameCard;
 use crate::lobby::lobby_picks_character_id;
+use kindred_launcher::launcher::RestartRequest;
+use kindred_launcher::pages::{draw_settings, draw_tab_bar};
 
 impl Session for NierSession {
+    type Game = GameProfile;
     type Settings = NierSettings;
     type Forms = NetForms;
     type PageKey = (Screen, Tab, &'static str, bool);
@@ -40,8 +45,16 @@ impl Session for NierSession {
         default_profile()
     }
 
-    fn start(config: &LauncherConfig<NierSettings>) -> Self {
-        NierSession::new(config)
+    fn new_forms(launcher: &mut NierLauncher, restart: &RestartRequest) -> NetForms {
+        new_forms(launcher, restart)
+    }
+
+    fn frame(launcher: &mut NierLauncher, forms: &mut NetForms, now_seconds: f64) {
+        run_frame(launcher, forms, now_seconds);
+    }
+
+    fn on_exit(launcher: &mut NierLauncher, _forms: &mut NetForms) {
+        finish(launcher);
     }
 
     fn player_name(launcher: &NierLauncher) -> String {
@@ -140,9 +153,9 @@ impl Session for NierSession {
 
     fn draw_game_bar(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
         if forms.ended {
-            draw_top_bar(ui, &mut forms.tab, launcher, &[]);
+            draw_tab_bar(ui, &mut forms.tab, launcher, &[]);
         } else {
-            draw_top_bar(ui, &mut forms.tab, launcher, Tab::shown(forms.lobby_open));
+            draw_tab_bar(ui, &mut forms.tab, launcher, Tab::shown(forms.lobby_open));
         }
     }
 

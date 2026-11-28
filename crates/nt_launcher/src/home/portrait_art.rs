@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use eframe::egui::{Context, TextureHandle, TextureOptions};
 
-use crate::home::banner_art::decode_banner_image;
 use crate::home::bundled_art::bundled_portrait;
+use kindred_launcher::home::decode_banner_image;
 
 const PORTRAIT_TEXTURE_NAME_PREFIX: &str = "portrait-";
 

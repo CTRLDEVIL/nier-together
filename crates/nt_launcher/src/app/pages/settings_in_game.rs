@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::Ui;
 
 use crate::app::parts::{ControlLook, OptionNesting, option_line, section_heading};

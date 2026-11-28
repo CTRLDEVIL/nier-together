@@ -1,3 +1,4 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{ScrollArea, Ui};
 
 use crate::app::NierLauncher;

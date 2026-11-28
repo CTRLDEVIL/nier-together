@@ -1,3 +1,4 @@
+use crate::app::CoopSaveMenuExt;
 use eframe::egui::{
     Area, Color32, Id, Key, Order, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
 };
