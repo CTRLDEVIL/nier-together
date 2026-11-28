@@ -1,4 +1,7 @@
-use kindred_ui_style::{ConsoleStrings, GameLook, GameMark, Palette, SerifFace, Theme, TitleFace};
+use kindred_ui_style::{
+    ConsoleStrings, ControlStyle, DisabledLook, GameLook, GameMark, LabelCase, LabelMark, Palette,
+    SerifFace, ShadowStyle, Theme, TitleFace, TitleRule,
+};
 
 const GARAMOND_FONT_FAMILY_NAME: &str = "EB Garamond";
 const GARAMOND_FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/EBGaramond-Variable.ttf");
@@ -40,6 +43,19 @@ const NIER_PALETTE: Palette = Palette {
     scan_line: [0x00, 0x00, 0x00, 46],
 };
 
+const NIER_CONTROL_STYLE: ControlStyle = ControlStyle {
+    label_mark: LabelMark::Square,
+    shadow: ShadowStyle::Offset,
+    label_case: LabelCase::SpacedCapitals,
+    disabled_look: DisabledLook::Hatched,
+    title_rule: TitleRule::Double,
+    filled_buttons: false,
+    corner_radius_px: 0.0,
+    border_width_px: 1.0,
+    padding_scale: 1.0,
+    row_height_scale: 1.0,
+};
+
 pub static NIER_THEME: Theme = Theme {
     palette: NIER_PALETTE,
     serif_face: SerifFace {
@@ -48,6 +64,7 @@ pub static NIER_THEME: Theme = Theme {
     },
     art_tint: UNTINTED_ART,
     game_looks: &NIER_GAME_LOOKS,
+    control_style: NIER_CONTROL_STYLE,
     console_strings: ConsoleStrings {
         failed_word: "FAILED",
         lobby_label: "LOBBY",
