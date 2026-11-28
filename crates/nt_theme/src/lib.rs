@@ -1,6 +1,6 @@
 use kindred_ui_style::{
-    ConsoleStrings, ControlStyle, DisabledLook, GameLook, GameMark, LabelCase, LabelMark, Palette,
-    SerifFace, ShadowStyle, Theme, TitleFace, TitleRule,
+    BarTitleFont, BarTitleStyle, ConsoleStrings, ControlStyle, DisabledLook, GameLook, GameMark,
+    LabelCase, LabelMark, Palette, SerifFace, ShadowStyle, Theme, TitleFace, TitleRule,
 };
 
 const GARAMOND_FONT_FAMILY_NAME: &str = "EB Garamond";
@@ -43,7 +43,16 @@ const NIER_PALETTE: Palette = Palette {
     scan_line: [0x00, 0x00, 0x00, 46],
 };
 
+const NIER_BAR_TITLE_SIZE_PX: f32 = 22.0;
+const NIER_BAR_TITLE_SPACING_EM: f32 = 0.26;
+
 const NIER_CONTROL_STYLE: ControlStyle = ControlStyle {
+    bar_title: BarTitleStyle {
+        font: BarTitleFont::Light,
+        case: LabelCase::SpacedCapitals,
+        spacing_em: NIER_BAR_TITLE_SPACING_EM,
+        size_px: NIER_BAR_TITLE_SIZE_PX,
+    },
     label_mark: LabelMark::Square,
     shadow: ShadowStyle::Offset,
     label_case: LabelCase::SpacedCapitals,
