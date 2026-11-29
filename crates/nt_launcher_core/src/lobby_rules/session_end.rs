@@ -1,4 +1,4 @@
-use nt_net::LeaveReason;
+use kindred_net::LeaveReason;
 use replicant_proto::RejectReason;
 
 use crate::{HOST_UNREACHABLE_TEXT, judge_rejection_text};

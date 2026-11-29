@@ -1,15 +1,16 @@
+use crate::app::CoopSaveMenuExt;
 use eframe::egui::{
     Area, Color32, Id, Key, Order, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2,
 };
+use kindred_ui_style::{LINE_BUTTON_HEIGHT_PX, LINE_BUTTON_SIDE_PADDING_PX};
 use nt_launcher_core::{GameProfile, whole_coop_saves_folder};
-use nt_ui_style::{LINE_BUTTON_HEIGHT_PX, LINE_BUTTON_SIDE_PADDING_PX};
 
 use crate::app::pages::lobby::session_open;
 use crate::app::palette::{
-    BAND, HAIRLINE_STRONG, HARD_SHADOW, HATCH_LINE, HOVER_WASH, INK, INK_UNAVAILABLE, NOT_READY,
+    band, hairline_strong, hard_shadow, hatch_line, hover_wash, ink, ink_unavailable, not_ready,
 };
 use crate::app::parts::{caps_galley, paint_hatching};
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 
 const MENU_LAYER: &str = "coop-save-menu";
 const MENU_ENTRY_SALT: &str = "coop-save-menu-entry";
@@ -22,7 +23,7 @@ const CONFIRM_LABEL: &str = "Confirm delete";
 pub(super) fn open_on_right_click(
     ui: &Ui,
     row: Rect,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &NetForms,
     profile: &'static GameProfile,
 ) {
@@ -45,8 +46,8 @@ pub(super) fn open_on_right_click(
     }
 }
 
-pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut Launcher, forms: &NetForms) {
-    let Some(menu) = launcher.coop_save_menu.clone() else {
+pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut NierLauncher, forms: &NetForms) {
+    let Some(menu) = launcher.session.coop_save_menu.clone() else {
         return;
     };
     let lobby_open = lobby_open_for(launcher, forms, menu.profile);
@@ -56,7 +57,7 @@ pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut Launcher, forms
     let painter = ui.painter();
     let label_width = [DELETE_LABEL, CONFIRM_LABEL]
         .iter()
-        .map(|label| caps_galley(painter, label, INK).size().x)
+        .map(|label| caps_galley(painter, label, ink()).size().x)
         .fold(0.0, f32::max);
     let size = vec2(
         label_width + 2.0 * (LINE_BUTTON_SIDE_PADDING_PX + MENU_PADDING_PX),
@@ -82,23 +83,23 @@ pub(super) fn draw_delete_saves_menu(ui: &mut Ui, launcher: &mut Launcher, forms
             painter.rect_filled(
                 menu_rect.translate(vec2(MENU_SHADOW_OFFSET_PX, MENU_SHADOW_OFFSET_PX)),
                 0.0,
-                HARD_SHADOW,
+                hard_shadow(),
             );
-            painter.rect_filled(menu_rect, 0.0, BAND);
+            painter.rect_filled(menu_rect, 0.0, band());
             painter.rect_stroke(
                 menu_rect,
                 0.0,
-                Stroke::new(1.0, HAIRLINE_STRONG),
+                Stroke::new(1.0, hairline_strong()),
                 StrokeKind::Inside,
             );
             let entry = menu_rect.shrink(MENU_PADDING_PX);
             chosen = draw_entry(ui, entry, menu.confirming, offer.allowed());
         });
     if escaped || pressed_outside {
-        launcher.coop_save_menu = None;
+        launcher.session.coop_save_menu = None;
     } else if chosen && menu.confirming {
         launcher.delete_coop_saves_of(menu.profile, lobby_open);
-    } else if chosen && let Some(open) = launcher.coop_save_menu.as_mut() {
+    } else if chosen && let Some(open) = launcher.session.coop_save_menu.as_mut() {
         open.confirming = true;
     }
 }
@@ -112,14 +113,14 @@ fn draw_entry(ui: &mut Ui, entry: Rect, confirming: bool, allowed: bool) -> bool
     let response = ui.interact(entry, Id::unique(MENU_ENTRY_SALT), sense);
     let painter = ui.painter();
     let (label, ink, border): (&str, Color32, Option<Color32>) = match (allowed, confirming) {
-        (false, _) => (DELETE_LABEL, INK_UNAVAILABLE, None),
-        (true, false) => (DELETE_LABEL, INK, None),
-        (true, true) => (CONFIRM_LABEL, NOT_READY, Some(NOT_READY)),
+        (false, _) => (DELETE_LABEL, ink_unavailable(), None),
+        (true, false) => (DELETE_LABEL, ink(), None),
+        (true, true) => (CONFIRM_LABEL, not_ready(), Some(not_ready())),
     };
     if !allowed {
-        paint_hatching(painter, entry, HATCH_LINE);
+        paint_hatching(painter, entry, hatch_line());
     } else if response.hovered() {
-        painter.rect_filled(entry, 0.0, HOVER_WASH);
+        painter.rect_filled(entry, 0.0, hover_wash());
     }
     if let Some(border) = border {
         painter.rect_stroke(entry, 0.0, Stroke::new(1.0, border), StrokeKind::Inside);
@@ -140,9 +141,9 @@ fn placed_inside(anchor: Pos2, size: eframe::egui::Vec2, whole: Rect) -> Pos2 {
     )
 }
 
-fn lobby_open_for(launcher: &Launcher, forms: &NetForms, profile: &GameProfile) -> bool {
+fn lobby_open_for(launcher: &NierLauncher, forms: &NetForms, profile: &GameProfile) -> bool {
     profile.game_id == launcher.profile.game_id
-        && (launcher.lobby_started
+        && (launcher.session.lobby_started
             || session_open(forms)
             || forms.hosting_pending()
             || forms.joining_pending())

@@ -1,12 +1,10 @@
-use nt_net::{LinkProgress, LookupMeans, PathRoute};
+use kindred_net::{LinkProgress, LookupMeans, PathRoute};
+use kindred_ui_style::ConsoleStrings;
 use replicant_proto::RejectReason;
 
 use crate::event::NetState;
 use crate::report::judge_rejection_text;
 
-const FAILED_WORD: &str = "FAILED";
-const LOBBY_LABEL: &str = "LOBBY";
-const LOBBY_WORD: &str = "READY";
 const TICKET_START_CHARACTERS: usize = 12;
 const ELLIPSIS: char = '\u{2026}';
 const HOSTING_NETWORK_STEP: usize = 2;
@@ -88,6 +86,7 @@ pub struct ConsoleGameFacts<'a> {
     pub player_name: &'a str,
     pub mode: Option<&'a str>,
     pub seats: Option<u8>,
+    pub strings: ConsoleStrings,
 }
 
 /// What hosting has done so far: the two checks made before the session is asked for (the folder's path or
@@ -234,6 +233,7 @@ pub fn hosting_script(facts: HostingFacts) -> ConsoleScript {
         vec![folder, mod_files, session, ticket_line],
         console_events(facts.progress),
         HOSTING_NETWORK_STEP,
+        facts.game.strings,
     )
 }
 
@@ -323,6 +323,7 @@ pub fn joining_script(facts: JoiningFacts) -> ConsoleScript {
         vec![ticket, host, versions, seat],
         console_events(facts.progress),
         JOINING_NETWORK_STEP,
+        facts.game.strings,
     )
 }
 
@@ -488,6 +489,7 @@ fn in_order(
     planned: Vec<Planned>,
     events: Vec<ConsoleEvent>,
     events_from_step: usize,
+    strings: ConsoleStrings,
 ) -> ConsoleScript {
     let mut steps = Vec::with_capacity(planned.len() + 1);
     let mut error = None;
@@ -505,7 +507,7 @@ fn in_order(
         };
         open = end == StepEnd::Passed;
         let word = if end == StepEnd::Failed {
-            FAILED_WORD
+            strings.failed_word
         } else {
             line.word
         };
@@ -523,9 +525,9 @@ fn in_order(
         });
     }
     steps.push(ConsoleStep {
-        label: LOBBY_LABEL,
+        label: strings.lobby_label,
         value: None,
-        word: LOBBY_WORD,
+        word: strings.lobby_word,
         end: if open {
             StepEnd::Passed
         } else {

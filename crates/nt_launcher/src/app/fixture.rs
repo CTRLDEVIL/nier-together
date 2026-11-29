@@ -1,16 +1,18 @@
 use eframe::egui::{Rect, Sense, Ui, UiBuilder, pos2, vec2};
 
-use crate::app::palette::{HATCH_LINE_DENSE, INK};
+use crate::app::nier_launcher_ext::NierLauncherSteps;
+use crate::app::palette::{hatch_line_dense, ink};
 use crate::app::parts::{
     ControlLook, LINE_BUTTON_HEIGHT_PX, LineTone, MenuValue, UpdateLineState, caps_label,
     command_button, copy_line, copy_line_id, line_button, menu_row, on_off_square,
     paint_grid_ground, paint_hatching, section_heading, segmented_meter, update_line,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{Launcher, Screen};
-use crate::config::LauncherConfig;
+use crate::app::{NierLauncher, Screen};
+use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{GameCard, MapBannerStore};
 use crate::net::LinkStatus;
+use crate::nier_app::nier_config;
 use nt_launcher_core::{GameProfile, default_profile};
 use replicant_proto::CampaignCard;
 
@@ -29,8 +31,12 @@ pub fn fixture_launcher(
     cards: Vec<GameCard>,
     link: LinkStatus,
     screen: Screen,
-) -> Launcher {
-    let mut launcher = Launcher::from_parts(LauncherConfig::default(), None);
+) -> NierLauncher {
+    let mut launcher = NierLauncher::from_parts(
+        &nier_config(),
+        LauncherConfig::<NierSettings>::default(),
+        None,
+    );
     launcher.profile = profile;
     let active = cards
         .iter()
@@ -39,18 +45,18 @@ pub fn fixture_launcher(
     launcher.dll_source = active.and_then(|card| card.dll_source.clone());
     launcher.mod_status = active.map_or(launcher.mod_status, |card| card.mod_status);
     launcher.cards = cards;
-    launcher.link = link;
+    launcher.session.link = link;
     launcher.screen = screen;
-    launcher.map_banners = MapBannerStore::with_roots(Vec::new());
+    launcher.session.map_banners = MapBannerStore::with_roots(Vec::new());
     launcher
 }
 
 /// Puts the host's campaign card in a guest's launcher, as if the host had just sent it.
-pub fn fixture_campaign_card(launcher: &mut Launcher, card: CampaignCard) {
+pub fn fixture_campaign_card(launcher: &mut NierLauncher, card: CampaignCard) {
     launcher.hold_campaign_card(card);
 }
 
-pub fn fixture_card_without_seat(launcher: &mut Launcher) {
+pub fn fixture_card_without_seat(launcher: &mut NierLauncher) {
     launcher.hold_card_without_seat();
 }
 
@@ -76,7 +82,7 @@ pub fn draw_parts_sheet(ui: &mut Ui) {
         ui.add_space(SHEET_GAP_PX);
         section_heading(ui, "Options", None);
         ui.horizontal(|ui| {
-            caps_label(ui, "Names over players", INK);
+            caps_label(ui, "Names over players", ink());
             on_off_square(ui, &mut true, ControlLook::Editable);
             on_off_square(ui, &mut false, ControlLook::Editable);
             on_off_square(ui, &mut true, ControlLook::ReadOnly);
@@ -166,6 +172,6 @@ pub fn draw_parts_sheet(ui: &mut Ui) {
             vec2(SHEET_COPY_LINE_WIDTH_PX, SHEET_HATCH_HEIGHT_PX),
             Sense::hover(),
         );
-        paint_hatching(ui.painter(), hatched, HATCH_LINE_DENSE);
+        paint_hatching(ui.painter(), hatched, hatch_line_dense());
     });
 }

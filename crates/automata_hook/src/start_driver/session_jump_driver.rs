@@ -7,7 +7,7 @@ use automata_game::session_jump::{
 };
 use automata_game::travel::JumpRole;
 use automata_proto::Message;
-use nt_hook::diagnostics::log_line;
+use kindred_hook::diagnostics::log_line;
 
 use crate::actions::{Action, enqueue};
 use crate::net::handle;

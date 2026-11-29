@@ -1,7 +1,7 @@
 use hudhook::imgui::Ui;
-use nt_hook::menu_view::PANEL_COLUMN_LEFT_PX;
-use nt_hook::menu_view::parts::{note_line, panel_window};
-use nt_ui_style::INK_MUTED;
+use kindred_hook::menu_view::PANEL_COLUMN_LEFT_PX;
+use kindred_hook::menu_view::menu_palette;
+use kindred_hook::menu_view::parts::{note_line, panel_window};
 use replicant_game::offsets::MAX_PHASE_POINT;
 
 pub(super) fn draw_area_point_panel(ui: &Ui, point: &mut i32, open: &mut bool) {
@@ -20,7 +20,7 @@ pub(super) fn draw_area_point_panel(ui: &Ui, point: &mut i32, open: &mut bool) {
             note_line(
                 ui,
                 "the spawn point the map teleporter asks the game for",
-                INK_MUTED,
+                menu_palette().ink_muted,
             );
         },
     );

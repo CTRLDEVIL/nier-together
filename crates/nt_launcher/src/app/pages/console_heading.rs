@@ -2,14 +2,15 @@ use eframe::egui::{Align2, FontId, Id, Painter, Rect, Stroke, Ui, pos2, vec2};
 use nt_launcher_core::{ConsoleTask, ConsoleView, Easing, METER_FOLLOW_MS};
 
 use crate::app::motion::ease_toward;
-use crate::app::pages::game_title::game_title_job;
-use crate::app::palette::{HAIRLINE_STRONG, INK, INK_MUTED};
+use crate::app::palette::{hairline_strong, ink, ink_muted};
 use crate::app::parts::{
     DOUBLE_RULE_HEIGHT_PX, caps_galley, meter_width, paint_double_rule, paint_meter_cells,
     paint_square, spaced_job,
 };
 use crate::app::style::{CAPS_LETTER_SPACING_EM, caps_font, medium_family};
-use crate::app::{Launcher, game_look};
+use crate::app::{NierLauncher, game_look};
+use kindred_launcher::pages::game_title_job;
+use kindred_launcher::theme::theme;
 
 pub(super) const CONSOLE_HEADING_HEIGHT_PX: f32 = 112.0;
 const BAR_HEIGHT_PX: f32 = 60.0;
@@ -33,7 +34,7 @@ pub(super) fn paint_console_heading(
     ui: &Ui,
     area: Rect,
     task: ConsoleTask,
-    launcher: &Launcher,
+    launcher: &NierLauncher,
     view: &ConsoleView,
     run_salt: u64,
 ) {
@@ -43,7 +44,7 @@ pub(super) fn paint_console_heading(
         painter,
         pos2(area.left() + TASK_SQUARE_SIDE_PX / 2.0, middle),
         TASK_SQUARE_SIDE_PX,
-        INK,
+        ink(),
     );
     let task_label = match task {
         ConsoleTask::Hosting => HOSTING_LABEL,
@@ -52,7 +53,7 @@ pub(super) fn paint_console_heading(
     let task_galley = painter.layout_job(spaced_job(
         &task_label.to_uppercase(),
         FontId::new(caps_font().size, medium_family()),
-        INK,
+        ink(),
         CAPS_LETTER_SPACING_EM,
     ));
     let task_left = area.left() + TASK_SQUARE_SIDE_PX + TASK_SQUARE_TO_TEXT_PX;
@@ -60,19 +61,20 @@ pub(super) fn paint_console_heading(
     painter.galley(
         pos2(task_left, middle - task_galley.size().y / 2.0),
         task_galley,
-        INK,
+        ink(),
     );
     painter.vline(
         divider_x + 0.5,
         middle - DIVIDER_HEIGHT_PX / 2.0..=middle + DIVIDER_HEIGHT_PX / 2.0,
-        Stroke::new(1.0, HAIRLINE_STRONG),
+        Stroke::new(1.0, hairline_strong()),
     );
     let title = painter.layout_job(game_title_job(
         launcher.profile.display_name,
         game_look(launcher.profile).title_face,
         BAR_GARAMOND_TITLE_PX,
         BAR_CAPS_TITLE_PX,
-        INK,
+        ink(),
+        theme().title_extra_letter_spacing_px,
     ));
     painter.galley(
         pos2(
@@ -80,7 +82,7 @@ pub(super) fn paint_console_heading(
             middle - title.size().y / 2.0,
         ),
         title,
-        INK,
+        ink(),
     );
     let rule_top = area.top() + BAR_HEIGHT_PX;
     paint_double_rule(painter, area.x_range(), rule_top);
@@ -103,12 +105,12 @@ fn paint_meter(
             "{STEPS_LABEL}  {:02} / {:02}",
             view.closed_steps, view.counted_steps
         ),
-        INK_MUTED,
+        ink_muted(),
     );
     let count_at = Align2::RIGHT_CENTER
         .anchor_size(pos2(area.right(), middle), count.size())
         .min;
-    painter.galley(count_at, count, INK_MUTED);
+    painter.galley(count_at, count, ink_muted());
     let room = count_at.x - METER_TO_COUNT_PX - area.left();
     let cells = ((room + METER_CELL_PITCH_PX - meter_width(1)) / METER_CELL_PITCH_PX)
         .floor()
@@ -126,5 +128,5 @@ fn paint_meter(
         pos2(area.left(), middle - METER_ROW_PX / 2.0),
         vec2(meter_width(cells), METER_ROW_PX),
     );
-    paint_meter_cells(painter, rect, cells, filled, INK);
+    paint_meter_cells(painter, rect, cells, filled, ink());
 }

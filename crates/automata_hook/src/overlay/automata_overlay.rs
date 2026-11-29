@@ -1,6 +1,8 @@
 use hudhook::RenderContext;
 use hudhook::imgui::{Context, Io, Ui};
-use nt_hook::overlay::OverlayGame;
+use kindred_hook::overlay::OverlayGame;
+use kindred_ui_style::Theme;
+use nt_theme::NIER_THEME;
 
 use crate::game_hooks::set_menu_open;
 use crate::hud;
@@ -9,6 +11,10 @@ use crate::overlay::downed_prompt::draw_downed_prompt;
 use crate::overlay::skip_vote_prompt::draw_skip_vote_prompt;
 
 impl OverlayGame for AutomataMenu {
+    fn theme(&self) -> &'static Theme {
+        &NIER_THEME
+    }
+
     fn initialize(&mut self, _context: &mut Context, render: &mut dyn RenderContext) {
         hud::load_look(render);
     }

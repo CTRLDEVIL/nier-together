@@ -16,14 +16,15 @@ path = "tests/all.rs"
 [dependencies]
 automata_game = { workspace = true }
 automata_proto = { workspace = true }
-nt_hook = { workspace = true }
-nt_ui_style = { workspace = true }
-nt_net = { workspace = true }
+kindred_hook = { workspace = true }
+kindred_ui_style = { workspace = true }
+nt_theme = { workspace = true }
+kindred_net = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
 
 [dev-dependencies]
-nt_wire = { workspace = true }
+kindred_wire = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
 hudhook = { workspace = true }

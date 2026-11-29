@@ -1,5 +1,5 @@
 use automata_proto::{ItemPickup, Message, WireError, decode, encode};
-use nt_wire::GameMessage;
+use kindred_wire::GameMessage;
 
 const PICKUP_VARIANT_TAG: u8 = 26;
 

@@ -1,8 +1,8 @@
 use automata_game::build::{SUPPORTED_PE_IDENTITIES, variant_of_image_size};
 use automata_game::save_redirect::{SaveBoot, SaveRedirectStatus};
-use nt_hook::build_gate::{GateError, VerifiedBuild};
-use nt_hook::diagnostics::log_line;
-use nt_hook::overlay::{OverlayConfig, install_when_renderer_ready as install_overlay};
+use kindred_hook::build_gate::{GateError, VerifiedBuild};
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::overlay::{OverlayConfig, install_when_renderer_ready as install_overlay};
 
 use crate::BUILD_COMMIT;
 use crate::actions;

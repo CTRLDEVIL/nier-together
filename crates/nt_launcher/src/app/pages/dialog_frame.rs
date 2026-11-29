@@ -2,7 +2,7 @@ use eframe::egui::{
     Area, Color32, Id, Key, Order, Painter, Rect, Sense, Stroke, StrokeKind, Ui, vec2,
 };
 
-use crate::app::palette::{BAND, HAIRLINE_STRONG, HARD_SHADOW};
+use crate::app::palette::{band, hairline_strong, hard_shadow};
 
 const DIALOG_SHADOW_OFFSET_PX: f32 = 6.0;
 const DIM_ALPHA: u8 = 170;
@@ -43,13 +43,13 @@ fn paint_dialog_frame(painter: &Painter, dialog: Rect) {
     painter.rect_filled(
         dialog.translate(vec2(DIALOG_SHADOW_OFFSET_PX, DIALOG_SHADOW_OFFSET_PX)),
         0.0,
-        HARD_SHADOW,
+        hard_shadow(),
     );
-    painter.rect_filled(dialog, 0.0, BAND);
+    painter.rect_filled(dialog, 0.0, band());
     painter.rect_stroke(
         dialog,
         0.0,
-        Stroke::new(1.0, HAIRLINE_STRONG),
+        Stroke::new(1.0, hairline_strong()),
         StrokeKind::Inside,
     );
 }

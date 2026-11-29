@@ -1,6 +1,8 @@
 use hudhook::RenderContext;
 use hudhook::imgui::{Context, Io, Key, Ui};
-use nt_hook::overlay::OverlayGame;
+use kindred_hook::overlay::OverlayGame;
+use kindred_ui_style::Theme;
+use nt_theme::NIER_THEME;
 use replicant_game::Replicant;
 
 use crate::build_gate::{GateError, VerifiedBuild};
@@ -58,6 +60,10 @@ impl ReplicantOverlay {
 }
 
 impl OverlayGame for ReplicantOverlay {
+    fn theme(&self) -> &'static Theme {
+        &NIER_THEME
+    }
+
     fn initialize(&mut self, _context: &mut Context, render: &mut dyn RenderContext) {
         hud_assets::load(render);
     }

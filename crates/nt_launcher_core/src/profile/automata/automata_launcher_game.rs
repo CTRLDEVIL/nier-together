@@ -32,10 +32,6 @@ impl LauncherGame for AutomataLauncherGame {
         }
     }
 
-    fn diamond_mark(&self) -> bool {
-        true
-    }
-
     fn strip_art(&self) -> StripArt {
         AUTOMATA_STRIP
     }

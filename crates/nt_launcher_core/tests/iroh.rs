@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
+use kindred_net::{IrohConfig, LinkProgress, LookupMeans};
 use nt_launcher_core::{
     HOST_KEY_NOT_FOUND_TEXT, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState,
     PathKind, iroh_factory,
 };
-use nt_net::{IrohConfig, LinkProgress, LookupMeans};
 
 use crate::bridge::{FakeGame, state_at, wait_until};
 
@@ -18,6 +18,7 @@ fn local_core(name: &str, local_lookup_port: u16) -> LauncherCore {
     let factory = iroh_factory(IrohConfig {
         use_relays_and_lookup: false,
         local_lookup_port,
+        ..IrohConfig::for_game::<replicant_proto::Message>()
     });
     LauncherCore::new(LauncherConfig::new(name), Arc::clone(&factory)).expect("core")
 }

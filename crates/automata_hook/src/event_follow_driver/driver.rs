@@ -8,9 +8,9 @@ use automata_game::event_follow::{
 };
 use automata_game::guest_watches::WatchRole;
 use automata_proto::Message;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::net_clock_ms;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::net_clock_ms;
 
 use crate::event_follow_driver::attendance_reading::local_attendance;
 use crate::event_follow_driver::shared_machine::{start_machine, with_machine};

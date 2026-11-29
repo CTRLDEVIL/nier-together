@@ -1,6 +1,6 @@
 use eframe::egui::Ui;
 
-use crate::app::{Launcher, NetForms};
+use crate::app::{NetForms, NierLauncher};
 use crate::net::{LOBBY_MODE_CONTINUE, NetState};
 
 pub(super) fn session_open(forms: &NetForms) -> bool {
@@ -11,22 +11,22 @@ pub(super) fn session_open(forms: &NetForms) -> bool {
         )
 }
 
-pub(super) fn claim_mode(launcher: &mut Launcher, forms: &NetForms, mode: u8) -> bool {
-    if launcher.lobby_mode == mode {
+pub(super) fn claim_mode(launcher: &mut NierLauncher, forms: &NetForms, mode: u8) -> bool {
+    if launcher.session.lobby_mode == mode {
         return true;
     }
     // The host picks the kind of game inside the lobby until it starts; a guest's follows the host's.
-    if !session_open(forms) || (!launcher.link.guest && !launcher.lobby_started) {
-        launcher.lobby_mode = mode;
+    if !session_open(forms) || (!launcher.session.link.guest && !launcher.session.lobby_started) {
+        launcher.session.lobby_mode = mode;
         return true;
     }
     false
 }
 
-pub(super) fn other_page_note(ui: &mut Ui, launcher: &Launcher) {
+pub(super) fn other_page_note(ui: &mut Ui, launcher: &NierLauncher) {
     ui.label(format!(
         "A lobby is open on the {} page.",
-        ui_mode_name(launcher.lobby_mode)
+        ui_mode_name(launcher.session.lobby_mode)
     ));
 }
 

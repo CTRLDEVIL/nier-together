@@ -4,9 +4,9 @@ use eframe::egui::{
 };
 use nt_launcher_core::{ArtFocus, crop_around_focus};
 
-use crate::app::palette::{BAND, GROUND, HAIRLINE_STRONG, HATCH_LINE, INK};
+use crate::app::palette::{band, ground, hairline_strong, hatch_line, ink};
 use crate::app::parts::paint_hatching;
-use crate::app::style::garamond_family;
+use crate::app::style::serif_family;
 
 const NAME_INSET_PX: f32 = 14.0;
 const NAME_BAND_MIN_HEIGHT_PX: f32 = 30.0;
@@ -23,7 +23,7 @@ pub(super) fn paint_map_banner(
     name: &str,
     name_px: f32,
 ) {
-    let font = FontId::new(name_px, garamond_family());
+    let font = FontId::new(name_px, serif_family());
     match art {
         Some(art) => {
             let size = art.size_vec2();
@@ -46,33 +46,33 @@ pub(super) fn paint_map_banner(
                 ),
                 rect.right_bottom(),
             );
-            painter.rect_filled(band, 0.0, GROUND.gamma_multiply_u8(NAME_BAND_ALPHA));
+            painter.rect_filled(band, 0.0, ground().gamma_multiply_u8(NAME_BAND_ALPHA));
             painter.text(
                 pos2(band.left() + NAME_INSET_PX, band.center().y),
                 Align2::LEFT_CENTER,
                 name,
                 font,
-                INK,
+                ink(),
             );
         }
         None => {
-            painter.rect_filled(rect, 0.0, BAND);
-            paint_hatching(painter, rect, HATCH_LINE);
-            let galley = painter.layout_no_wrap(name.to_owned(), font, INK);
+            painter.rect_filled(rect, 0.0, band());
+            paint_hatching(painter, rect, hatch_line());
+            let galley = painter.layout_no_wrap(name.to_owned(), font, ink());
             let backing = Rect::from_center_size(rect.center(), galley.size())
                 .expand2(vec2(NAME_INSET_PX, NAME_INSET_PX / 2.0));
-            painter.rect_filled(backing, 0.0, BAND);
+            painter.rect_filled(backing, 0.0, band());
             painter.galley(
                 backing.min + vec2(NAME_INSET_PX, NAME_INSET_PX / 2.0),
                 galley,
-                INK,
+                ink(),
             );
         }
     }
     painter.rect_stroke(
         rect,
         0.0,
-        Stroke::new(1.0, HAIRLINE_STRONG),
+        Stroke::new(1.0, hairline_strong()),
         StrokeKind::Inside,
     );
 }

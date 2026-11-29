@@ -1,4 +1,4 @@
-use nt_wire::{BuildGate, GameMessage};
+use kindred_wire::{BuildGate, GameMessage};
 use replicant_game::build::SUPPORTED_PE_IDENTITY;
 
 use crate::bridge::{Bridge, BridgeParts, GameBridge};

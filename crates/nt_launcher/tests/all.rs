@@ -1,27 +1,17 @@
 #[path = "campaign_start.rs"]
 mod campaign_start;
-#[path = "channel.rs"]
-mod channel;
 #[path = "closing_session.rs"]
 mod closing_session;
 #[path = "config.rs"]
 mod config;
 #[path = "game_link.rs"]
 mod game_link;
-#[path = "home.rs"]
-mod home;
-#[path = "install.rs"]
-mod install;
 #[path = "lobby.rs"]
 mod lobby;
-#[path = "log_upload.rs"]
-mod log_upload;
 #[path = "logs.rs"]
 mod logs;
 #[path = "look.rs"]
 mod look;
-#[path = "proton.rs"]
-mod proton;
 #[path = "saves.rs"]
 mod saves;
 #[path = "scratch/mod.rs"]
@@ -34,14 +24,10 @@ mod seat_round;
 mod seats;
 #[path = "second_copy.rs"]
 mod second_copy;
-#[path = "steam_discovery.rs"]
-mod steam_discovery;
 #[path = "tabs.rs"]
 mod tabs;
-#[path = "update.rs"]
-mod update;
-#[path = "vdf.rs"]
-mod vdf;
+#[path = "two_copies.rs"]
+mod two_copies;
 
 use std::collections::BTreeSet;
 use std::path::Path;

@@ -1,13 +1,6 @@
-mod command;
-mod launch;
-mod runtime;
+mod environment;
 
-pub use command::{
-    CopyCommand, ProtonSetup, character_environment, copy_command, copy_environment,
-    proton_script_from_config_info, start_environment,
-};
-pub use launch::{CopyExit, CopyOutput, SecondCopy, build_command, start_second_copy};
-pub use runtime::{required_tool_app_id, runtime_entry_point, steam_client_root};
+pub use environment::{character_environment, copy_environment, start_environment};
 
 pub const LINK_ENV: &str = "NIERTOGETHER_LINK";
 pub const NAME_ENV: &str = "NIERTOGETHER_NAME";
@@ -23,10 +16,3 @@ pub const LOG_ENV: &str = "NIERTOGETHER_LOG";
 pub const NEW_GAME_SLOT_ENV: &str = "NIERTOGETHER_NEW_GAME_SLOT";
 pub const NEW_GAME_NAME_ENV: &str = "NIERTOGETHER_NEW_GAME_NAME";
 pub const BLOCK_SAVES_ENV: &str = "NIERTOGETHER_BLOCK_SAVES";
-pub const PROTON_SCRIPT_NAME: &str = "proton";
-pub const TOOL_MANIFEST_NAME: &str = "toolmanifest.vdf";
-pub const RUNTIME_ENTRY_POINT_NAME: &str = "_v2-entry-point";
-pub const STEAM_LAUNCHER_SCRIPT_NAME: &str = "steam.sh";
-pub const SECOND_COPY_LOG_NAME: &str = "second-copy.log";
-pub const LOGS_FOLDER_NAME: &str = "logs";
-pub const EARLY_EXIT_SECONDS: f64 = 20.0;

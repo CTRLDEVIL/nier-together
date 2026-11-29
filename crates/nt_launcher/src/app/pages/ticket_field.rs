@@ -1,6 +1,6 @@
 use eframe::egui::{Frame, Margin, Rect, Response, Stroke, TextEdit, Ui};
 
-use crate::app::palette::{HAIRLINE_STRONG, INK};
+use crate::app::palette::{hairline_strong, ink};
 use crate::app::style::body_font;
 
 const TICKET_FIELD_SIDE_PADDING_PX: i8 = 12;
@@ -18,11 +18,14 @@ pub(super) fn ticket_field(ui: &mut Ui, rect: Rect, ticket: &mut String) -> Resp
                 bottom: 0,
             })
             .font(body_font())
-            .text_color(INK)
+            .text_color(ink())
             .desired_width(rect.width()),
     );
     let underline = rect.bottom() - 0.5;
-    ui.painter()
-        .hline(rect.x_range(), underline, Stroke::new(1.0, HAIRLINE_STRONG));
+    ui.painter().hline(
+        rect.x_range(),
+        underline,
+        Stroke::new(1.0, hairline_strong()),
+    );
     response
 }

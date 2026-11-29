@@ -9,15 +9,16 @@ use automata_game::shared_defeat::DefeatNote;
 use automata_game::story_follow::{StoryAsk, StoryAskAnswer, StoryMove};
 use automata_game::story_steps::{StoryStepAnswer, StoryStepAsk, StoryStepDone};
 use automata_game::travel::TeleportRequest;
-use nt_wire::{
-    GameMessage, GameReadiness, Hello, LinkPayload, LobbyCharacter, LobbyMessage, LobbyPayload,
-    LobbyReady, LobbyStart, Member, MemberPing, Ping, Pong, Reject, SessionRules, Welcome,
+use kindred_wire::{
+    EnvPrefixes, GameMessage, GameReadiness, Hello, InvitePrefixes, LinkPayload, LobbyCharacter,
+    LobbyMessage, LobbyPayload, LobbyReady, LobbySave, LobbyStart, Member, MemberPing, Ping, Pong,
+    Reject, SessionRules, Welcome,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::wire::{
-    CharacterHello, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS, PROTOCOL_VERSION, PathInfo, PlayerState,
-    WireError,
+    CharacterHello, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS, NIER_ENV_PREFIXES, NIER_INVITE_PREFIXES,
+    PROTOCOL_VERSION, PathInfo, PlayerState, WireError,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -63,6 +64,7 @@ pub enum Message {
     StoryStepAnswer(StoryStepAnswer),
     EventPause { id: EventId, paused: bool },
     SessionJump(SessionJumpOrder),
+    LobbySave(LobbySave),
 }
 
 impl Message {
@@ -80,6 +82,7 @@ impl Message {
             Message::LobbyReady(_) => "LobbyReady",
             Message::LobbyStart(_) => "LobbyStart",
             Message::LobbyCharacter(_) => "LobbyCharacter",
+            Message::LobbySave(_) => "LobbySave",
             Message::Readiness(_) => "Readiness",
             Message::Teleport(_) => "Teleport",
             Message::EnemyRoster(_) => "EnemyRoster",
@@ -124,6 +127,7 @@ impl Message {
                 | Message::LobbyReady(_)
                 | Message::LobbyStart(_)
                 | Message::LobbyCharacter(_)
+                | Message::LobbySave(_)
                 | Message::Readiness(_)
                 | Message::Teleport(_)
                 | Message::EnemyRoster(_)
@@ -303,6 +307,7 @@ impl Message {
             | Message::Character(_)
             | Message::PathInfo(_)
             | Message::LobbyCharacter(_)
+            | Message::LobbySave(_)
             | Message::Readiness(_)
             | Message::EnemyDefeated(_)
             | Message::EnemyGone(_)
@@ -316,6 +321,9 @@ impl Message {
 impl GameMessage for Message {
     const PROTOCOL_VERSION: u16 = PROTOCOL_VERSION;
     const MAX_PLAYERS: u8 = MAX_PLAYERS;
+    const ALPN: &'static [u8] = b"rc-net/1";
+    const ENV_PREFIXES: EnvPrefixes = NIER_ENV_PREFIXES;
+    const INVITE_PREFIXES: InvitePrefixes = NIER_INVITE_PREFIXES;
 
     fn from_link(payload: LinkPayload) -> Self {
         match payload {
@@ -370,6 +378,7 @@ impl GameMessage for Message {
                 | Message::Character(_)
                 | Message::Readiness(_)
                 | Message::LobbyCharacter(_)
+                | Message::LobbySave(_)
                 | Message::LobbyReady(_)
                 | Message::Pickup(_)
         )
@@ -386,6 +395,7 @@ impl LobbyMessage for Message {
             LobbyPayload::Ready(ready) => Message::LobbyReady(ready),
             LobbyPayload::Start(start) => Message::LobbyStart(start),
             LobbyPayload::Character(character) => Message::LobbyCharacter(character),
+            LobbyPayload::Save(save) => Message::LobbySave(save),
             LobbyPayload::GameReadiness(readiness) => Message::Readiness(readiness),
         }
     }
@@ -395,6 +405,7 @@ impl LobbyMessage for Message {
             Message::LobbyReady(ready) => Ok(LobbyPayload::Ready(ready)),
             Message::LobbyStart(start) => Ok(LobbyPayload::Start(start)),
             Message::LobbyCharacter(character) => Ok(LobbyPayload::Character(character)),
+            Message::LobbySave(save) => Ok(LobbyPayload::Save(save)),
             Message::Readiness(readiness) => Ok(LobbyPayload::GameReadiness(readiness)),
             other => Err(other),
         }

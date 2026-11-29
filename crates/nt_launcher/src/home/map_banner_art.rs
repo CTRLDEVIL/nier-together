@@ -4,8 +4,10 @@ use std::path::PathBuf;
 use eframe::egui::{Context, TextureHandle, TextureOptions};
 use nt_launcher_core::map_banner_path;
 
-use crate::config::data_dir;
-use crate::home::banner_art::decode_banner_image;
+use kindred_launcher::home::decode_banner_image;
+use kindred_launcher_core::config::data_dir;
+
+use crate::nier_app::NIER_APP;
 
 const MAP_BANNER_TEXTURE_NAME_PREFIX: &str = "map-banner-";
 
@@ -21,7 +23,12 @@ impl Default for MapBannerStore {
         let beside_the_launcher = std::env::current_exe()
             .ok()
             .and_then(|exe| exe.parent().map(PathBuf::from));
-        Self::with_roots(data_dir().into_iter().chain(beside_the_launcher).collect())
+        Self::with_roots(
+            data_dir(&NIER_APP)
+                .into_iter()
+                .chain(beside_the_launcher)
+                .collect(),
+        )
     }
 }
 

@@ -17,8 +17,8 @@ use automata_game::pickups::{
     is_key_item_kind, local_pickup_line, merge_given_items,
 };
 use automata_proto::Message;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
 
 use crate::game_calls::GameCalls;
 use crate::hud::post_line;

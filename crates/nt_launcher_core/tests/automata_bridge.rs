@@ -6,17 +6,18 @@ use automata_game::build::{COMPAT_PE_IDENTITY, MAIN_PE_IDENTITY};
 use automata_game::character::Character;
 use automata_game::exe::ExeVariant;
 use automata_proto::{CharacterHello, Member, Message, PROTOCOL_VERSION, PlayerState};
-use nt_launcher_core::{
-    AUTOMATA, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState, REPLICANT,
-    TransportFactory, version_difference_text,
-};
-use nt_net::{
+use kindred_net::{
     Channel, Invite, LINK_INVITE_PREFIX, LINK_LAUNCHER_PEER, LocalLinkTransport, LoopbackNetwork,
     Transport, TransportEvent,
 };
-use nt_wire::{
-    BuildGate, Envelope, GameReadiness, Hello, LinkPayload, Reject, RejectReason, STORY_MODE,
-    SessionRules, Welcome, decode_enveloped_ignoring_trailing, encode_enveloped,
+use kindred_wire::{
+    BuildGate, Envelope, GameReadiness, Hello, LinkPayload, Reject, RejectReason, SessionRules,
+    Welcome, decode_enveloped_ignoring_trailing, encode_enveloped,
+};
+use nt_launcher_core::STORY_MODE;
+use nt_launcher_core::{
+    AUTOMATA, LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState, REPLICANT,
+    TransportFactory, version_difference_text,
 };
 use replicant_game::build::PeIdentity;
 use replicant_proto::{CampaignCard, SaveSummary};
@@ -453,8 +454,8 @@ fn the_handshake_bytes_are_the_same_under_both_games() {
         }),
     ];
     for payload in payloads {
-        let this_game: Message = nt_wire::GameMessage::from_link(payload.clone());
-        let other_game: replicant_proto::Message = nt_wire::GameMessage::from_link(payload);
+        let this_game: Message = kindred_wire::GameMessage::from_link(payload.clone());
+        let other_game: replicant_proto::Message = kindred_wire::GameMessage::from_link(payload);
         assert_eq!(
             automata_proto::encode(&this_game).expect("encodes"),
             replicant_proto::encode(&other_game).expect("encodes")

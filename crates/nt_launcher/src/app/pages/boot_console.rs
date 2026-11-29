@@ -5,10 +5,11 @@ use crate::app::pages::console_band::{band_height_if_shown, draw_console_band_an
 use crate::app::pages::console_heading::{CONSOLE_HEADING_HEIGHT_PX, paint_console_heading};
 use crate::app::pages::console_log::{console_log_height, paint_console_log_newest_in_view};
 use crate::app::pages::lobby::session_open;
-use crate::app::pages::tabs::{SIDE_GUTTER_PX, lobby_tab};
-use crate::app::palette::{GROUND, SCAN_LINE};
+use crate::app::pages::nier_tabs::lobby_tab;
+use crate::app::palette::{ground, scan_line};
 use crate::app::parts::paint_grid_ground;
-use crate::app::{JoinDialog, Launcher, NetForms, Screen, Tab, console_script};
+use crate::app::{JoinDialog, NetForms, NierLauncher, Screen, console_script};
+use kindred_launcher::pages::SIDE_GUTTER_PX;
 
 const HEADING_TO_LOG_PX: f32 = 20.0;
 const LOG_TO_BAND_PX: f32 = 18.0;
@@ -16,12 +17,7 @@ const PAGE_BOTTOM_GAP_PX: f32 = 24.0;
 const SCAN_LINE_PITCH_PX: f32 = 3.0;
 const CONSOLE_CLICK_SALT: &str = "boot-console-click";
 
-pub(super) fn draw_boot_console(
-    ui: &mut Ui,
-    tab: &mut Tab,
-    launcher: &mut Launcher,
-    forms: &mut NetForms,
-) {
+pub(super) fn draw_boot_console(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let Some(task) = forms.console.as_ref().map(|run| run.task) else {
         return;
     };
@@ -43,7 +39,7 @@ pub(super) fn draw_boot_console(
     });
     let mut back = false;
     egui::CentralPanel::default()
-        .frame(Frame::NONE.fill(GROUND))
+        .frame(Frame::NONE.fill(ground()))
         .show(ui, |ui| {
             let whole = ui.max_rect();
             let clicked = ui
@@ -71,7 +67,7 @@ pub(super) fn draw_boot_console(
     if view.lobby_due && session_open(forms) {
         forms.console = None;
         launcher.screen = Screen::Game;
-        *tab = lobby_tab(launcher.lobby_mode);
+        forms.tab = lobby_tab(launcher.session.lobby_mode);
         ui.ctx().request_repaint();
         return;
     }
@@ -84,7 +80,7 @@ fn paint_console(
     ui: &mut Ui,
     whole: Rect,
     task: ConsoleTask,
-    launcher: &Launcher,
+    launcher: &NierLauncher,
     view: &ConsoleView,
     run_salt: u64,
 ) -> bool {
@@ -128,7 +124,7 @@ fn paint_console(
 
 fn paint_scan_lines(ui: &Ui, whole: Rect) {
     let painter = ui.painter();
-    let stroke = Stroke::new(1.0, SCAN_LINE);
+    let stroke = Stroke::new(1.0, scan_line());
     let mut y = whole.top();
     while y < whole.bottom() {
         painter.hline(whole.x_range(), y + 0.5, stroke);

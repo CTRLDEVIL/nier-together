@@ -36,10 +36,6 @@ impl LauncherGame for ReplicantLauncherGame {
         REPLICANT_STRIP
     }
 
-    fn serif_title(&self) -> bool {
-        true
-    }
-
     fn game_dir_in_legacy_config_field(&self) -> bool {
         true
     }

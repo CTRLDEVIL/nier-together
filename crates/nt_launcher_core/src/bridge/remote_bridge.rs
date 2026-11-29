@@ -3,12 +3,12 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Instant;
 
-use nt_net::link_traffic::{LinkTraffic, RefusalLog};
-use nt_net::{
+use kindred_net::link_traffic::{LinkTraffic, RefusalLog};
+use kindred_net::{
     Channel, Invite, LINK_GAME_PEER, LeaveReason, LinkProgress, LocalLinkTransport, ProgressBoard,
     Role, Session, SessionConfig, SessionEvent, Transport, TransportEvent,
 };
-use nt_wire::{
+use kindred_wire::{
     ENVELOPE_BYTES, Envelope, GameReadiness, LinkPayload, LobbyCharacter, LobbyPayload, LobbyReady,
     LobbyStart, Reject, RejectReason, SessionRules, Welcome, WireError,
     decode_enveloped_ignoring_trailing, encode_enveloped, frame_enveloped,
@@ -418,7 +418,12 @@ impl<M: BridgeMessage> Bridge<M> {
                 self.local_game.game_reported(readiness);
                 return;
             }
-            Ok(LobbyPayload::Ready(_) | LobbyPayload::Start(_) | LobbyPayload::Character(_)) => {
+            Ok(
+                LobbyPayload::Ready(_)
+                | LobbyPayload::Start(_)
+                | LobbyPayload::Character(_)
+                | LobbyPayload::Save(_),
+            ) => {
                 return;
             }
             Err(message) => message,
@@ -614,6 +619,7 @@ impl<M: BridgeMessage> Bridge<M> {
                 }
                 return;
             }
+            Ok(LobbyPayload::Save(_)) => return,
             Err(message) => message,
         };
         match message.into_launcher() {

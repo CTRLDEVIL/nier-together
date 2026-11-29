@@ -1,21 +1,23 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::text::LayoutJob;
 use eframe::egui::{Align, Color32, Id, Layout, Rect, TextFormat, Ui, UiBuilder, pos2, vec2};
 use nt_launcher_core::{ART_FADE_MS, Easing, ROW_ART_BRIGHTEN_MS, banner_facts};
 
 use crate::app::motion::{changed_since, ease_toward, with_clock};
 use crate::app::pages::banner_shapes::paint_banner_shapes;
-use crate::app::pages::game_title::game_title_job;
 use crate::app::pages::lobby::session_open;
-use crate::app::pages::tabs::lobby_tab;
+use crate::app::pages::nier_tabs::lobby_tab;
 use crate::app::pages::tone::tone_color;
-use crate::app::palette::{INK, INK_MUTED, NOT_READY, READY};
+use crate::app::palette::{ink, ink_muted, not_ready, ready};
 use crate::app::parts::{
     LineTone, UPDATE_LINE_TOP_PADDING_PX, UpdateLineState, caps_galley, command_button,
     copy_line_inked, line_button, text_control, update_line, update_line_width,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{JoinDialog, Launcher, NetForms, Tab, UpdateState, game_look};
+use crate::app::{JoinDialog, NetForms, NierLauncher, Tab, UpdateState, game_look};
 use crate::home::{BannerArtState, CardTone, CardView, GameCard, card_view};
+use kindred_launcher::pages::game_title_job;
+use kindred_launcher::theme::theme;
 
 use super::delete_saves_menu::open_on_right_click;
 use super::row_art::{RowArtLight, paint_row_art};
@@ -57,8 +59,7 @@ const MOD_TEXT_BEFORE_UPDATE: &str = ",";
 pub(super) fn draw_game_row(
     ui: &mut Ui,
     rect: Rect,
-    tab: &mut Tab,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     card: &GameCard,
     switch_locked: bool,
@@ -94,11 +95,11 @@ pub(super) fn draw_game_row(
     {
         let line = ui
             .painter()
-            .layout_no_wrap(failure.reason.clone(), body_font(), NOT_READY);
+            .layout_no_wrap(failure.reason.clone(), body_font(), not_ready());
         ui.painter().galley(
             pos2(text.left(), facts_bottom + FAILURE_LINE_GAP_PX),
             line,
-            NOT_READY,
+            not_ready(),
         );
     }
     let actions = Rect::from_min_size(
@@ -114,12 +115,12 @@ pub(super) fn draw_game_row(
             .layout(Layout::left_to_right(Align::Center)),
         |ui| {
             ui.spacing_mut().item_spacing = vec2(ACTION_GAP_PX, 0.0);
-            draw_actions(ui, tab, launcher, forms, card, &view, current, blocked);
+            draw_actions(ui, launcher, forms, card, &view, current, blocked);
         },
     );
 }
 
-fn paint_art(ui: &Ui, rect: Rect, launcher: &mut Launcher, card: &GameCard, found: bool) {
+fn paint_art(ui: &Ui, rect: Rect, launcher: &mut NierLauncher, card: &GameCard, found: bool) {
     let art_rect = Rect::from_min_max(
         pos2(rect.left() + ART_LEFT_OFFSET_PX, rect.top()),
         rect.right_bottom(),
@@ -161,7 +162,12 @@ fn paint_art(ui: &Ui, rect: Rect, launcher: &mut Launcher, card: &GameCard, foun
             );
         }
         BannerArtState::Missing => {
-            paint_banner_shapes(&painter, art_rect, game_look(card.profile).mark, INK_MUTED);
+            paint_banner_shapes(
+                &painter,
+                art_rect,
+                game_look(card.profile).mark,
+                ink_muted(),
+            );
         }
         BannerArtState::Pending => {}
     }
@@ -169,13 +175,14 @@ fn paint_art(ui: &Ui, rect: Rect, launcher: &mut Launcher, card: &GameCard, foun
 
 fn paint_title(ui: &Ui, text: Rect, card: &GameCard, view: &CardView, found: bool) {
     let painter = ui.painter_at(text);
-    let color = if found { INK } else { INK_MUTED };
+    let color = if found { ink() } else { ink_muted() };
     let job = game_title_job(
         view.title,
         game_look(card.profile).title_face,
         GARAMOND_TITLE_PX,
         CAPS_TITLE_PX,
         color,
+        theme().title_extra_letter_spacing_px,
     );
     let title = painter.layout_job(job);
     let title_top = text.top() + TITLE_TOP_PX + (TITLE_LINE_HEIGHT_PX - title.size().y) / 2.0;
@@ -183,7 +190,7 @@ fn paint_title(ui: &Ui, text: Rect, card: &GameCard, view: &CardView, found: boo
 }
 
 fn update_offer(
-    launcher: &Launcher,
+    launcher: &NierLauncher,
     card: &GameCard,
     view: &CardView,
     current: bool,
@@ -221,9 +228,9 @@ fn draw_facts(
     let mut top = text.top() + FACTS_TOP_PX;
     let value_left = text.left() + FACT_KEY_WIDTH_PX;
     let folder_ink = if view.found_tone == CardTone::Good {
-        READY
+        ready()
     } else {
-        NOT_READY
+        not_ready()
     };
     match (&view.folder_display, found) {
         (Some(folder), true) => {
@@ -247,7 +254,7 @@ fn draw_facts(
                     .height()
                 })
                 .inner;
-            paint_key_centered(ui, "Folder", text.left(), top + used / 2.0, INK_MUTED);
+            paint_key_centered(ui, "Folder", text.left(), top + used / 2.0, ink_muted());
             top += used + FACT_ROW_GAP_PX;
         }
         _ => {
@@ -256,12 +263,12 @@ fn draw_facts(
             } else {
                 &view.found_text
             };
-            fact_row(ui, text, top, "Folder", shown, folder_ink, INK_MUTED);
+            fact_row(ui, text, top, "Folder", shown, folder_ink, ink_muted());
             top += FACT_ROW_HEIGHT_PX + FACT_ROW_GAP_PX;
         }
     }
     if !found {
-        fact_row(ui, text, top, "Mod", EMPTY_FACT, INK_MUTED, INK_MUTED);
+        fact_row(ui, text, top, "Mod", EMPTY_FACT, ink_muted(), ink_muted());
         return (top + FACT_ROW_HEIGHT_PX, false);
     }
     let Some((line_text, state)) = update else {
@@ -273,7 +280,15 @@ fn draw_facts(
             .size()
             .y;
         let row_top = top + UPDATE_LINE_TOP_PADDING_PX + (text_height - FACT_ROW_HEIGHT_PX) / 2.0;
-        fact_row(ui, text, row_top, "Mod", &view.mod_text, mod_ink, INK_MUTED);
+        fact_row(
+            ui,
+            text,
+            row_top,
+            "Mod",
+            &view.mod_text,
+            mod_ink,
+            ink_muted(),
+        );
         return (row_top + FACT_ROW_HEIGHT_PX, false);
     };
     draw_mod_with_update(ui, text, top, view, line_text, *state)
@@ -308,7 +323,7 @@ fn draw_mod_with_update(
             (response.clicked(), response.rect.height())
         })
         .inner;
-    paint_key_centered(ui, "Mod", text.left(), top + height / 2.0, INK_MUTED);
+    paint_key_centered(ui, "Mod", text.left(), top + height / 2.0, ink_muted());
     (top + height, clicked)
 }
 
@@ -359,8 +374,7 @@ fn paint_key_centered(ui: &Ui, key: &str, left: f32, middle: f32, color: Color32
 
 fn draw_actions(
     ui: &mut Ui,
-    tab: &mut Tab,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     card: &GameCard,
     view: &CardView,
@@ -378,12 +392,12 @@ fn draw_actions(
         );
         if set_folder.clicked() {
             launcher.open_game(card.profile);
-            *tab = Tab::Settings;
+            forms.tab = Tab::Settings;
         }
     } else if current && session_open(forms) {
         if command_button(ui, BACK_TO_LOBBY_LABEL, COMMAND_SIZE_PX, true, true).clicked() {
             launcher.open_game(card.profile);
-            *tab = lobby_tab(launcher.lobby_mode);
+            forms.tab = lobby_tab(launcher.session.lobby_mode);
         }
     } else {
         draw_entry_commands(ui, launcher, forms, card, blocked);
@@ -407,13 +421,13 @@ fn draw_actions(
     ui.add_space(QUIET_CONTROL_GAP_PX - ACTION_GAP_PX);
     if text_control(ui, SETTINGS_LABEL, !blocked).clicked() {
         launcher.open_game(card.profile);
-        *tab = Tab::Settings;
+        forms.tab = Tab::Settings;
     }
 }
 
 fn draw_entry_commands(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     card: &GameCard,
     blocked: bool,

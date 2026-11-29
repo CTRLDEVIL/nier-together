@@ -1,6 +1,7 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::Ui;
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::app::parts::{
     ControlLook, OptionNesting, StepDirection, option_line, section_heading, stepper_line,
 };
@@ -9,10 +10,10 @@ use crate::game_link::START_CHOICES;
 const HEADING_TO_OPTIONS_PX: f32 = 8.0;
 const LAST_START_SLOT: u8 = 3;
 
-pub(super) fn draw_start_section(ui: &mut Ui, launcher: &mut Launcher) {
+pub(super) fn draw_start_section(ui: &mut Ui, launcher: &mut NierLauncher) {
     section_heading(ui, "Start", Some("Testing"));
     ui.add_space(HEADING_TO_OPTIONS_PX);
-    let mut start = launcher.config.start;
+    let mut start = launcher.config.game.start;
     let at = START_CHOICES
         .iter()
         .position(|choice| *choice == start.choice)

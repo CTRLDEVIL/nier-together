@@ -4,7 +4,7 @@ use std::time::Instant;
 use eframe::egui::Context;
 use nt_launcher_core::{ConsoleClock, ConsoleTask};
 
-use crate::app::{ConsoleRun, EndedLobby, JoinDialog, LobbyFailure, Task};
+use crate::app::{ConsoleRun, EndedLobby, JoinDialog, LobbyFailure, Tab, Task};
 use crate::net::{LauncherNet, NetError, NetState, SessionOptions};
 
 pub struct NetForms {
@@ -16,6 +16,9 @@ pub struct NetForms {
     pub lobby_failure: Option<LobbyFailure>,
     pub ended_lobby: Option<EndedLobby>,
     pub session_options: SessionOptions,
+    pub tab: Tab,
+    pub(super) lobby_open: bool,
+    pub(super) ended: bool,
     pub host_result: Option<Result<String, NetError>>,
     pub join_result: Option<Result<(), NetError>>,
     host_task: Option<Task<Result<String, NetError>>>,
@@ -35,6 +38,9 @@ impl NetForms {
             lobby_failure: None,
             ended_lobby: None,
             session_options: SessionOptions::default(),
+            tab: Tab::NewGame,
+            lobby_open: false,
+            ended: false,
             host_result: None,
             join_result: None,
             host_task: None,

@@ -1,5 +1,5 @@
 use automata_game::mode::SessionMode;
-use nt_wire::SessionRules;
+use kindred_wire::SessionRules;
 
 fn rules(mode: u8) -> SessionRules {
     SessionRules {

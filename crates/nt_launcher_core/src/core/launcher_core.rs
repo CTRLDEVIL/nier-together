@@ -4,8 +4,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
-use nt_net::{LocalLinkTransport, ProgressBoard, ProgressEntry, Transport};
-use nt_wire::{BuildGate, SessionRules};
+use kindred_net::{LocalLinkTransport, ProgressBoard, ProgressEntry, Transport};
+use kindred_wire::{BuildGate, SessionRules};
 use replicant_proto::{CampaignCard, LobbyReady, PartnerBody, PlayerSettings, SessionOptions};
 
 use crate::bridge::{BridgeParts, GameBridge, GameWire};

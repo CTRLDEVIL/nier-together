@@ -1,7 +1,7 @@
 use automata_game::session_jump::SessionJumpOrder;
 use automata_game::start::MAX_CHAPTER_RECORDS;
 use automata_proto::{Message, WireError, decode, encode};
-use nt_wire::GameMessage;
+use kindred_wire::GameMessage;
 
 const SESSION_JUMP_VARIANT_TAG: u8 = 40;
 

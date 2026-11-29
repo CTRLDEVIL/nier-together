@@ -6,7 +6,7 @@ use replicant_game::offsets::UI_MANAGER_IS_FREE_TO_ACT_FUNCTION_RVA;
 
 use crate::build_gate::VerifiedBuild;
 use crate::diagnostics::log_line;
-use nt_hook::detour::hook_address;
+use kindred_hook::detour::hook_address;
 
 static ORIGINAL_IS_FREE_TO_ACT: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 static INSIDE_FREE_TO_ACT_TEST: AtomicBool = AtomicBool::new(false);

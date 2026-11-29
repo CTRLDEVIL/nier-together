@@ -1,12 +1,13 @@
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::{LinkAccess, NetGame, PlayerOf, log_readiness, net_clock_ms};
-use nt_net::Channel;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::{LinkAccess, LinkFiles, NetGame, PlayerOf, log_readiness, net_clock_ms};
+use kindred_net::Channel;
 use replicant_game::PHASE_TABLE;
 use replicant_game::carts::partner_wants_to_ride_text;
 use replicant_game::readiness::{HEARTBEAT_INTERVAL_MS, PartnerWatch, ReadinessChangeLog};
 use replicant_proto::{GameReadiness, Message, PartnerNotice, PlayerState};
 
 use crate::event_log::post_event;
+use crate::net::NIER_LINK_FILES;
 use crate::net::NetState;
 use crate::net::link_state::ReplicantLinkState;
 use crate::net::local_snapshot::LocalSnapshot;
@@ -39,6 +40,8 @@ impl NetGame for ReplicantNet {
     type PeerState = PlayerState;
     type PlayerWatch = PartnerWatch;
     type Extras = ReplicantLinkState;
+
+    const LINK_FILES: LinkFiles = NIER_LINK_FILES;
 
     fn kind_name(message: &Message) -> &'static str {
         message.kind_name()

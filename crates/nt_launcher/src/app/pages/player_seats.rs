@@ -1,10 +1,11 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Id, Rect, Ui, pos2};
 use nt_launcher_core::{
     ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, SEAT_ENTER_MS, SEAT_FIRST_DELAY_MS,
     SEAT_STAGGER_MS, SeatPicture, campaign_character, drift_offset_px, seat_pictures,
 };
 
-use crate::app::Launcher;
+use crate::app::NierLauncher;
 use crate::app::motion::{changed_since, entering, page_section, page_since, with_clock};
 use crate::app::pages::players_heading::{PLAYERS_HEADING_HEIGHT_PX, players_heading};
 use crate::app::pages::seat::{Seat, SeatName, draw_seat};
@@ -27,11 +28,11 @@ pub(super) struct SeatFacts<'a> {
     pub open_seat_waiting: bool,
 }
 
-pub(super) fn draw_player_seats(ui: &mut Ui, launcher: &mut Launcher, facts: SeatFacts) {
+pub(super) fn draw_player_seats(ui: &mut Ui, launcher: &mut NierLauncher, facts: SeatFacts) {
     let main = ui.max_rect();
-    let viewer_is_guest = launcher.link.guest && facts.peer_name.is_some();
-    let party = 1 + launcher.link.members.len();
-    let max_players = launcher.link.rules.max_players;
+    let viewer_is_guest = launcher.session.link.guest && facts.peer_name.is_some();
+    let party = 1 + launcher.session.link.members.len();
+    let max_players = launcher.session.link.rules.max_players;
     page_section(ui, 1, |ui| players_heading(ui, party, max_players));
     let seats_top = main.top() + PLAYERS_HEADING_HEIGHT_PX + HEADING_TO_SEATS_GAP_PX;
     let seat_width = ((main.width() - SEAT_GAP_PX) / 2.0).max(0.0);
@@ -90,7 +91,7 @@ pub(super) fn draw_player_seats(ui: &mut Ui, launcher: &mut Launcher, facts: Sea
         };
         let name = match row {
             Some(row) if row.you && own_seat.editable => {
-                SeatName::Typed(&mut launcher.new_game_name)
+                SeatName::Typed(&mut launcher.session.new_game_name)
             }
             Some(row) if row.you => SeatName::Fixed(&own_seat.name),
             Some(row) => SeatName::Fixed(&row.name),
@@ -105,14 +106,14 @@ pub(super) fn draw_player_seats(ui: &mut Ui, launcher: &mut Launcher, facts: Sea
             art_shown,
             hatch_shift_px,
         };
-        let picture = match pictures[index] {
-            SeatPicture::Portrait { character_id, .. } => {
-                launcher
+        let picture =
+            match pictures[index] {
+                SeatPicture::Portrait { character_id, .. } => launcher
+                    .session
                     .portrait_art
-                    .texture(ui.ctx(), profile.game_id, character_id)
-            }
-            SeatPicture::KeyArt(_) => art.clone(),
-        };
+                    .texture(ui.ctx(), profile.game_id, character_id),
+                SeatPicture::KeyArt(_) => art.clone(),
+            };
         let crop = pictures[index].crop();
         entering(ui, since, delay_ms, SEAT_ENTER_MS, |ui| {
             draw_seat(ui, rect, seat, picture.as_ref(), crop);
@@ -148,7 +149,7 @@ fn hatch_drift(ui: &Ui, waiting: bool) -> f32 {
     })
 }
 
-fn seat_character_id(launcher: &Launcher, row: &PlayerRow) -> Option<&'static str> {
+fn seat_character_id(launcher: &NierLauncher, row: &PlayerRow) -> Option<&'static str> {
     if !lobby_picks_character_id(launcher.profile) {
         return character_id_for_body(row.body);
     }
@@ -156,7 +157,7 @@ fn seat_character_id(launcher: &Launcher, row: &PlayerRow) -> Option<&'static st
         .map(|character| character.id)
 }
 
-fn ledger_for(launcher: &Launcher, row: &PlayerRow) -> SeatLedger {
+fn ledger_for(launcher: &NierLauncher, row: &PlayerRow) -> SeatLedger {
     let label = if lobby_picks_character_id(launcher.profile) {
         campaign_character(launcher.profile, row.role == PlayerRole::Guest)
             .map_or("", |character| character.label)
@@ -173,11 +174,13 @@ fn ledger_for(launcher: &Launcher, row: &PlayerRow) -> SeatLedger {
         PingCell::Local
     } else {
         launcher
+            .session
             .link
             .partner()
             .and_then(|partner| partner.rtt_ms)
             .or_else(|| {
                 launcher
+                    .session
                     .link
                     .rtt
                     .map(|rtt| u32::try_from(rtt.as_millis()).unwrap_or(u32::MAX))

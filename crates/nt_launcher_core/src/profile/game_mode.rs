@@ -1,6 +1,7 @@
-use nt_wire::{MAX_SESSION_SLOTS, STORY_MODE, SessionRules};
+use kindred_wire::{MAX_SESSION_SLOTS, SessionRules};
 
 pub const CAMPAIGN_PLAYER_COUNT: u8 = 2;
+pub const STORY_MODE: u8 = 0;
 pub const FREE_ROAM_MODE: u8 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

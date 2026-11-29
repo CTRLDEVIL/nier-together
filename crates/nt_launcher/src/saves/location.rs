@@ -2,12 +2,13 @@ use std::path::{Path, PathBuf};
 
 use nt_launcher_core::whole_coop_saves_folder;
 
-use crate::config::data_dir;
+use crate::home::GameInstall;
+use crate::nier_app::NIER_APP;
 use crate::saves::{
     BACKUP_FOLDER, COOP_BACKUP_FOLDER, MY_GAMES_FOLDER, PROTON_SAVE_PREFIX_SEGMENTS,
     STEAM_SAVE_FOLDER,
 };
-use crate::steam::GameInstall;
+use kindred_launcher_core::config::data_dir;
 
 const DOCUMENTS_FOLDER: &str = "Documents";
 
@@ -35,11 +36,11 @@ fn my_games_dir(game: &GameInstall) -> Option<PathBuf> {
 }
 
 pub fn backup_root() -> Option<PathBuf> {
-    data_dir().map(|dir| dir.join(BACKUP_FOLDER))
+    data_dir(&NIER_APP).map(|dir| dir.join(BACKUP_FOLDER))
 }
 
 pub fn coop_backup_root() -> Option<PathBuf> {
-    data_dir().map(|dir| dir.join(COOP_BACKUP_FOLDER))
+    data_dir(&NIER_APP).map(|dir| dir.join(COOP_BACKUP_FOLDER))
 }
 
 /// The folders the game keeps its saves in, one per Steam account under the save folder.

@@ -2,7 +2,7 @@ use eframe::egui::{Align, Align2, FontId, Id, Layout, Rect, Ui, UiBuilder, pos2,
 use nt_launcher_core::{ConsoleLineKind, ConsoleView};
 
 use crate::app::motion::sweep_toward;
-use crate::app::palette::{HARD_SHADOW, INK_ON_SAND, NOT_READY, READY};
+use crate::app::palette::{hard_shadow, ink_on_sand, not_ready, ready};
 use crate::app::parts::{LINE_BUTTON_HEIGHT_PX, LineTone, line_button, paint_square, spaced_job};
 use crate::app::style::{CAPS_LETTER_SPACING_EM, body_font, caps_font, medium_family};
 
@@ -49,9 +49,9 @@ pub(super) fn draw_console_band_and_back(
     painter.rect_filled(
         covered.translate(vec2(BAND_SHADOW_OFFSET_PX, BAND_SHADOW_OFFSET_PX)),
         0.0,
-        HARD_SHADOW,
+        hard_shadow(),
     );
-    painter.rect_filled(covered, 0.0, if failed { NOT_READY } else { READY });
+    painter.rect_filled(covered, 0.0, if failed { not_ready() } else { ready() });
     let text = painter.with_clip_rect(covered);
     let failed_label = view
         .lines
@@ -79,26 +79,26 @@ pub(super) fn draw_console_band_and_back(
         &text,
         pos2(square_x + BAND_SQUARE_SIDE_PX / 2.0, title_middle),
         BAND_SQUARE_SIDE_PX,
-        INK_ON_SAND,
+        ink_on_sand(),
     );
     let title_galley = text.layout_job(spaced_job(
         &title.to_uppercase(),
         FontId::new(caps_font().size, medium_family()),
-        INK_ON_SAND,
+        ink_on_sand(),
         CAPS_LETTER_SPACING_EM,
     ));
     let title_left = square_x + BAND_SQUARE_SIDE_PX + BAND_SQUARE_TO_TEXT_PX;
     text.galley(
         pos2(title_left, title_middle - title_galley.size().y / 2.0),
         title_galley,
-        INK_ON_SAND,
+        ink_on_sand(),
     );
     text.text(
         pos2(band.right() - BAND_SIDE_PADDING_PX, title_middle),
         Align2::RIGHT_CENTER,
         format!("{:05.2} S", ended_ms / 1000.0),
         FontId::monospace(BAND_TIME_FONT_PX),
-        INK_ON_SAND,
+        ink_on_sand(),
     );
     if !failed {
         return false;
@@ -108,7 +108,7 @@ pub(super) fn draw_console_band_and_back(
         let mut job = eframe::egui::text::LayoutJob::simple(
             error.clone(),
             body_font(),
-            INK_ON_SAND,
+            ink_on_sand(),
             width.max(0.0),
         );
         job.wrap.max_rows = 1;
@@ -117,7 +117,7 @@ pub(super) fn draw_console_band_and_back(
         text.galley(
             pos2(title_left, band.top() + FAILED_ERROR_TOP_PX),
             galley,
-            INK_ON_SAND,
+            ink_on_sand(),
         );
     }
     let row = Rect::from_min_size(

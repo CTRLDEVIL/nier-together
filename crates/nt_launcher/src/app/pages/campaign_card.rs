@@ -1,8 +1,9 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{Label, RichText, Ui};
 use replicant_proto::{GUEST_BODY, SaveSummary};
 
-use crate::app::Launcher;
-use crate::app::palette::{INK, INK_MUTED};
+use crate::app::NierLauncher;
+use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::{ValueLettering, section_heading, value_line};
 use crate::app::style::small_font;
 use crate::lobby::body_label;
@@ -19,17 +20,17 @@ const NO_SEAT_YET: &str = "None yet";
 const SEAT_KEPT_NOTE: &str =
     "The host keeps this save. It is sent to you at the start and back after every save.";
 
-pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &Launcher) {
+pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &NierLauncher) {
     section_heading(ui, CAMPAIGN_HEADING, None);
     ui.add_space(HEADING_TO_LINES_GAP_PX);
-    let ink = (INK, INK);
+    let line_inks = (ink(), ink());
     let Some(card) = launcher.campaign_card() else {
         value_line(
             ui,
             WAITING_FOR_CARD,
             "",
             ValueLettering::Body,
-            (INK_MUTED, INK),
+            (ink_muted(), ink()),
         );
         return;
     };
@@ -38,7 +39,7 @@ pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &Launcher) {
         HOST_SAVE_LABEL,
         &save_text(&card.host),
         ValueLettering::Body,
-        ink,
+        line_inks,
     );
     match &card.second_seat {
         Some(seat) => {
@@ -47,21 +48,21 @@ pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &Launcher) {
                 OWN_SAVE_LABEL,
                 &save_text(&seat.summary),
                 ValueLettering::Body,
-                ink,
+                line_inks,
             );
             value_line(
                 ui,
                 OWN_BODY_LABEL,
                 body_label(GUEST_BODY),
                 ValueLettering::Body,
-                ink,
+                line_inks,
             );
             ui.add_space(LINES_TO_NOTE_GAP_PX);
             ui.add(
                 Label::new(
                     RichText::new(SEAT_KEPT_NOTE)
                         .font(small_font())
-                        .color(INK_MUTED),
+                        .color(ink_muted()),
                 )
                 .wrap(),
             );
@@ -72,7 +73,7 @@ pub(super) fn draw_campaign_card(ui: &mut Ui, launcher: &Launcher) {
                 OWN_SAVE_LABEL,
                 NO_SEAT_YET,
                 ValueLettering::Body,
-                (INK, INK_MUTED),
+                (ink(), ink_muted()),
             );
         }
     }

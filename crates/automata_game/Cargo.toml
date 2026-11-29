@@ -11,8 +11,8 @@ name = "all"
 path = "tests/all.rs"
 
 [dependencies]
-nt_hook = { workspace = true }
-nt_wire = { workspace = true }
+kindred_hook = { workspace = true }
+kindred_wire = { workspace = true }
 serde = { workspace = true }
 
 [lints]

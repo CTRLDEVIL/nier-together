@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use nt_net::PeerId;
-use nt_wire::{GameMessage, LinkPayload, Member};
+use kindred_net::PeerId;
+use kindred_wire::{GameMessage, LinkPayload, Member};
 
 use crate::{LinkStatus, MemberStatus};
 

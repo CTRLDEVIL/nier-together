@@ -2,7 +2,7 @@ use eframe::egui::epaint::RectShape;
 use eframe::egui::{Color32, Mesh, Painter, Rect, TextureHandle, pos2};
 use nt_launcher_core::{SeatArt, crop_share_around_focus};
 
-use crate::app::palette::{BAND, GROUND};
+use crate::app::palette::{band, ground};
 
 const SEAT_FADE_STOPS: [(f32, f32); 5] = [
     (0.0, 0.16),
@@ -20,7 +20,7 @@ pub(super) fn paint_seat_art(
     shown: f32,
 ) {
     let Some(art) = art else {
-        painter.rect_filled(rect, 0.0, BAND.gamma_multiply(shown));
+        painter.rect_filled(rect, 0.0, band().gamma_multiply(shown));
         painter.add(fade_mesh(rect));
         return;
     };
@@ -46,7 +46,7 @@ fn fade_mesh(rect: Rect) -> Mesh {
     let mut mesh = Mesh::default();
     for (index, (at, alpha)) in SEAT_FADE_STOPS.into_iter().enumerate() {
         let y = rect.top() + at * rect.height();
-        let color = GROUND.gamma_multiply(alpha);
+        let color = ground().gamma_multiply(alpha);
         mesh.colored_vertex(pos2(rect.left(), y), color);
         mesh.colored_vertex(pos2(rect.right(), y), color);
         if index > 0 {

@@ -11,7 +11,7 @@ name = "all"
 path = "tests/all.rs"
 
 [dependencies]
-nt_hook = { workspace = true }
+kindred_hook = { workspace = true }
 replicant_proto = { workspace = true }
 
 [dev-dependencies]

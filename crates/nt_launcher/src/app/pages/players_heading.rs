@@ -1,7 +1,7 @@
 use eframe::egui::{Align2, FontId, Ui, pos2};
 use nt_launcher_core::CAMPAIGN_PLAYER_COUNT;
 
-use crate::app::palette::{INK, INK_MUTED};
+use crate::app::palette::{ink, ink_muted};
 use crate::app::parts::section_heading;
 use crate::app::style::light_family;
 
@@ -27,13 +27,13 @@ pub(super) fn players_heading(ui: &mut Ui, party: usize, max_players: u8) {
         Align2::RIGHT_CENTER,
         format!(" / {max_players}"),
         font.clone(),
-        INK_MUTED,
+        ink_muted(),
     );
     painter.text(
         pos2(of.left(), middle.y),
         Align2::RIGHT_CENTER,
         party.to_string(),
         font,
-        INK,
+        ink(),
     );
 }

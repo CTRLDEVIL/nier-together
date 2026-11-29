@@ -2,12 +2,13 @@ use automata_game::character::Character;
 use automata_game::downed::DownedSignal;
 use automata_game::event_follow::EventAskWhat;
 use automata_game::exe::ExeVariant;
+use automata_game::mode::STORY_MODE;
 use automata_game::partner::{RecordedStart, RemoteStateIds};
 use automata_game::partner_flight::FlightReport;
 use automata_game::shared_defeat::{DefeatNote, DefeatWay, RestorePlace};
 use automata_game::story_steps::{StepAnswer, StoryStepAnswer, StoryStepAsk, StoryStepDone};
 use automata_proto::*;
-use nt_wire::{MemberPing, STORY_MODE, SessionRules};
+use kindred_wire::{MemberPing, SessionRules};
 
 const GOLDEN_HEX: &str = include_str!("golden_wire.hex");
 
@@ -254,6 +255,7 @@ fn samples() -> Vec<Message> {
             paused: true,
         },
         Message::SessionJump(SessionJumpOrder { start_index: 41 }),
+        Message::LobbySave(kindred_wire::LobbySave { save: Some(3) }),
     ]
 }
 

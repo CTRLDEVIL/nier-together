@@ -4,7 +4,7 @@ use automata_game::story_jump::{
     Landing, OPEN_STORY_JUMPS, PressOutcome, menu_label, press_outcome, story_jump_by_id,
 };
 use automata_game::travel::{GoToPartnerRefusal, JumpRefusal, TravelPoint, TravelView};
-use nt_hook::menu::{
+use kindred_hook::menu::{
     AreaChangeRefusal, AreaEntry, CoOpStatus, ExtraPanel, FixEntry, FixOutcome, GameMenu, MenuNote,
     SectionKind, StoryJumpEntry,
 };

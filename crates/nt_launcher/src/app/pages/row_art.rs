@@ -1,8 +1,9 @@
 use eframe::egui::epaint::RectShape;
-use eframe::egui::{Color32, Mesh, Painter, Rect, TextureHandle, pos2};
+use eframe::egui::{Mesh, Painter, Rect, TextureHandle, pos2};
 use nt_launcher_core::{ArtFocus, crop_around_focus, fade_alpha};
 
-use crate::app::palette::GROUND;
+use crate::app::palette::{from_shared, ground};
+use crate::app::theme::theme;
 
 const FADE_SOLID_PX: f32 = 96.0;
 const FADE_EASE_START: f32 = 0.35;
@@ -43,7 +44,7 @@ pub(super) fn paint_row_art(
         anchor,
     );
     let uv = Rect::from_min_max(pos2(crop.min_u, crop.min_v), pos2(crop.max_u, crop.max_v));
-    let tint = Color32::WHITE.gamma_multiply(light.shown);
+    let tint = from_shared(theme().art_tint).gamma_multiply(light.shown);
     painter.add(RectShape::filled(art_rect, 0.0, tint).with_texture(art.id(), uv));
     painter.add(cover_mesh(art_rect, light.brightened));
 }
@@ -65,7 +66,7 @@ fn cover_mesh(art_rect: Rect, brightened: f32) -> Mesh {
     }
     let mut mesh = Mesh::default();
     for (index, (x, alpha)) in columns.into_iter().enumerate() {
-        let color = GROUND.gamma_multiply(alpha);
+        let color = ground().gamma_multiply(alpha);
         mesh.colored_vertex(pos2(x, art_rect.top()), color);
         mesh.colored_vertex(pos2(x, art_rect.bottom()), color);
         if index > 0 {

@@ -15,10 +15,11 @@ path = "tests/all.rs"
 
 [dependencies]
 replicant_game = { workspace = true }
-nt_hook = { workspace = true }
-nt_net = { workspace = true }
+kindred_hook = { workspace = true }
+kindred_net = { workspace = true }
 replicant_proto = { workspace = true }
-nt_ui_style = { workspace = true }
+kindred_ui_style = { workspace = true }
+nt_theme = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
 
@@ -29,7 +30,7 @@ ruzstd = { workspace = true }
 windows-sys = { workspace = true }
 
 [dev-dependencies]
-nt_wire = { workspace = true }
+kindred_wire = { workspace = true }
 
 [features]
 probes = ["replicant_game/probes"]

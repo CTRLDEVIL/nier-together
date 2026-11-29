@@ -6,7 +6,7 @@ use nt_launcher_core::{StripArt, crop_share_around_focus};
 
 use crate::app::pages::own_pick::OwnPick;
 use crate::app::pages::own_pick::Step;
-use crate::app::palette::{BAND, GROUND, INK, INK_MUTED};
+use crate::app::palette::{band, ground, ink, ink_muted};
 use crate::app::parts::{caps_galley, paint_triangle_left, paint_triangle_right};
 use crate::app::style::light_family;
 
@@ -40,15 +40,15 @@ pub(super) fn draw_board_strip(
     match art {
         Some(art) => paint_strip_art(ui.painter(), rect, art, crop),
         None => {
-            ui.painter().rect_filled(rect, 0.0, BAND);
+            ui.painter().rect_filled(rect, 0.0, band());
         }
     }
     ui.painter().add(cover_mesh(rect));
-    let key = caps_galley(ui.painter(), YOUR_CHARACTER_KEY, INK_MUTED);
+    let key = caps_galley(ui.painter(), YOUR_CHARACTER_KEY, ink_muted());
     let key_top = rect.top() + KEY_TOP_PX;
     let chooser_top = key_top + key.size().y + KEY_TO_CHOOSER_PX;
     ui.painter()
-        .galley(pos2(rect.left(), key_top), key, INK_MUTED);
+        .galley(pos2(rect.left(), key_top), key, ink_muted());
     draw_chooser(ui, pos2(rect.left(), chooser_top), own)
 }
 
@@ -69,7 +69,7 @@ fn cover_mesh(rect: Rect) -> Mesh {
     let mut mesh = Mesh::default();
     for (index, (at_px, alpha)) in STRIP_COVER_STOPS_PX.into_iter().enumerate() {
         let x = rect.left() + at_px * scale;
-        let color = GROUND.gamma_multiply(alpha);
+        let color = ground().gamma_multiply(alpha);
         mesh.colored_vertex(pos2(x, rect.top()), color);
         mesh.colored_vertex(pos2(x, rect.bottom()), color);
         if index > 0 {
@@ -83,13 +83,15 @@ fn cover_mesh(rect: Rect) -> Mesh {
 
 fn draw_chooser(ui: &mut Ui, top_left: eframe::egui::Pos2, own: &OwnPick) -> Option<Step> {
     let font = FontId::new(CHOOSER_SIZE_PX, light_family());
-    let galley = ui.painter().layout_no_wrap(own.label.to_owned(), font, INK);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(own.label.to_owned(), font, ink());
     let middle = top_left.y + CHOOSER_HEIGHT_PX / 2.0;
     if !own.steppable() {
         ui.painter().galley(
             pos2(top_left.x, middle - galley.size().y / 2.0),
             galley,
-            INK,
+            ink(),
         );
         return None;
     }
@@ -100,10 +102,20 @@ fn draw_chooser(ui: &mut Ui, top_left: eframe::egui::Pos2, own: &OwnPick) -> Opt
     let back = arrow_response(ui, back_tip.x, middle, "board-step-back");
     let forward = arrow_response(ui, forward_left, middle, "board-step-forward");
     let painter = ui.painter();
-    let arrow_ink = |response: &Response| if response.hovered() { INK } else { INK_MUTED };
+    let arrow_ink = |response: &Response| {
+        if response.hovered() {
+            ink()
+        } else {
+            ink_muted()
+        }
+    };
     paint_triangle_left(painter, back_tip, arrow_ink(&back));
     paint_triangle_right(painter, forward_tip, arrow_ink(&forward));
-    painter.galley(pos2(text_left, middle - galley.size().y / 2.0), galley, INK);
+    painter.galley(
+        pos2(text_left, middle - galley.size().y / 2.0),
+        galley,
+        ink(),
+    );
     if back.clicked() {
         Some(Step::Back)
     } else if forward.clicked() {

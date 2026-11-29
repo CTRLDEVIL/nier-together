@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 
-use nt_net::LocalLinkTransport;
+use kindred_net::LocalLinkTransport;
 use replicant_game::build::SUPPORTED_PE_IDENTITY;
 use replicant_proto::BuildGate;
 

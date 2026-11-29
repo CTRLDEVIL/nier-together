@@ -1,8 +1,8 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use hudhook::imgui::Ui;
-use nt_hook::menu_view::parts::{note_line, switch_line};
-use nt_ui_style::INK_MUTED;
+use kindred_hook::menu_view::menu_palette;
+use kindred_hook::menu_view::parts::{note_line, switch_line};
 
 use crate::hud::game_log_hook::game_log_is_hooked;
 use crate::hud::minimap_dot::draw_minimap_tuning;
@@ -44,11 +44,15 @@ pub(crate) fn draw_hud_settings(ui: &Ui) {
         note_line(
             ui,
             "Co-op lines are drawn by the overlay: the game's own log is not hooked.",
-            INK_MUTED,
+            menu_palette().ink_muted,
         );
     }
     draw_minimap_tuning(ui);
-    note_line(ui, "These last until the game closes.", INK_MUTED);
+    note_line(
+        ui,
+        "These last until the game closes.",
+        menu_palette().ink_muted,
+    );
 }
 
 fn checkbox(ui: &Ui, label: &str, setting: &AtomicBool) {

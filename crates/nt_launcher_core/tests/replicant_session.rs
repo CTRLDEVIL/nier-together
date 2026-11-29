@@ -3,12 +3,13 @@ use std::time::{Duration, Instant};
 
 use nt_launcher_core::{LauncherConfig, LauncherCore, LauncherNet, NetState, judge_rejection_text};
 
-use nt_net::{
+use kindred_net::{
     Channel, HANDSHAKE_TIMEOUT, KEEPALIVE_INTERVAL, LeaveReason, LoopbackNetwork,
-    LoopbackTransport, PeerId, REFUSAL_LINGER, Role, Session, SessionConfig, SessionEvent,
-    Transport, TransportEvent,
+    LoopbackTransport, PEER_TIMEOUT, PeerId, REFUSAL_LINGER, Role, Session, SessionConfig,
+    SessionEvent, Transport, TransportEvent,
 };
-use nt_wire::{STORY_MODE, SessionRules};
+use kindred_wire::SessionRules;
+use nt_launcher_core::STORY_MODE;
 use replicant_proto::{
     BuildGate, CombatEvent, EnemyGone, EnemyGoneReason, EnemyId, FollowPhase, Hello, Member,
     Message, PROTOCOL_VERSION, PlayerState, RejectReason, decode, encode,
@@ -267,7 +268,8 @@ fn keepalive_pings_measure_the_round_trip() {
 fn a_silent_peer_times_out() {
     let mut pair = Pair::new(BUILD);
     pair.network.drop_all_messages(true);
-    for _ in 0..8 {
+    let keepalives_past_the_timeout = PEER_TIMEOUT.as_secs() / KEEPALIVE_INTERVAL.as_secs() + 3;
+    for _ in 0..keepalives_past_the_timeout {
         pair.advance(KEEPALIVE_INTERVAL);
     }
     assert!(pair.host_events.iter().any(|event| matches!(
@@ -409,7 +411,7 @@ fn session_messages_cannot_be_sent_as_relayed() {
 
 #[test]
 fn every_way_a_link_ends_has_its_own_words() {
-    use nt_net::DisconnectReason;
+    use kindred_net::DisconnectReason;
     let labels = [
         LeaveReason::Quit.label(),
         LeaveReason::TimedOut.label(),

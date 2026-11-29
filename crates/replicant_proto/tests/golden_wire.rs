@@ -1,4 +1,5 @@
-use nt_wire::{BuildGate, MemberPing, STORY_MODE, SessionRules};
+use kindred_wire::{BuildGate, MemberPing, SessionRules};
+use replicant_proto::STORY_MODE;
 use replicant_proto::*;
 
 const GOLDEN_HEX: &str = include_str!("golden_wire.hex");
@@ -841,6 +842,7 @@ fn samples() -> Vec<Message> {
             in_side_view: true,
             side_view_door: 1,
         }),
+        Message::LobbySave(kindred_wire::LobbySave { save: Some(3) }),
     ]
 }
 

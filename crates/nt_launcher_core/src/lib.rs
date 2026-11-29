@@ -4,16 +4,12 @@ mod bridge;
 mod campaign_flow;
 mod config;
 mod coop_save_delete;
-mod copy_feedback;
 mod core;
 mod error;
 mod event;
 mod launcher_game;
 mod launcher_net;
-mod launcher_scale;
 mod lobby_rules;
-mod log_upload;
-mod motion;
 mod probe;
 mod profile;
 mod report;
@@ -21,9 +17,8 @@ mod seat_transfer;
 
 use std::time::Duration;
 
-use nt_wire::STORY_MODE;
-
-pub use nt_wire::SessionRules;
+pub use kindred_wire::SessionRules;
+pub use profile::STORY_MODE;
 
 pub(crate) const STORY_RULES: SessionRules = SessionRules {
     mode: STORY_MODE,
@@ -58,12 +53,25 @@ pub use coop_save_delete::{
     coop_saves_in_whole_folder, delete_coop_saves, is_coop_save_name, keep_newest_deleted_folders,
     whole_coop_saves_folder,
 };
-pub use copy_feedback::{COPIED_HOLD_SECONDS, copied_shown};
 pub use core::LauncherCore;
 pub use error::NetError;
 pub use event::{
     ConnectionState, LauncherEvent, LinkStatus, MemberChange, MemberStatus, NetState, NetStatus,
     options_differ_from_last,
+};
+pub use kindred_launcher_core::LauncherScale;
+pub use kindred_launcher_core::copy_feedback::{COPIED_HOLD_SECONDS, copied_shown};
+pub use kindred_launcher_core::log_upload::{
+    BundleFile, BundleHeader, LOG_FILE_TAIL_CAP_BYTES, LogFileEntry, MAX_UPLOAD_BODY_BYTES,
+    UPLOAD_TIMEOUT_SECONDS, UPLOAD_TOKEN_HEADER, build_bundle, gunzip_text, gzip_text,
+    is_allowed_upload_name, is_run_log_name, is_valid_install_id, log_upload_offered,
+    new_install_id, origin_of, parse_sent_marker, pick_since, pick_unsent, render_sent_marker,
+    role_of_files, upload_file_name, upload_url,
+};
+pub use kindred_launcher_core::motion::{
+    ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, METER_FOLLOW_MS, MotionClock, ROW_ART_BRIGHTEN_MS,
+    SEAT_ENTER_MS, SEAT_FIRST_DELAY_MS, SEAT_STAGGER_MS, SECTION_ENTER_MS, SECTION_STAGGER_MS,
+    SELECTION_SWEEP_MS, STATUS_INVERT_MS, Sweep, Transition, drift_offset_px,
 };
 pub use launcher_game::{
     GameSaves, LauncherGame, SeatError, changed_slot, check_seat, coop_file_name,
@@ -71,7 +79,6 @@ pub use launcher_game::{
     seat_with_name, session_file_with_seat, vanilla_file_name,
 };
 pub use launcher_net::LauncherNet;
-pub use launcher_scale::LauncherScale;
 pub use lobby_rules::{
     AfterSessionEnd, LobbyOption, LobbyPermissions, PlayerStatus, ROSTER_COLUMN_SEATS, ReadyInputs,
     Roster, RosterSeat, ScaleUpInputs, SeatNameChoice, SeatNameInputs, SessionEndCause,
@@ -81,18 +88,6 @@ pub use lobby_rules::{
     option_available, own_seat_name, player_status, remove_offered, roster, rules_for_mode,
     rules_with_map, scale_up_offered, session_end_log_line, start_allowed, start_button,
     ticket_check,
-};
-pub use log_upload::{
-    BUNDLE_TITLE_LINE, BundleFile, BundleHeader, LOG_FILE_TAIL_CAP_BYTES, LogFileEntry,
-    MAX_UPLOAD_BODY_BYTES, UPLOAD_TIMEOUT_SECONDS, UPLOAD_TOKEN_HEADER, build_bundle, gunzip_text,
-    gzip_text, is_allowed_upload_name, is_run_log_name, is_valid_install_id, log_upload_offered,
-    new_install_id, origin_of, parse_sent_marker, pick_since, pick_unsent, render_sent_marker,
-    role_of_files, upload_file_name, upload_url,
-};
-pub use motion::{
-    ART_FADE_MS, Easing, HATCH_DRIFT_MS_PER_PX, METER_FOLLOW_MS, MotionClock, ROW_ART_BRIGHTEN_MS,
-    SEAT_ENTER_MS, SEAT_FIRST_DELAY_MS, SEAT_STAGGER_MS, SECTION_ENTER_MS, SECTION_STAGGER_MS,
-    SELECTION_SWEEP_MS, STATUS_INVERT_MS, Sweep, Transition, drift_offset_px,
 };
 pub use profile::{
     ALL_PROFILES, AUTOMATA, CAMPAIGN_PLAYER_COUNT, CO_OP_CAMPAIGN, Character, CharacterArt,

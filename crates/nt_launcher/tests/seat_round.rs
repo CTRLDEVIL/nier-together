@@ -1,6 +1,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use kindred_net::{LoopbackNetwork, Transport};
 use nt_launcher::saves::{
     SlotSummary, coop_campaigns_path, coop_gamedata_path, read_campaign_seat, read_campaigns,
     read_hidden_copy, read_unsent, seat_backups_dir,
@@ -10,7 +11,6 @@ use nt_launcher_core::{
     LauncherConfig, LauncherCore, LauncherEvent, LauncherNet, NetState,
     SEAT_DELIVERY_TIMEOUT_SECONDS, StartGateStep, TransportFactory,
 };
-use nt_net::{LoopbackNetwork, Transport};
 use replicant_game::story_progress::{
     SLOT_BYTES, SLOTS_FILE_OFFSET, fix_header_checksum, fix_slot_checksum, seat_bytes_of,
 };

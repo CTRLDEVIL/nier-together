@@ -1,3 +1,3 @@
 mod session_mode;
 
-pub use session_mode::{FREE_ROAM_MODE, SessionMode};
+pub use session_mode::{FREE_ROAM_MODE, STORY_MODE, SessionMode};

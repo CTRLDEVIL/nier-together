@@ -584,10 +584,12 @@ fn free_roam_keeps_each_players_own_pick_and_lets_two_share_one() {
         "2b"
     );
     assert_eq!(own_character_id(&AUTOMATA, free_roam, false, None), "2b");
-    let mut config = nt_launcher::config::LauncherConfig::default();
-    assert!(config.set_character_id(AUTOMATA.game_id, "a2"));
+    let mut config =
+        nt_launcher::config::LauncherConfig::<nt_launcher::config::NierSettings>::default();
+    assert!(config.game.set_character_id(AUTOMATA.game_id, "a2"));
     assert_eq!(
         config
+            .game
             .character_ids
             .get(AUTOMATA.game_id)
             .map(String::as_str),

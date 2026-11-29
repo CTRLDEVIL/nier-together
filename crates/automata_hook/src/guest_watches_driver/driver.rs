@@ -17,9 +17,9 @@ use automata_game::save_redirect::SaveRole;
 use automata_game::travel::JumpRole;
 use automata_game::watch_pause::{WatchPause, WatchPauseReadings};
 use automata_proto::PlayerState;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::net_clock_ms;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::net_clock_ms;
 
 use crate::event_follow_driver::set_host_pause_note_due;
 use crate::game_calls::GameCalls;

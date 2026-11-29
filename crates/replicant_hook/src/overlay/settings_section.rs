@@ -1,8 +1,8 @@
 use hudhook::imgui::Ui;
-use nt_hook::menu_view::MENU_GROUP_GAP_PX;
-use nt_hook::menu_view::parts::{MeterStep, meter_line, note_line, option_line};
-use nt_ui_style::{
-    ControlLook, ENEMY_DAMAGE_METER_CELLS, ENEMY_HEALTH_METER_CELLS, INK_MUTED, OptionNesting,
+use kindred_hook::menu_view::parts::{MeterStep, meter_line, note_line, option_line};
+use kindred_hook::menu_view::{MENU_GROUP_GAP_PX, menu_palette};
+use kindred_ui_style::{
+    ControlLook, ENEMY_DAMAGE_METER_CELLS, ENEMY_HEALTH_METER_CELLS, OptionNesting,
 };
 use replicant_proto::{MAX_ENEMY_DAMAGE_PERCENT, MAX_ENEMY_HEALTH_PERCENT, SessionOptions};
 
@@ -52,7 +52,7 @@ pub(super) fn draw_settings_section(ui: &Ui) {
         } else {
             "The launcher is not linked: changes last until the game closes."
         },
-        INK_MUTED,
+        menu_palette().ink_muted,
     );
 }
 
@@ -132,7 +132,7 @@ fn draw_host_only_options(ui: &Ui, slot: Option<u8>, options: Option<SessionOpti
         } else {
             "The host chooses these once someone joins."
         },
-        INK_MUTED,
+        menu_palette().ink_muted,
     );
 }
 

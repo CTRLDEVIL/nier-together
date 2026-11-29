@@ -1,15 +1,16 @@
+use crate::app::NierLauncherExt;
 use eframe::egui::{
     Align, Align2, Layout, Rect, Response, Ui, UiBuilder, pos2, text::LayoutJob, vec2,
 };
 use nt_launcher_core::{StartButton, StartInputs, start_allowed, start_button};
 
-use crate::app::palette::{BAND, INK_MUTED, NOT_READY};
+use crate::app::palette::{band, ink_muted, not_ready};
 use crate::app::parts::{
     LINE_BUTTON_HEIGHT_PX, LineTone, caps_galley, command_button, copy_line, line_button,
     paint_double_rule,
 };
 use crate::app::style::{body_font, small_font};
-use crate::app::{Launcher, NetForms, Screen};
+use crate::app::{NetForms, NierLauncher, Screen};
 use crate::net::NetState;
 
 const TICKET_LEFT_PX: f32 = 24.0;
@@ -39,9 +40,9 @@ enum TicketShown {
     Nothing,
 }
 
-pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) {
+pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut NierLauncher, forms: &mut NetForms) {
     let bar = ui.max_rect();
-    ui.painter().rect_filled(bar, 0.0, BAND);
+    ui.painter().rect_filled(bar, 0.0, band());
     paint_double_rule(ui.painter(), bar.x_range(), bar.top());
     let state = forms.net.status().state;
     let actions_left = ui
@@ -60,9 +61,10 @@ pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut N
     let line_width = line_rect.width();
     let shown = ticket_shown(launcher, forms, &state);
     if !matches!(shown, TicketShown::Nothing) {
-        let key = caps_galley(ui.painter(), TICKET_KEY, INK_MUTED);
+        let key = caps_galley(ui.painter(), TICKET_KEY, ink_muted());
         let key_top = line_rect.center().y - key.size().y / 2.0;
-        ui.painter().galley(pos2(key_left, key_top), key, INK_MUTED);
+        ui.painter()
+            .galley(pos2(key_left, key_top), key, ink_muted());
     }
     match shown {
         TicketShown::Copy(ticket) => {
@@ -85,12 +87,12 @@ pub(super) fn draw_lobby_bar(ui: &mut Ui, launcher: &mut Launcher, forms: &mut N
 /// home.
 pub(super) fn draw_ended_lobby_bar(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     reason: &str,
 ) {
     let bar = ui.max_rect();
-    ui.painter().rect_filled(bar, 0.0, BAND);
+    ui.painter().rect_filled(bar, 0.0, band());
     paint_double_rule(ui.painter(), bar.x_range(), bar.top());
     let actions_left = ui
         .scope_builder(
@@ -143,13 +145,13 @@ fn reason_slot(bar: Rect, actions_left: f32) -> Rect {
     )
 }
 
-fn ticket_shown(launcher: &Launcher, forms: &NetForms, state: &NetState) -> TicketShown {
+fn ticket_shown(launcher: &NierLauncher, forms: &NetForms, state: &NetState) -> TicketShown {
     match state {
         NetState::Idle | NetState::Failed(_) => TicketShown::Nothing,
         NetState::Joining => TicketShown::Nothing,
         NetState::Hosting { ticket } => TicketShown::Copy(ticket.clone()),
-        NetState::Connected { .. } if launcher.link.guest => TicketShown::Nothing,
-        NetState::Connected { .. } => match &launcher.link.ticket {
+        NetState::Connected { .. } if launcher.session.link.guest => TicketShown::Nothing,
+        NetState::Connected { .. } => match &launcher.session.link.ticket {
             Some(ticket) => TicketShown::Copy(ticket.clone()),
             None if !forms.join_ticket.trim().is_empty() => {
                 TicketShown::Copy(forms.join_ticket.trim().to_owned())
@@ -161,7 +163,7 @@ fn ticket_shown(launcher: &Launcher, forms: &NetForms, state: &NetState) -> Tick
 
 fn draw_actions(
     ui: &mut Ui,
-    launcher: &mut Launcher,
+    launcher: &mut NierLauncher,
     forms: &mut NetForms,
     state: &NetState,
 ) -> f32 {
@@ -180,7 +182,7 @@ fn draw_actions(
             if leave.clicked() {
                 launcher.before_leaving(&*forms.net);
                 forms.leave();
-                launcher.lobby_started = false;
+                launcher.session.lobby_started = false;
                 launcher.screen = Screen::Home;
             }
             leave
@@ -190,10 +192,15 @@ fn draw_actions(
     last.rect.left()
 }
 
-fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetForms) -> Response {
-    let guest = launcher.link.guest;
+fn draw_connected_actions(
+    ui: &mut Ui,
+    launcher: &mut NierLauncher,
+    forms: &mut NetForms,
+) -> Response {
+    let guest = launcher.session.link.guest;
     let own = launcher.own_lobby_ready();
     let others: Vec<bool> = launcher
+        .session
         .link
         .members
         .iter()
@@ -203,10 +210,10 @@ fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetF
         && start_allowed(StartInputs {
             connected: true,
             viewer_is_guest: guest,
-            already_started: launcher.lobby_started,
+            already_started: launcher.session.lobby_started,
             own_ready: own.ready,
             others_ready: &others,
-            rules: launcher.link.rules,
+            rules: launcher.session.link.rules,
         });
     let can_rejoin = launcher.can_relaunch_and_rejoin();
     let start_kind = start_button(guest, can_rejoin);
@@ -241,7 +248,7 @@ fn draw_connected_actions(ui: &mut Ui, launcher: &mut Launcher, forms: &mut NetF
     if leave.clicked() {
         launcher.before_leaving(&*forms.net);
         forms.leave();
-        launcher.lobby_started = false;
+        launcher.session.lobby_started = false;
         launcher.screen = Screen::Home;
     }
     leave
@@ -267,12 +274,12 @@ fn plain_button(ui: &mut Ui, label: &str, enabled: bool) -> Response {
 
 fn paint_reason(ui: &Ui, slot: Rect, bar: Rect, reason: &str) {
     if slot.width() >= REASON_MIN_WIDTH_PX {
-        let mut job = LayoutJob::simple(reason.to_owned(), small_font(), NOT_READY, slot.width());
+        let mut job = LayoutJob::simple(reason.to_owned(), small_font(), not_ready(), slot.width());
         job.wrap.max_rows = REASON_MAX_ROWS;
         let galley = ui.painter().layout_job(job);
         let top = slot.center().y - galley.size().y / 2.0;
         ui.painter()
-            .galley(pos2(slot.left(), top), galley, NOT_READY);
+            .galley(pos2(slot.left(), top), galley, not_ready());
         return;
     }
     // No room in the bar: the reason sits just above it, at the right.
@@ -284,6 +291,6 @@ fn paint_reason(ui: &Ui, slot: Rect, bar: Rect, reason: &str) {
         Align2::RIGHT_CENTER,
         reason,
         small_font(),
-        NOT_READY,
+        not_ready(),
     );
 }

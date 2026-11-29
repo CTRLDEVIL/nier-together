@@ -1,12 +1,22 @@
 use std::path::Path;
 
-use nt_hook::hook_env::read_env;
-use nt_hook::net::{game_folder, parse_env_flag, parse_env_number, read_config_text};
+use kindred_hook::hook_env::read_env;
+use kindred_hook::net::{LinkFiles, game_folder, parse_env_flag, parse_env_number};
+use replicant_proto::NIER_ENV_PREFIXES;
 use serde::Deserialize;
 
-pub use nt_hook::net::{
-    AUTO_CONFIG_FILE_NAME, ConfigError as AutoConfigError, DEFAULT_LOG_FILE_NAME, LINK_ENV,
-    LOG_ENV, NAME_ENV, resolve_log_path,
+pub use kindred_hook::net::ConfigError as AutoConfigError;
+
+pub const AUTO_CONFIG_FILE_NAME: &str = "niertogether.toml";
+pub const OLD_AUTO_CONFIG_FILE_NAMES: &[&str] = &["nier-coop.toml", "replicant-coop.toml"];
+pub const DEFAULT_LOG_FILE_NAME: &str = "niertogether.log";
+pub const LINK_ENV: &str = "NIERTOGETHER_LINK";
+pub const NAME_ENV: &str = "NIERTOGETHER_NAME";
+pub const LOG_ENV: &str = "NIERTOGETHER_LOG";
+pub const NIER_LINK_FILES: LinkFiles = LinkFiles {
+    config_file_name: AUTO_CONFIG_FILE_NAME,
+    old_config_file_names: OLD_AUTO_CONFIG_FILE_NAMES,
+    log_file_name: DEFAULT_LOG_FILE_NAME,
 };
 
 pub const BOOT_SLOT_ENV: &str = "NIERTOGETHER_BOOT_SLOT";
@@ -120,8 +130,8 @@ impl AutoConfig {
 
     pub fn load_beside_game() -> Result<Option<Self>, AutoConfigError> {
         match game_folder() {
-            Some(folder) => Self::load_layered(&folder, read_env),
-            None => Self::layered(None, read_env),
+            Some(folder) => Self::load_layered(&folder, read_nier_env),
+            None => Self::layered(None, read_nier_env),
         }
     }
 
@@ -165,8 +175,20 @@ impl AutoConfig {
     }
 
     pub fn load_from_folder(folder: &Path) -> Result<Option<Self>, AutoConfigError> {
-        read_config_text(folder)?
+        NIER_LINK_FILES
+            .read_config_text(folder)?
             .map(|text| Self::parse(&text))
             .transpose()
     }
+}
+
+pub fn resolve_log_path(
+    from_environment: Option<String>,
+    from_config: impl FnOnce() -> Option<String>,
+) -> String {
+    NIER_LINK_FILES.resolve_log_path(from_environment, from_config)
+}
+
+pub fn read_nier_env(name: &str) -> Option<String> {
+    read_env(&NIER_ENV_PREFIXES, name)
 }

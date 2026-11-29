@@ -1,3 +1,4 @@
+use kindred_launcher_core::GameProfile as _;
 use nt_launcher_core::{
     ALL_PROFILES, AUTOMATA, CO_OP_CAMPAIGN, Character, GameProfile, GameSupport, REPLICANT,
     character_allowed, character_choices, profile_by_id,

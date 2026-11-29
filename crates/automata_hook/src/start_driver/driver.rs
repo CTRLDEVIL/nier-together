@@ -25,9 +25,9 @@ use automata_game::start::{
     UI_WORD_MASK_WITHOUT_TOP_BIT, newest_slot, saved_scene_request, title_idle,
 };
 use automata_game::travel::JumpRole;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::net_clock_ms;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::net_clock_ms;
 
 use crate::game_calls::GameCalls;
 use crate::game_hooks::{

@@ -8,9 +8,9 @@ use automata_game::shared_defeat::{
 };
 use automata_game::story_follow::StoryRequest;
 use automata_proto::Message;
-use nt_hook::build_gate::VerifiedBuild;
-use nt_hook::diagnostics::log_line;
-use nt_hook::net::net_clock_ms;
+use kindred_hook::build_gate::VerifiedBuild;
+use kindred_hook::diagnostics::log_line;
+use kindred_hook::net::net_clock_ms;
 
 use crate::game_calls::GameCalls;
 use crate::game_hooks::run_as_ours;
