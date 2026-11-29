@@ -1,14 +1,6 @@
 mod environment;
-mod launch;
 
 pub use environment::{character_environment, copy_environment, start_environment};
-pub use kindred_launcher_core::second_copy::{
-    CopyCommand, CopyExit, CopyOutput, EARLY_EXIT_SECONDS, LOGS_FOLDER_NAME, PROTON_SCRIPT_NAME,
-    ProtonSetup, RUNTIME_ENTRY_POINT_NAME, SECOND_COPY_LOG_NAME, STEAM_LAUNCHER_SCRIPT_NAME,
-    SecondCopy, TOOL_MANIFEST_NAME, build_command, copy_command, proton_script_from_config_info,
-    required_tool_app_id, runtime_entry_point, steam_client_root,
-};
-pub use launch::start_second_copy;
 
 pub const LINK_ENV: &str = "NIERTOGETHER_LINK";
 pub const NAME_ENV: &str = "NIERTOGETHER_NAME";

@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, Color32, ColorImage, UiBuilder, vec2};
 use egui_kittest::Harness;
 use egui_kittest::wgpu::WgpuTestRenderer;
+use kindred_launcher_core::install::ModStatus;
 use kindred_net::{
     AddressKind, AddressReach, IrohConfig, IrohTransport, LOCAL_LOOKUP_PORT, LinkProgress,
     LookupMeans, PathRoute, ProgressEntry, Transport,
@@ -17,14 +18,13 @@ use nt_launcher::app::{
     fixture_launcher,
 };
 use nt_launcher::game_link::{StartChoice, write_start};
+use nt_launcher::home::GameInstall;
 use nt_launcher::home::{GameCard, MapBannerStore};
-use nt_launcher::install::ModStatus;
 use nt_launcher::net::{
     ConnectionReport, ConnectionState, LOBBY_MODE_CONTINUE, LOBBY_MODE_NEW_GAME, LauncherNet,
     LinkStatus, LobbyReady, MemberStatus, NetError, NetState, NetStatus, SessionOptions,
 };
 use nt_launcher::saves::{SlotSummary, save_dir};
-use nt_launcher::steam::GameInstall;
 use nt_launcher_core::{
     ALL_PROFILES, AUTOMATA, CO_OP_CAMPAIGN, ConsoleClock, ConsoleTask, FREE_ROAM, FREE_ROAM_MODE,
     GameProfile, INVALID_TICKET_TEXT, LauncherScale, REPLICANT, SessionEndCause, banner_facts,
@@ -164,6 +164,7 @@ fn found_card(profile: &'static GameProfile, root: &Path) -> GameCard {
         installed_build: Some("3f2a91c".to_owned()),
         ready_build: None,
         exe_supported: true,
+        needs_setup: false,
     }
 }
 

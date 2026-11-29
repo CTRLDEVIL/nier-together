@@ -5,8 +5,8 @@ use nt_launcher_core::{LauncherConfig, LauncherCore, LauncherNet, NetState, judg
 
 use kindred_net::{
     Channel, HANDSHAKE_TIMEOUT, KEEPALIVE_INTERVAL, LeaveReason, LoopbackNetwork,
-    LoopbackTransport, PeerId, REFUSAL_LINGER, Role, Session, SessionConfig, SessionEvent,
-    Transport, TransportEvent,
+    LoopbackTransport, PEER_TIMEOUT, PeerId, REFUSAL_LINGER, Role, Session, SessionConfig,
+    SessionEvent, Transport, TransportEvent,
 };
 use kindred_wire::SessionRules;
 use nt_launcher_core::STORY_MODE;
@@ -268,7 +268,8 @@ fn keepalive_pings_measure_the_round_trip() {
 fn a_silent_peer_times_out() {
     let mut pair = Pair::new(BUILD);
     pair.network.drop_all_messages(true);
-    for _ in 0..8 {
+    let keepalives_past_the_timeout = PEER_TIMEOUT.as_secs() / KEEPALIVE_INTERVAL.as_secs() + 3;
+    for _ in 0..keepalives_past_the_timeout {
         pair.advance(KEEPALIVE_INTERVAL);
     }
     assert!(pair.host_events.iter().any(|event| matches!(

@@ -7,8 +7,8 @@ use nt_launcher_core::{
 use crate::app::theme::theme;
 use crate::app::{ConsoleRun, NetForms, NierLauncher};
 use crate::home::folder_display;
-use crate::install::ModStatus;
 use crate::net::LOBBY_MODE_CONTINUE;
+use kindred_launcher_core::install::ModStatus;
 
 /// The boot console's script for the wait under way at `now_ms`, from the launcher's own states.
 pub fn console_script(

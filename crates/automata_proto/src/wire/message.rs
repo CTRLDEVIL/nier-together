@@ -11,8 +11,8 @@ use automata_game::story_steps::{StoryStepAnswer, StoryStepAsk, StoryStepDone};
 use automata_game::travel::TeleportRequest;
 use kindred_wire::{
     EnvPrefixes, GameMessage, GameReadiness, Hello, InvitePrefixes, LinkPayload, LobbyCharacter,
-    LobbyMessage, LobbyPayload, LobbyReady, LobbyStart, Member, MemberPing, Ping, Pong, Reject,
-    SessionRules, Welcome,
+    LobbyMessage, LobbyPayload, LobbyReady, LobbySave, LobbyStart, Member, MemberPing, Ping, Pong,
+    Reject, SessionRules, Welcome,
 };
 use serde::{Deserialize, Serialize};
 
@@ -64,6 +64,7 @@ pub enum Message {
     StoryStepAnswer(StoryStepAnswer),
     EventPause { id: EventId, paused: bool },
     SessionJump(SessionJumpOrder),
+    LobbySave(LobbySave),
 }
 
 impl Message {
@@ -81,6 +82,7 @@ impl Message {
             Message::LobbyReady(_) => "LobbyReady",
             Message::LobbyStart(_) => "LobbyStart",
             Message::LobbyCharacter(_) => "LobbyCharacter",
+            Message::LobbySave(_) => "LobbySave",
             Message::Readiness(_) => "Readiness",
             Message::Teleport(_) => "Teleport",
             Message::EnemyRoster(_) => "EnemyRoster",
@@ -125,6 +127,7 @@ impl Message {
                 | Message::LobbyReady(_)
                 | Message::LobbyStart(_)
                 | Message::LobbyCharacter(_)
+                | Message::LobbySave(_)
                 | Message::Readiness(_)
                 | Message::Teleport(_)
                 | Message::EnemyRoster(_)
@@ -304,6 +307,7 @@ impl Message {
             | Message::Character(_)
             | Message::PathInfo(_)
             | Message::LobbyCharacter(_)
+            | Message::LobbySave(_)
             | Message::Readiness(_)
             | Message::EnemyDefeated(_)
             | Message::EnemyGone(_)
@@ -374,6 +378,7 @@ impl GameMessage for Message {
                 | Message::Character(_)
                 | Message::Readiness(_)
                 | Message::LobbyCharacter(_)
+                | Message::LobbySave(_)
                 | Message::LobbyReady(_)
                 | Message::Pickup(_)
         )
@@ -390,6 +395,7 @@ impl LobbyMessage for Message {
             LobbyPayload::Ready(ready) => Message::LobbyReady(ready),
             LobbyPayload::Start(start) => Message::LobbyStart(start),
             LobbyPayload::Character(character) => Message::LobbyCharacter(character),
+            LobbyPayload::Save(save) => Message::LobbySave(save),
             LobbyPayload::GameReadiness(readiness) => Message::Readiness(readiness),
         }
     }
@@ -399,6 +405,7 @@ impl LobbyMessage for Message {
             Message::LobbyReady(ready) => Ok(LobbyPayload::Ready(ready)),
             Message::LobbyStart(start) => Ok(LobbyPayload::Start(start)),
             Message::LobbyCharacter(character) => Ok(LobbyPayload::Character(character)),
+            Message::LobbySave(save) => Ok(LobbyPayload::Save(save)),
             Message::Readiness(readiness) => Ok(LobbyPayload::GameReadiness(readiness)),
             other => Err(other),
         }

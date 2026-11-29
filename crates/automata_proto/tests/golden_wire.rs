@@ -255,6 +255,7 @@ fn samples() -> Vec<Message> {
             paused: true,
         },
         Message::SessionJump(SessionJumpOrder { start_index: 41 }),
+        Message::LobbySave(kindred_wire::LobbySave { save: Some(3) }),
     ]
 }
 

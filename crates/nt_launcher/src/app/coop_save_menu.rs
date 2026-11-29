@@ -7,10 +7,10 @@ use nt_launcher_core::{
 };
 
 use crate::app::NierLauncher;
-use crate::install::game_running;
 use crate::saves::{
     BACKUP_FOLDER, backup_root, format_stamp, save_dir, save_folders, whole_coop_saves_dir,
 };
+use kindred_launcher_core::install::game_running;
 
 /// The right-click menu on a home row: which game it is for, where it opened, how many co-op saves that
 /// game had when it opened, and whether the delete waits for its second click.

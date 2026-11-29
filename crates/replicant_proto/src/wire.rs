@@ -131,8 +131,8 @@ pub use item_counts::{ItemCountEntry, ItemCounts, ItemTake, MAX_ITEM_COUNT_ENTRI
 pub use item_pickup::{ItemPickup, PickupSource};
 pub use kindred_wire::{
     BuildGate, GameReadiness, Hello, LOBBY_MODE_CONTINUE, LOBBY_MODE_NEW_GAME, LobbyCharacter,
-    LobbyReady, LobbyStart, MAX_LOBBY_SLOT, Member, Ping, Pong, Reject, RejectReason, Welcome,
-    WireError,
+    LobbyReady, LobbySave, LobbyStart, MAX_LOBBY_SLOT, Member, Ping, Pong, Reject, RejectReason,
+    Welcome, WireError,
 };
 pub use lift_call::{LiftCall, LiftCallAnswer, LiftCallOutcome};
 pub use lobby::LobbyBody;

@@ -418,7 +418,12 @@ impl<M: BridgeMessage> Bridge<M> {
                 self.local_game.game_reported(readiness);
                 return;
             }
-            Ok(LobbyPayload::Ready(_) | LobbyPayload::Start(_) | LobbyPayload::Character(_)) => {
+            Ok(
+                LobbyPayload::Ready(_)
+                | LobbyPayload::Start(_)
+                | LobbyPayload::Character(_)
+                | LobbyPayload::Save(_),
+            ) => {
                 return;
             }
             Err(message) => message,
@@ -614,6 +619,7 @@ impl<M: BridgeMessage> Bridge<M> {
                 }
                 return;
             }
+            Ok(LobbyPayload::Save(_)) => return,
             Err(message) => message,
         };
         match message.into_launcher() {

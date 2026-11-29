@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use nt_launcher::config::{ConfigRole, NierSettings, open_config_home};
+use kindred_launcher_core::config::open_config_home;
+use nt_launcher::config::{APP_DIR_NAME, NierSettings};
 use nt_launcher::game_link::{StartChoice, StartSetting};
 use nt_launcher_core::{LauncherScale, REPLICANT};
-use std::ffi::OsStr;
 
 use crate::scratch::fresh_dir;
 
@@ -23,6 +23,7 @@ fn game_folder_override_survives_a_save_and_load() {
         game_dirs: BTreeMap::from([("made-up".to_owned(), PathBuf::from("/games/other"))]),
         motion: false,
         scale: LauncherScale::Large,
+        game_settings: BTreeMap::new(),
         game: NierSettings {
             player_name: Some("Ayla".to_owned()),
             show_distance: true,
@@ -167,58 +168,6 @@ fn a_body_stored_by_an_older_launcher_is_ignored_and_dropped() {
 }
 
 #[test]
-fn the_old_folder_is_renamed_only_when_the_new_one_is_missing() {
-    use nt_launcher::config::{FolderMove, plan_folder_move};
-    assert_eq!(plan_folder_move(true, false), FolderMove::RenameOldToNew);
-    assert_eq!(plan_folder_move(true, true), FolderMove::Nothing);
-    assert_eq!(plan_folder_move(false, false), FolderMove::Nothing);
-    assert_eq!(plan_folder_move(false, true), FolderMove::Nothing);
-}
-
-#[cfg(unix)]
-#[test]
-fn moving_the_old_folder_keeps_its_files_and_leaves_a_link_behind() {
-    use nt_launcher::config::{FolderMove, move_folder};
-    let dir = fresh_dir("folder_move");
-    let old = dir.join("nier-coop");
-    let new = dir.join("niertogether");
-    std::fs::create_dir_all(&old).unwrap();
-    std::fs::write(old.join("launcher.toml"), "keep").unwrap();
-    assert_eq!(move_folder(&old, &new).unwrap(), FolderMove::RenameOldToNew);
-    assert_eq!(
-        std::fs::read_to_string(new.join("launcher.toml")).unwrap(),
-        "keep"
-    );
-    assert_eq!(
-        std::fs::read_to_string(old.join("launcher.toml")).unwrap(),
-        "keep"
-    );
-    assert_eq!(move_folder(&old, &new).unwrap(), FolderMove::Nothing);
-}
-
-#[cfg(unix)]
-#[test]
-fn an_existing_new_folder_is_never_overwritten() {
-    use nt_launcher::config::{FolderMove, move_folder};
-    let dir = fresh_dir("folder_move_keeps_new");
-    let old = dir.join("nier-coop");
-    let new = dir.join("niertogether");
-    std::fs::create_dir_all(&old).unwrap();
-    std::fs::create_dir_all(&new).unwrap();
-    std::fs::write(old.join("launcher.toml"), "old").unwrap();
-    std::fs::write(new.join("launcher.toml"), "new").unwrap();
-    assert_eq!(move_folder(&old, &new).unwrap(), FolderMove::Nothing);
-    assert_eq!(
-        std::fs::read_to_string(new.join("launcher.toml")).unwrap(),
-        "new"
-    );
-    assert_eq!(
-        std::fs::read_to_string(old.join("launcher.toml")).unwrap(),
-        "old"
-    );
-}
-
-#[test]
 fn each_game_keeps_its_own_folder_override() {
     let other = nt_launcher_core::GameProfile {
         game_id: "made-up",
@@ -229,124 +178,25 @@ fn each_game_keeps_its_own_folder_override() {
     config.set_game_dir_for(&other, Some(PathBuf::from("/games/second")));
     assert_eq!(
         config.game_dir_for(&REPLICANT),
-        Some(&PathBuf::from("/games/first"))
+        Some(PathBuf::from("/games/first"))
     );
     assert_eq!(
         config.game_dir_for(&other),
-        Some(&PathBuf::from("/games/second"))
+        Some(PathBuf::from("/games/second"))
     );
     config.set_game_dir_for(&other, None);
     assert_eq!(config.game_dir_for(&other), None);
     assert_eq!(
         config.game_dir_for(&REPLICANT),
-        Some(&PathBuf::from("/games/first"))
-    );
-}
-
-#[test]
-fn the_first_launcher_takes_the_lock_and_the_second_gets_its_own_folder() {
-    let base = fresh_dir("config_home_lock");
-    let first = open_config_home(None, Some(base.clone()), 0).unwrap();
-    assert_eq!(first.role, ConfigRole::First);
-    assert!(first.holds_lock());
-    assert_eq!(first.dir, base.join("niertogether"));
-    let second = open_config_home(None, Some(base.clone()), 0).unwrap();
-    assert_eq!(second.role, ConfigRole::Second);
-    assert!(!second.holds_lock());
-    assert_eq!(second.dir, base.join("niertogether/second"));
-}
-
-#[test]
-fn the_lock_is_free_again_after_the_first_launcher_is_dropped() {
-    let base = fresh_dir("config_home_release");
-    let first = open_config_home(None, Some(base.clone()), 0).unwrap();
-    drop(first);
-    let next = open_config_home(None, Some(base.clone()), 0).unwrap();
-    assert_eq!(next.role, ConfigRole::First);
-}
-
-#[test]
-fn the_override_wins_and_takes_no_lock() {
-    let base = fresh_dir("config_home_override");
-    let _first = open_config_home(None, Some(base.clone()), 0).unwrap();
-    let forced = open_config_home(Some(OsStr::new("/tmp/forced")), Some(base), 0).unwrap();
-    assert_eq!(forced.role, ConfigRole::Override);
-    assert_eq!(forced.dir, PathBuf::from("/tmp/forced"));
-    assert!(!forced.holds_lock());
-}
-
-#[test]
-fn an_empty_override_is_ignored() {
-    let base = fresh_dir("config_home_empty_override");
-    let home = open_config_home(Some(OsStr::new("")), Some(base.clone()), 0).unwrap();
-    assert_eq!(home.role, ConfigRole::First);
-    assert_eq!(home.dir, base.join("niertogether"));
-}
-
-#[test]
-fn the_second_folder_starts_from_a_copy_of_the_main_file_and_then_stays_apart() {
-    let base = fresh_dir("config_home_seed");
-    let first = open_config_home(None, Some(base.clone()), 0).unwrap();
-    let main_file = first.dir.join("launcher.toml");
-    let main = LauncherConfig {
-        game: NierSettings {
-            player_name: Some("Host".to_owned()),
-            ..NierSettings::default()
-        },
-        ..LauncherConfig::default()
-    };
-    main.save(&main_file).unwrap();
-    let second = open_config_home(None, Some(base.clone()), 0).unwrap();
-    assert!(second.seeded_from_main);
-    let second_file = second.dir.join("launcher.toml");
-    let mut copy = LauncherConfig::load(&second_file);
-    assert_eq!(copy.game.player_name.as_deref(), Some("Host"));
-    copy.game.player_name = Some("Guest".to_owned());
-    copy.save(&second_file).unwrap();
-    let again = open_config_home(None, Some(base), 0).unwrap();
-    assert!(!again.seeded_from_main);
-    assert_eq!(
-        LauncherConfig::load(&main_file).game.player_name.as_deref(),
-        Some("Host")
-    );
-    assert_eq!(
-        LauncherConfig::load(&second_file)
-            .game
-            .player_name
-            .as_deref(),
-        Some("Guest")
-    );
-}
-
-#[test]
-fn two_launchers_with_separate_folders_keep_their_own_names() {
-    let first = fresh_dir("config_apart_first").join("launcher.toml");
-    let second = fresh_dir("config_apart_second").join("launcher.toml");
-    let mut config = LauncherConfig {
-        game: NierSettings {
-            player_name: Some("Host".to_owned()),
-            ..NierSettings::default()
-        },
-        ..LauncherConfig::default()
-    };
-    config.save(&first).unwrap();
-    config.game.player_name = Some("Guest".to_owned());
-    config.save(&second).unwrap();
-    assert_eq!(
-        LauncherConfig::load(&first).game.player_name.as_deref(),
-        Some("Host")
-    );
-    assert_eq!(
-        LauncherConfig::load(&second).game.player_name.as_deref(),
-        Some("Guest")
+        Some(PathBuf::from("/games/first"))
     );
 }
 
 #[test]
 fn a_character_pick_is_stored_once_and_survives_another_launchers_save() {
     let base = fresh_dir("config_pick_survives");
-    let first = open_config_home(None, Some(base.clone()), 0).unwrap();
-    let second = open_config_home(None, Some(base), 0).unwrap();
+    let first = open_config_home(APP_DIR_NAME, None, Some(base.clone()), 0).unwrap();
+    let second = open_config_home(APP_DIR_NAME, None, Some(base), 0).unwrap();
     let first_file = first.dir.join("launcher.toml");
     let mut host = LauncherConfig::default();
     assert!(host.game.set_character_id("made-up", "blue"));
@@ -366,68 +216,6 @@ fn a_character_pick_is_stored_once_and_survives_another_launchers_save() {
         Some("blue")
     );
     assert_eq!(host.game.character_ids, reloaded.game.character_ids);
-}
-
-#[cfg(unix)]
-#[test]
-fn the_oldest_folder_name_moves_to_the_new_one_when_no_newer_old_folder_exists() {
-    use nt_launcher::config::{FolderMove, OLD_APP_DIR_NAMES, move_old_folders_into};
-    let dir = fresh_dir("folder_move_oldest");
-    std::fs::create_dir_all(dir.join("replicant-coop")).unwrap();
-    std::fs::write(dir.join("replicant-coop/launcher.toml"), "oldest").unwrap();
-    assert_eq!(
-        move_old_folders_into(&dir, &OLD_APP_DIR_NAMES, "niertogether").unwrap(),
-        FolderMove::RenameOldToNew
-    );
-    assert_eq!(
-        std::fs::read_to_string(dir.join("niertogether/launcher.toml")).unwrap(),
-        "oldest"
-    );
-    assert_eq!(
-        std::fs::read_to_string(dir.join("replicant-coop/launcher.toml")).unwrap(),
-        "oldest"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn the_newer_old_folder_wins_and_the_oldest_one_is_left_alone() {
-    use nt_launcher::config::{FolderMove, OLD_APP_DIR_NAMES, move_old_folders_into};
-    let dir = fresh_dir("folder_move_newer_old_wins");
-    std::fs::create_dir_all(dir.join("replicant-coop")).unwrap();
-    std::fs::create_dir_all(dir.join("nier-coop")).unwrap();
-    std::fs::write(dir.join("replicant-coop/launcher.toml"), "oldest").unwrap();
-    std::fs::write(dir.join("nier-coop/launcher.toml"), "newer").unwrap();
-    assert_eq!(
-        move_old_folders_into(&dir, &OLD_APP_DIR_NAMES, "niertogether").unwrap(),
-        FolderMove::RenameOldToNew
-    );
-    assert_eq!(
-        std::fs::read_to_string(dir.join("niertogether/launcher.toml")).unwrap(),
-        "newer"
-    );
-    assert_eq!(
-        std::fs::read_to_string(dir.join("replicant-coop/launcher.toml")).unwrap(),
-        "oldest"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn an_old_folder_that_is_already_a_link_is_not_moved_again() {
-    use nt_launcher::config::{FolderMove, OLD_APP_DIR_NAMES, move_old_folders_into};
-    let dir = fresh_dir("folder_move_link_kept");
-    std::fs::create_dir_all(dir.join("niertogether")).unwrap();
-    std::fs::write(dir.join("niertogether/launcher.toml"), "kept").unwrap();
-    std::os::unix::fs::symlink(dir.join("niertogether"), dir.join("nier-coop")).unwrap();
-    assert_eq!(
-        move_old_folders_into(&dir, &OLD_APP_DIR_NAMES, "niertogether").unwrap(),
-        FolderMove::Nothing
-    );
-    assert_eq!(
-        std::fs::read_to_string(dir.join("niertogether/launcher.toml")).unwrap(),
-        "kept"
-    );
 }
 
 const RELEASE_FORMAT_CONFIG: &str = "\
@@ -471,6 +259,7 @@ fn release_format_config() -> LauncherConfig {
         game_dirs: BTreeMap::from([("replicant".to_owned(), PathBuf::from("/games/other"))]),
         motion: false,
         scale: LauncherScale::Large,
+        game_settings: BTreeMap::new(),
         game: NierSettings {
             player_name: Some("Ayla".to_owned()),
             show_distance: true,

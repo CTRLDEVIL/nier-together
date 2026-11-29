@@ -14,11 +14,11 @@ use crate::wire::{
     FightPromptCount, FightRadioWaitEnded, FightRequest, FightRequestAnswer, FightStreamEntry,
     FightTape, FightWindowMark, FollowPhase, GameReadiness, GatherAnswer, GatherForScene,
     GuestWatches, HostDefeatScreen, ItemCounts, ItemPickup, ItemTake, LiftCall, LiftCallAnswer,
-    LobbyBody, LobbyCharacter, LobbyReady, LobbyStart, MAX_DISPLAY_NAME_BYTES, MAX_PLAYERS,
-    MessageHandlerRan, MusicState, NIER_ENV_PREFIXES, NIER_INVITE_PREFIXES, NpcSnapshot, NpcTalk,
-    PROTOCOL_VERSION, PartPickup, PartnerNotice, PausedHits, PlayerHit, PlayerSettings,
-    PlayerState, PowerModelEnded, PowerModelMotion, PowerModelState, PrologueLevel, RuleRoomBreak,
-    SceneFollow, ScriptMessage, ScriptRoll, SeatPart, SeatReceipt, SessionOptions,
+    LobbyBody, LobbyCharacter, LobbyReady, LobbySave, LobbyStart, MAX_DISPLAY_NAME_BYTES,
+    MAX_PLAYERS, MessageHandlerRan, MusicState, NIER_ENV_PREFIXES, NIER_INVITE_PREFIXES,
+    NpcSnapshot, NpcTalk, PROTOCOL_VERSION, PartPickup, PartnerNotice, PausedHits, PlayerHit,
+    PlayerSettings, PlayerState, PowerModelEnded, PowerModelMotion, PowerModelState, PrologueLevel,
+    RuleRoomBreak, SceneFollow, ScriptMessage, ScriptRoll, SeatPart, SeatReceipt, SessionOptions,
     SharedFunctionRan, ShotCue, SideViewState, SkipPromptAnswer, SkipPromptVerdict, SkyAssets,
     SkyRecordChunk, SkyState, SoundPlay, StoryArrayPart, StoryCall, StoryChanges, StoryDigest,
     StoryJump, StoryRefused, StoryRequest, StoryWrite, TalkChoice, TalkWindowSize, TeleportHere,
@@ -158,6 +158,7 @@ pub enum Message {
     ActorCue(ActorCue),
     HostDefeatScreen(HostDefeatScreen),
     SideViewState(SideViewState),
+    LobbySave(LobbySave),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,6 +246,7 @@ impl Message {
             Message::StoryJump(_) => "StoryJump",
             Message::LobbyBody(_) => "LobbyBody",
             Message::LobbyCharacter(_) => "LobbyCharacter",
+            Message::LobbySave(_) => "LobbySave",
             Message::ItemCounts(_) => "ItemCounts",
             Message::ItemTake(_) => "ItemTake",
             Message::TeleportHere(_) => "TeleportHere",
@@ -385,6 +387,7 @@ impl Message {
                 | Message::StoryJump(_)
                 | Message::LobbyBody(_)
                 | Message::LobbyCharacter(_)
+                | Message::LobbySave(_)
                 | Message::ItemCounts(_)
                 | Message::ItemTake(_)
                 | Message::TeleportHere(_)
@@ -506,6 +509,7 @@ impl Message {
             Message::StoryJump(_) => Ok(()),
             Message::LobbyBody(_) => Ok(()),
             Message::LobbyCharacter(_) => Ok(()),
+            Message::LobbySave(_) => Ok(()),
             Message::ItemCounts(counts) => counts.validate(),
             Message::ItemTake(take) => take.validate(),
             Message::TeleportHere(here) => here.validate(),
@@ -672,6 +676,7 @@ impl LobbyMessage for Message {
             LobbyPayload::Ready(ready) => Message::LobbyReady(ready),
             LobbyPayload::Start(start) => Message::LobbyStart(start),
             LobbyPayload::Character(character) => Message::LobbyCharacter(character),
+            LobbyPayload::Save(save) => Message::LobbySave(save),
             LobbyPayload::GameReadiness(readiness) => Message::Readiness(readiness),
         }
     }
@@ -681,6 +686,7 @@ impl LobbyMessage for Message {
             Message::LobbyReady(ready) => Ok(LobbyPayload::Ready(ready)),
             Message::LobbyStart(start) => Ok(LobbyPayload::Start(start)),
             Message::LobbyCharacter(character) => Ok(LobbyPayload::Character(character)),
+            Message::LobbySave(save) => Ok(LobbyPayload::Save(save)),
             Message::Readiness(readiness) => Ok(LobbyPayload::GameReadiness(readiness)),
             other => Err(other),
         }

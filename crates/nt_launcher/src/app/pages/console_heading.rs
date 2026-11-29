@@ -10,6 +10,7 @@ use crate::app::parts::{
 use crate::app::style::{CAPS_LETTER_SPACING_EM, caps_font, medium_family};
 use crate::app::{NierLauncher, game_look};
 use kindred_launcher::pages::game_title_job;
+use kindred_launcher::theme::theme;
 
 pub(super) const CONSOLE_HEADING_HEIGHT_PX: f32 = 112.0;
 const BAR_HEIGHT_PX: f32 = 60.0;
@@ -73,6 +74,7 @@ pub(super) fn paint_console_heading(
         BAR_GARAMOND_TITLE_PX,
         BAR_CAPS_TITLE_PX,
         ink(),
+        theme().title_extra_letter_spacing_px,
     ));
     painter.galley(
         pos2(

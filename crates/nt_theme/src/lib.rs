@@ -67,6 +67,8 @@ const NIER_CONTROL_STYLE: ControlStyle = ControlStyle {
 
 pub static NIER_THEME: Theme = Theme {
     palette: NIER_PALETTE,
+    display_face: None,
+    title_extra_letter_spacing_px: 0.0,
     serif_face: SerifFace {
         family_name: GARAMOND_FONT_FAMILY_NAME,
         bytes: GARAMOND_FONT_BYTES,

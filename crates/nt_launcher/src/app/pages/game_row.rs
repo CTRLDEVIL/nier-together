@@ -17,6 +17,7 @@ use crate::app::style::{body_font, small_font};
 use crate::app::{JoinDialog, NetForms, NierLauncher, Tab, UpdateState, game_look};
 use crate::home::{BannerArtState, CardTone, CardView, GameCard, card_view};
 use kindred_launcher::pages::game_title_job;
+use kindred_launcher::theme::theme;
 
 use super::delete_saves_menu::open_on_right_click;
 use super::row_art::{RowArtLight, paint_row_art};
@@ -181,6 +182,7 @@ fn paint_title(ui: &Ui, text: Rect, card: &GameCard, view: &CardView, found: boo
         GARAMOND_TITLE_PX,
         CAPS_TITLE_PX,
         color,
+        theme().title_extra_letter_spacing_px,
     );
     let title = painter.layout_job(job);
     let title_top = text.top() + TITLE_TOP_PX + (TITLE_LINE_HEIGHT_PX - title.size().y) / 2.0;

@@ -842,6 +842,7 @@ fn samples() -> Vec<Message> {
             in_side_view: true,
             side_view_door: 1,
         }),
+        Message::LobbySave(kindred_wire::LobbySave { save: Some(3) }),
     ]
 }
 

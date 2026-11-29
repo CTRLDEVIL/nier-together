@@ -11,14 +11,9 @@ use crate::app::event_log_line;
 use crate::app::nier_launcher_ext::NierLauncherSteps;
 use crate::app::{NierLauncher, NierLauncherExt, Role};
 use crate::app::{STEAM_RUN_URL_PREFIX, run_install};
-use crate::config::data_dir;
 use crate::game_link::{
     StartSetting, clear_boot, clear_link, write_boot, write_character, write_coop_save_file,
     write_dev_switches, write_link, write_log, write_new_game, write_settings, write_start,
-};
-use crate::install::{
-    GAME_NEVER_APPEARED_SECONDS, GameWatch, GameWatchStep, ModStatus, end_processes, game_pids,
-    mod_mismatch, open_url,
 };
 use crate::lobby::{
     FollowNotice, GUEST_WAIT_FOR_HOST_GAME_SECONDS, GuestWaitStep, GuestWaiting, HostClosedInputs,
@@ -28,13 +23,12 @@ use crate::lobby::{
     own_close_notice, partner_character_id, player_status, relaunch_choice, resolve_mode,
     validate_name,
 };
-use crate::logs::{
-    LogWriter, game_log_name, launcher_log_name, logs_dir, path_as_the_game_sees_it, rotate_log,
-};
+use crate::logs::{game_log_name, launcher_log_name};
 use crate::net::{
     ConnectionState, DEFAULT_PLAYER_NAME, LOBBY_MODE_CONTINUE, LauncherEvent, LauncherNet,
     LobbyReady, MemberChange, PlayerSettings,
 };
+use crate::nier_app::NIER_APP;
 use crate::saves::{
     SlotError, SlotSummary, backup_coop_file, backup_root, backup_saves, coop_backup_root,
     coop_copy_target_slot, coop_gamedata_path, copy_slot_into_coop, default_slot,
@@ -43,10 +37,14 @@ use crate::saves::{
     slot_player_name,
 };
 use crate::seat_round::{GuestSeatRound, HostSeatRound, HostStartStep};
-use crate::second_copy::{
-    EARLY_EXIT_SECONDS, build_command, character_environment, start_environment, start_second_copy,
+use crate::second_copy::{character_environment, start_environment};
+use kindred_launcher_core::config::data_dir;
+use kindred_launcher_core::install::{
+    GAME_NEVER_APPEARED_SECONDS, GameWatch, GameWatchStep, ModStatus, end_processes, game_pids,
+    mod_mismatch, open_url,
 };
-use crate::update::BUILD_COMMIT;
+use kindred_launcher_core::logs::{LogWriter, logs_dir, path_as_the_game_sees_it, rotate_log};
+use kindred_launcher_core::second_copy::{EARLY_EXIT_SECONDS, build_command, start_second_copy};
 use nt_launcher_core::StartGateStep;
 use replicant_proto::CampaignCard;
 
@@ -413,7 +411,7 @@ impl NierLauncherExt for NierLauncher {
         if self.mod_status != ModStatus::Current
             && let Some(game) = self.game.clone()
         {
-            let report = run_install(game, self.dll_source.clone());
+            let report = run_install(game, &self.settings, self.dll_source.clone());
             let failed = report.failed;
             self.log.extend(report.lines);
             self.refresh();
@@ -493,6 +491,7 @@ impl NierLauncherExt for NierLauncher {
         };
         match build_command(
             &game,
+            &self.settings,
             port,
             &resolved.name,
             resolved.boot_slot,
@@ -1173,6 +1172,7 @@ impl NierLauncherSteps for NierLauncher {
         let log_path = self.start_game_log(role);
         let command = match build_command(
             &game,
+            &self.settings,
             port,
             &resolved.name,
             resolved.boot_slot,
@@ -1198,7 +1198,7 @@ impl NierLauncherSteps for NierLauncher {
                 return;
             }
         };
-        match start_second_copy(&command) {
+        match start_second_copy(&command, &NIER_APP) {
             Ok(copy) => {
                 self.log.push(format!(
                     "started a second game copy as the {}",
@@ -1216,16 +1216,17 @@ impl NierLauncherSteps for NierLauncher {
         }
         self.session.role_log_chosen = true;
         self.write_new_log_lines();
-        let Some(dir) = logs_dir() else {
+        let Some(dir) = logs_dir(&NIER_APP) else {
             return;
         };
-        self.log_writer = LogWriter::start(&dir, launcher_log_name(role), BUILD_COMMIT).ok();
+        self.log_writer =
+            LogWriter::start(&dir, launcher_log_name(role), NIER_APP.build_commit).ok();
         self.log_written = 0;
         self.write_new_log_lines();
     }
 
     fn start_game_log(&mut self, role: Role) -> Option<String> {
-        let path = logs_dir()?.join(game_log_name(role));
+        let path = logs_dir(&NIER_APP)?.join(game_log_name(role));
         if let Err(error) = std::fs::create_dir_all(path.parent()?).and_then(|()| rotate_log(&path))
         {
             self.log
@@ -1433,7 +1434,7 @@ impl NierLauncherSteps for NierLauncher {
         if current == Some(folder.as_deref()) {
             return;
         }
-        let Some(backups) = data_dir().map(|dir| seat_backups_dir(&dir)) else {
+        let Some(backups) = data_dir(&NIER_APP).map(|dir| seat_backups_dir(&dir)) else {
             return;
         };
         let templates = [saves.as_deref().and_then(gamedata_path), coop.clone()]

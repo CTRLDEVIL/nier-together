@@ -9,6 +9,7 @@ use crate::app::style::small_font;
 use crate::app::{NetForms, NierLauncher, game_look};
 use crate::net::LOBBY_MODE_NEW_GAME;
 use kindred_launcher::pages::game_title_job;
+use kindred_launcher::theme::theme;
 
 const DIALOG_SIZE_PX: (f32, f32) = (520.0, 248.0);
 const DIALOG_PADDING_PX: f32 = 28.0;
@@ -42,6 +43,7 @@ fn draw_dialog(ui: &mut Ui, dialog: Rect, launcher: &mut NierLauncher, forms: &m
         TITLE_GARAMOND_PX,
         TITLE_CAPS_PX,
         ink(),
+        theme().title_extra_letter_spacing_px,
     ));
     let title_height = title.size().y;
     painter.galley(inner.min, title, ink());

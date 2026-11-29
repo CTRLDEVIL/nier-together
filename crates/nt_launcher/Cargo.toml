@@ -44,8 +44,11 @@ kindred_net = { workspace = true, features = ["iroh"] }
 egui_kittest = { version = "0.37", default-features = false, features = ["wgpu"], optional = true }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 
+[build-dependencies]
+kindred_build = { workspace = true }
+
 [features]
-dev = []
+dev = ["kindred_launcher/dev-channel"]
 snapshots = ["dep:egui_kittest"]
 
 [dev-dependencies]

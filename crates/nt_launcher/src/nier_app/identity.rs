@@ -1,15 +1,15 @@
-use kindred_launcher_core::update::BuildInputs;
-use kindred_launcher_core::{AppIdentity, GameProfile};
+use kindred_launcher_core::{
+    AppIdentity, GameProfile, build_commit, build_commit_time, build_inputs,
+};
 use nt_launcher_core::{AUTOMATA, REPLICANT};
 use replicant_proto::NIER_ENV_PREFIXES;
 
 use crate::config::{APP_DIR_NAME, OLD_APP_DIR_NAMES};
-use crate::proton::USER_REG_BACKUP_SUFFIX;
-use crate::update::{
-    BUILD_COMMIT, BUILD_COMMIT_TIME_TEXT, CHANNEL_FROM_BUILD, DEV_LOG_TOKEN_FROM_BUILD,
-    DEV_UPDATE_URL_FROM_BUILD, RELEASE_PUBLIC_KEY_HEX_FROM_BUILD, RELEASE_UPDATE_URL,
-    UPDATE_PUBLIC_KEY_HEX, VERSION_FROM_BUILD,
-};
+
+const USER_REG_BACKUP_SUFFIX: &str = "replicant-coop.bak";
+const RELEASE_UPDATE_SOURCE: &str = "github:Jooty/nier-together";
+const DEV_UPDATE_PUBLIC_KEY_HEX: &str =
+    "f23861e82877ff5069ca9b864a32238624f05db56067a45e148f3a586be45cad";
 
 static NIER_GAMES: [&dyn GameProfile; 2] = [&REPLICANT, &AUTOMATA];
 
@@ -23,16 +23,10 @@ pub static NIER_APP: AppIdentity = AppIdentity {
     user_reg_backup_suffix: USER_REG_BACKUP_SUFFIX,
     log_bundle_title: "niertogether log bundle",
     github_repo: "Jooty/nier-together",
-    release_update_url: RELEASE_UPDATE_URL,
-    update_public_key_hex: UPDATE_PUBLIC_KEY_HEX,
-    build_inputs: BuildInputs {
-        channel: CHANNEL_FROM_BUILD,
-        version: VERSION_FROM_BUILD,
-        dev_update_url: DEV_UPDATE_URL_FROM_BUILD,
-        dev_log_token: DEV_LOG_TOKEN_FROM_BUILD,
-        release_public_key_hex: RELEASE_PUBLIC_KEY_HEX_FROM_BUILD,
-    },
-    build_commit: BUILD_COMMIT,
-    build_commit_time_text: BUILD_COMMIT_TIME_TEXT,
+    release_update_url: RELEASE_UPDATE_SOURCE,
+    update_public_key_hex: DEV_UPDATE_PUBLIC_KEY_HEX,
+    build_inputs: build_inputs!(),
+    build_commit: build_commit!(),
+    build_commit_time_text: build_commit_time!(),
     games: &NIER_GAMES,
 };

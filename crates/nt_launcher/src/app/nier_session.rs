@@ -6,14 +6,14 @@ use replicant_proto::{GameReadiness, PartnerBody};
 use crate::app::{CoopSaveMenu, Launcher};
 use crate::config::{LauncherConfig, NierSettings};
 use crate::home::{MapBannerStore, PortraitArtStore};
-use crate::install::GameWatch;
 use crate::lobby::{FollowNotice, GuestWaiting, LastLaunch, QuitFallback};
 use crate::net::{
     DEFAULT_PLAYER_NAME, LOBBY_MODE_NEW_GAME, LinkStatus, LobbyReady, SessionOptions,
 };
 use crate::saves::SlotSummary;
 use crate::seat_round::{GuestSeatRound, HostSeatRound};
-use crate::second_copy::SecondCopy;
+use kindred_launcher_core::install::GameWatch;
+use kindred_launcher_core::second_copy::SecondCopy;
 
 pub struct NierSession {
     pub portrait_art: PortraitArtStore,
