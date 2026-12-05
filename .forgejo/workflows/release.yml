@@ -26,7 +26,8 @@ jobs:
           git -c http.extraHeader="Authorization: token ${{ github.token }}" clone --quiet "$GESTALT_GIT_URL/${{ github.repository }}" source
           git -C source checkout --quiet "${{ github.sha }}"
           # The runner reaches only the Forgejo front and crates.io, so the kindred pin is fetched from its Forgejo copy.
-          git config --global url."$GESTALT_GIT_URL/ctrldevil/kindred".insteadOf https://github.com/Jooty/kindred
+          # The credentials sit in the runner's global git config only for this job: the last step removes them.
+          git config --global url."http://job:${{ github.token }}@${GESTALT_GIT_URL#http://}/ctrldevil/kindred".insteadOf https://github.com/Jooty/kindred
           if [ "${{ github.ref_type }}" = "tag" ]; then version="${{ github.ref_name }}"; else version="dev-$(git -C source rev-parse --short HEAD)"; fi
           echo "NIERTOGETHER_VERSION=$version" >> "$GITHUB_ENV"
           if [ -n "${{ vars.REPLICANT_COOP_RELEASE_PUBLIC_KEY_HEX }}" ]; then
@@ -39,7 +40,6 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
-          echo "git: $(command -v git || echo missing)"; ls -ld "$CARGO_HOME/git" "$CARGO_HOME/git/db" 2>&1 || true
           for hook in $HOOKS; do
             env -u NIERTOGETHER_UPDATE_URL -u NIERTOGETHER_LOG_TOKEN windows-cargo build -p "${hook#*:}" --release --locked --target x86_64-pc-windows-msvc
           done
@@ -106,3 +106,7 @@ jobs:
             curl -fsS -H "$auth" -F "attachment=@$file" "$api/releases/$id/assets?name=$name" >/dev/null
           done
           echo "release $tag is id $id"
+
+      - name: Remove the job credentials
+        if: always()
+        run: git config --global --remove-section "url.http://job:${{ github.token }}@${GESTALT_GIT_URL#http://}/ctrldevil/kindred" || true
