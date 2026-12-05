@@ -51,16 +51,16 @@ automata_game = { path = "crates/automata_game" }
 automata_proto = { path = "crates/automata_proto" }
 automata_hook = { path = "crates/automata_hook" }
 replicant_game = { path = "crates/replicant_game" }
-kindred_ui_style = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
-kindred_wire = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
-kindred_hook = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
+kindred_ui_style = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
+kindred_wire = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
+kindred_hook = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
 replicant_proto = { path = "crates/replicant_proto" }
-kindred_net = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e", default-features = false }
+kindred_net = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36", default-features = false }
 nt_launcher_core = { path = "crates/nt_launcher_core" }
 nt_theme = { path = "crates/nt_theme" }
-kindred_launcher_core = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
-kindred_launcher = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
-kindred_build = { git = "https://github.com/Jooty/kindred.git", rev = "90dd9a16c4effc9e072cd1a05cb3f7b14a74152e" }
+kindred_launcher_core = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
+kindred_launcher = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
+kindred_build = { git = "https://github.com/Jooty/kindred.git", rev = "1aacefa29c4c4620c609b239ea43ec5a8c8e2e36" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

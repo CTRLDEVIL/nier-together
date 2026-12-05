@@ -28,9 +28,9 @@ use crate::app::{
     Session, SettingsSlot,
 };
 use crate::config::NierSettings;
-use crate::second_copy::BOOT_SLOT_ENV;
 use crate::home::GameCard;
 use crate::lobby::lobby_picks_character_id;
+use crate::second_copy::BOOT_SLOT_ENV;
 use crate::two_copies::{adopt_host_core_in_forms, open_linked_cores};
 use kindred_launcher::launcher::RestartRequest;
 use kindred_launcher::pages::{draw_settings, draw_tab_bar};
@@ -277,7 +277,7 @@ mod tests {
         let boot_slot_zero = [("NIERTOGETHER_BOOT_SLOT", "0")];
         assert_eq!(NIER_TWO_COPIES_SPEC.host_envs, boot_slot_zero);
         assert_eq!(NIER_TWO_COPIES_SPEC.guest_envs, boot_slot_zero);
-        assert!(NIER_TWO_COPIES_SPEC.guest_start_delay_seconds < 10.0);
+        const { assert!(NIER_TWO_COPIES_SPEC.guest_start_delay_seconds < 10.0) };
     }
 
     #[test]

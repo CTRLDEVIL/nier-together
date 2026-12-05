@@ -11,8 +11,8 @@ use replicant_game::enemies::{
     RemovalCause, RosterUpdate, WaitingFightSpawn, enemy_state, fight_spawn_fill_in_gave_up_text,
     fight_spawn_fill_in_snap_off_text, fight_spawn_filled_in_text, fill_in_grace_ms, match_enemies,
     missing_host_spawns, partner_actors_for_enemy_scan, plan_fight_bindings, plan_takeovers,
-    read_group_count, relayed_spawn_text, scaled_matrix, scan_enemies, shadow_matrix, tilt_degrees,
-    split_id_list, split_snapshot, stalled_copy_time_scale_fix,
+    read_group_count, relayed_spawn_text, scaled_matrix, scan_enemies, shadow_matrix,
+    split_id_list, split_snapshot, stalled_copy_time_scale_fix, tilt_degrees,
 };
 use replicant_game::npcs::{
     EventSceneClock, NPC_EVENT_SCENE_SETTLE_MS, npc_motion_records_readable, read_enemy_body_layer,
@@ -29,8 +29,8 @@ use replicant_game::puppet::{
 };
 use replicant_game::{GameMemory, PhaseEntry, Replicant};
 use replicant_proto::{
-    EnemyCreation, EnemyGone, EnemyGoneReason, EnemyHit, EnemyId, EnemySpawned, EnemyState, Message,
-    MotionState, SessionOptions,
+    EnemyCreation, EnemyGone, EnemyGoneReason, EnemyHit, EnemyId, EnemySpawned, EnemyState,
+    Message, MotionState, SessionOptions,
 };
 
 use crate::attack_gauge;
@@ -485,11 +485,12 @@ fn host_step(
 }
 
 fn log_tilt_changes(sync: &mut EnemySync, states: &BTreeMap<EnemyId, EnemyState>) {
-    sync.logged_tilt_steps.retain(|id, _| states.contains_key(id));
+    sync.logged_tilt_steps
+        .retain(|id, _| states.contains_key(id));
     for (id, state) in states {
-        let step = state
-            .up
-            .map_or(0, |up| (tilt_degrees(up) / TILT_LOG_STEP_DEGREES).round() as u32);
+        let step = state.up.map_or(0, |up| {
+            (tilt_degrees(up) / TILT_LOG_STEP_DEGREES).round() as u32
+        });
         if sync.logged_tilt_steps.get(id).copied().unwrap_or(0) == step {
             continue;
         }

@@ -22,8 +22,7 @@ pub fn shadow_matrix(
 pub fn tilted_up(block: &[u8; ACTOR_TRANSFORM_BLOCK_BYTES]) -> Option<[f32; 3]> {
     let lane =
         |at: usize| f32::from_le_bytes([block[at], block[at + 1], block[at + 2], block[at + 3]]);
-    let axis: [f32; 3] =
-        core::array::from_fn(|row| lane(row * ACTOR_TRANSFORM_ROW_STRIDE + 4));
+    let axis: [f32; 3] = core::array::from_fn(|row| lane(row * ACTOR_TRANSFORM_ROW_STRIDE + 4));
     let length = axis.iter().map(|lane| lane * lane).sum::<f32>().sqrt();
     if !length.is_finite() || length < SMALLEST_TRUSTED_SCALE {
         return None;
@@ -50,13 +49,28 @@ pub fn scaled_matrix(
     let (sin, cos) = yaw_radians.sin_cos();
     let [x, y, z] = position;
     let upright_basis = [[cos, 0.0, -sin], [0.0, 1.0, 0.0], [sin, 0.0, cos]];
-    let basis = up
-        .and_then(normalized)
-        .map_or(upright_basis, |up| multiply(&lean_from_world_up(up), &upright_basis));
+    let basis = up.and_then(normalized).map_or(upright_basis, |up| {
+        multiply(&lean_from_world_up(up), &upright_basis)
+    });
     let rows: [[f32; 4]; 4] = [
-        [basis[0][0] * scale, basis[0][1] * scale, basis[0][2] * scale, x],
-        [basis[1][0] * scale, basis[1][1] * scale, basis[1][2] * scale, y],
-        [basis[2][0] * scale, basis[2][1] * scale, basis[2][2] * scale, z],
+        [
+            basis[0][0] * scale,
+            basis[0][1] * scale,
+            basis[0][2] * scale,
+            x,
+        ],
+        [
+            basis[1][0] * scale,
+            basis[1][1] * scale,
+            basis[1][2] * scale,
+            y,
+        ],
+        [
+            basis[2][0] * scale,
+            basis[2][1] * scale,
+            basis[2][2] * scale,
+            z,
+        ],
         [0.0, 0.0, 0.0, 1.0],
     ];
     let mut bytes = [0_u8; CREATION_MATRIX_BYTES];
@@ -68,7 +82,8 @@ pub fn scaled_matrix(
 
 fn normalized(vector: [f32; 3]) -> Option<[f32; 3]> {
     let length = vector.iter().map(|lane| lane * lane).sum::<f32>().sqrt();
-    (length.is_finite() && length >= SMALLEST_TRUSTED_SCALE).then(|| vector.map(|lane| lane / length))
+    (length.is_finite() && length >= SMALLEST_TRUSTED_SCALE)
+        .then(|| vector.map(|lane| lane / length))
 }
 
 fn lean_from_world_up(up: [f32; 3]) -> [[f32; 3]; 3] {

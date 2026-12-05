@@ -262,10 +262,7 @@ fn an_enemy_round_trips_with_and_without_an_up_axis() {
     for up in [None, Some([1.0, 0.0, 0.0]), Some([0.0, -1.0, 0.0])] {
         let message = Message::EnemySpawned(EnemySpawned {
             phase: 3,
-            enemy: EnemyState {
-                up,
-                ..enemy(7, 2)
-            },
+            enemy: EnemyState { up, ..enemy(7, 2) },
         });
         let bytes = encode(&message).expect("encodes");
         assert_eq!(decode(&bytes).expect("decodes"), message);

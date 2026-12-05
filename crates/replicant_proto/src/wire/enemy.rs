@@ -157,10 +157,10 @@ impl EnemyState {
         if !self.yaw_radians.is_finite() || self.yaw_radians.abs() > MAX_YAW_ABS_RADIANS {
             return Err(WireError::OutOfRange { field: "enemy_yaw" });
         }
-        if self
-            .up
-            .is_some_and(|up| up.iter().any(|axis| !axis.is_finite() || axis.abs() > MAX_UP_AXIS_ABS))
-        {
+        if self.up.is_some_and(|up| {
+            up.iter()
+                .any(|axis| !axis.is_finite() || axis.abs() > MAX_UP_AXIS_ABS)
+        }) {
             return Err(WireError::OutOfRange { field: "enemy_up" });
         }
         if let Some(motion) = &self.motion {

@@ -3,8 +3,8 @@ use std::time::{Duration, Instant};
 
 use replicant_game::offsets::ACTOR_DRAWN_FLAG_OFFSET;
 use replicant_game::puppet::{
-    BodyInfo, LayerMotion, PuppetHideReason, PuppetPose, RetirePlan, SpawnResult, body_info, distance_between,
-    read_actor_draw_report, retire_plan,
+    BodyInfo, LayerMotion, PuppetHideReason, PuppetPose, RetirePlan, SpawnResult, body_info,
+    distance_between, read_actor_draw_report, retire_plan,
 };
 use replicant_game::{GameMemory, Replicant};
 use replicant_proto::{PartnerActivity, PartnerBody, RiddenBoar, WeaponState};

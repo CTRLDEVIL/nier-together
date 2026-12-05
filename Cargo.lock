@@ -2434,12 +2434,12 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 [[package]]
 name = "kindred_build"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 
 [[package]]
 name = "kindred_hook"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "hudhook",
  "imgui",
@@ -2454,7 +2454,7 @@ dependencies = [
 [[package]]
 name = "kindred_launcher"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "chrono",
  "dirs",
@@ -2472,13 +2472,14 @@ dependencies = [
 [[package]]
 name = "kindred_launcher_core"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "dirs",
  "ed25519-dalek",
  "flate2",
  "kindred_hook",
  "kindred_wire",
+ "rustix 1.1.6",
  "self-replace",
  "serde",
  "serde_json",
@@ -2491,7 +2492,7 @@ dependencies = [
 [[package]]
 name = "kindred_net"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "data-encoding",
  "futures-lite",
@@ -2505,7 +2506,7 @@ dependencies = [
 [[package]]
 name = "kindred_panel_wire"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "postcard",
  "serde",
@@ -2514,7 +2515,7 @@ dependencies = [
 [[package]]
 name = "kindred_ui_style"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "epaint_default_fonts",
 ]
@@ -2522,7 +2523,7 @@ dependencies = [
 [[package]]
 name = "kindred_wire"
 version = "0.1.0"
-source = "git+https://github.com/Jooty/kindred.git?rev=90dd9a16c4effc9e072cd1a05cb3f7b14a74152e#90dd9a16c4effc9e072cd1a05cb3f7b14a74152e"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
 dependencies = [
  "postcard",
  "serde",

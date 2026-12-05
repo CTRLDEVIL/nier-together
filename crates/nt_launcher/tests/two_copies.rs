@@ -1,6 +1,6 @@
 use kindred_launcher::two_copies::{TwoCopiesSpec, two_copies_shown};
-use nt_launcher::app::NierLauncher;
 use nt_launcher::DEV_BUILD;
+use nt_launcher::app::NierLauncher;
 use nt_launcher::config::{LauncherConfig, NierSettings};
 use nt_launcher::home::GameInstall;
 use nt_launcher::nier_app::nier_config;
