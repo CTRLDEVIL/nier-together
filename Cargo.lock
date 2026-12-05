@@ -2513,6 +2513,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "kindred_release"
+version = "0.1.0"
+source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
+dependencies = [
+ "ed25519-dalek",
+ "getrandom 0.4.3",
+ "kindred_launcher_core",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+ "toml",
+]
+
+[[package]]
 name = "kindred_ui_style"
 version = "0.1.0"
 source = "git+https://github.com/Jooty/kindred.git?rev=1aacefa29c4c4620c609b239ea43ec5a8c8e2e36#1aacefa29c4c4620c609b239ea43ec5a8c8e2e36"
@@ -6506,6 +6521,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d7d8a75eaf6557bb84a65ace8609883db44a29951042ada9b393151532e41fcb"
 dependencies = [
  "xml-rs",
+]
+
+[[package]]
+name = "xtask"
+version = "0.1.0"
+dependencies = [
+ "kindred_release",
 ]
 
 [[package]]
