@@ -74,6 +74,8 @@ mod containers;
 mod copy_hold;
 #[path = "counted_talks.rs"]
 mod counted_talks;
+#[path = "crash_probe_anim_layer_pose.rs"]
+mod crash_probe_anim_layer_pose;
 #[path = "crash_probe_book_companion_call.rs"]
 mod crash_probe_book_companion_call;
 #[path = "crash_probe_mesh_update_list.rs"]

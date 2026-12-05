@@ -1,5 +1,6 @@
 use kindred_hook::overlay::{OverlayConfig, install_when_renderer_ready as install_overlay};
 use replicant_game::build::SUPPORTED_PE_IDENTITIES;
+use replicant_game::crash_probe::OurActor;
 
 use crate::actions;
 use crate::build_gate::VerifiedBuild;
@@ -19,7 +20,21 @@ pub fn install_when_renderer_ready() {
         replicant_game::crash_probe::pppi_probe_set_update_lines,
     );
     kindred_hook::crash_log::register_probe(replicant_game::crash_probe::book_companion_call_lines);
+    kindred_hook::crash_log::register_probe(replicant_game::crash_probe::anim_layer_pose_lines);
+    replicant_game::crash_probe::set_our_actor_source(our_actors);
     install_overlay(&REPLICANT_OVERLAY);
+}
+
+fn our_actors() -> Vec<OurActor> {
+    let puppets = crate::puppet::puppet_actors_for_crash_probe();
+    let powers = crate::puppet::power_actor_addresses();
+    let copies = crate::enemies::enemy_copy_actors_for_crash_probe();
+    puppets
+        .into_iter()
+        .chain(powers.into_iter().map(|actor| ("a partner power", actor)))
+        .chain(copies.into_iter().map(|actor| ("an enemy copy", actor)))
+        .map(|(label, address)| OurActor { label, address })
+        .collect()
 }
 
 fn start_replicant_hooks(build: VerifiedBuild) {

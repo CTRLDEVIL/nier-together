@@ -22,6 +22,10 @@ impl EventSceneClock {
         self.in_scene
     }
 
+    pub fn holds_the_body_level_change(&self, now_ms: u64) -> bool {
+        self.in_scene || self.settling(now_ms)
+    }
+
     pub fn settling(&self, now_ms: u64) -> bool {
         !self.in_scene && npc_sync_settling(now_ms, self.ended_at_ms)
     }

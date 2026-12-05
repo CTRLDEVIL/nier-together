@@ -35,7 +35,9 @@ pub(crate) use combat_view::applying_remote;
 pub use counters::CombatCounts;
 pub(crate) use fill_in_copies::existing_copies_line;
 pub(crate) use gauge_opening_replay::{OpeningReplayStep, replay_guest_opening_hit};
-pub(crate) use hold_hook::{cut_copy_step_before_move, is_held, set_driven_boss};
+pub(crate) use hold_hook::{
+    cut_copy_step_before_move, enemy_copy_actors_for_crash_probe, is_held, set_driven_boss,
+};
 pub use install::install;
 pub(crate) use kaine_boss::{
     apply_guest_boss_hits, boss_kaine_life, drive_kaine_boss, reset_boss_pvp,

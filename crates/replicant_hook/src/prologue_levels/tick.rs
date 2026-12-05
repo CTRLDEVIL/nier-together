@@ -1,4 +1,5 @@
 use core::ffi::c_void;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Instant;
 
@@ -10,6 +11,7 @@ use replicant_game::offsets::{
     PLAYER_PARAM_ADD_EXPERIENCE_FUNCTION_RVA, PLAYER_PARAM_ARRAY_RVA,
     PLAYER_PARAM_INIT_AT_LEVEL_FUNCTION_RVA,
 };
+use replicant_game::npcs::{EventSceneClock, NpcHoldBlocker, read_npc_hold_blocker};
 use replicant_game::prologue_levels::{LevelCatchUp, LocalLevel, PartnerLevel};
 use replicant_proto::{Message, NO_WEAPON_REPORTED, PartnerBody, PrologueLevel};
 
@@ -22,6 +24,8 @@ use crate::player_body::real_body;
 
 static CATCH_UP: LazyLock<Mutex<LevelCatchUp>> = LazyLock::new(Mutex::default);
 pub(super) static SWAPPED_LEVEL: LazyLock<Mutex<SwappedBodyLevel>> = LazyLock::new(Mutex::default);
+static SCENE_CLOCK: LazyLock<Mutex<EventSceneClock>> = LazyLock::new(Mutex::default);
+static LEVEL_CHANGE_HELD_LOGGED: AtomicBool = AtomicBool::new(false);
 static LAST_SENT_WEAPON: Mutex<Option<ReferenceWeapon>> = Mutex::new(None);
 static EPOCH: LazyLock<Instant> = LazyLock::new(Instant::now);
 
@@ -111,6 +115,14 @@ fn keep_her_level_at_the_hosts(
     now_ms: u64,
     her: LocalLevel,
 ) {
+    let in_scene = matches!(
+        read_npc_hold_blocker(game.memory()),
+        Ok(Some(NpcHoldBlocker::EventScene))
+    );
+    SCENE_CLOCK
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .observe(now_ms, in_scene);
     let step = swapped.step(now_ms, her);
     if let Some((from, to)) = step.changed_by_the_game {
         log_line(&format!(
@@ -121,6 +133,20 @@ fn keep_her_level_at_the_hosts(
     let (Some(change), Some(host)) = (step.change, swapped.host()) else {
         return;
     };
+    let held = !matches!(change, SwappedLevelChange::Raise { .. })
+        && SCENE_CLOCK
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .holds_the_body_level_change(now_ms);
+    if held {
+        if !LEVEL_CHANGE_HELD_LOGGED.swap(true, Ordering::Relaxed) {
+            log_line("swapped body level: change held while an event scene runs and for 3000 ms after it");
+        }
+        return;
+    }
+    if LEVEL_CHANGE_HELD_LOGGED.swap(false, Ordering::Relaxed) {
+        log_line("swapped body level: the held change runs now, the scene is over");
+    }
     match change {
         SwappedLevelChange::Raise { gain } => add_experience_through_game(build, gain),
         SwappedLevelChange::BringDown | SwappedLevelChange::SetToHost => {
@@ -135,6 +161,7 @@ fn keep_her_level_at_the_hosts(
         level: game.level().unwrap_or(her.level),
         experience: game.experience().unwrap_or(her.experience),
     };
+    replicant_game::crash_probe::note_level_changed();
     swapped.change_applied(after);
     log_line(&swapped_level_line(change, her, after, host));
 }

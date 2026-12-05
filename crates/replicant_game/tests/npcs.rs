@@ -685,6 +685,24 @@ fn the_clock_settles_only_after_a_scene_that_was_seen_ending() {
 }
 
 #[test]
+fn the_body_level_change_waits_for_the_scene_and_its_settle() {
+    let mut clock = EventSceneClock::default();
+    clock.observe(1_000, false);
+    assert!(!clock.holds_the_body_level_change(1_000));
+    clock.observe(2_000, true);
+    assert!(clock.holds_the_body_level_change(2_500));
+    clock.observe(3_000, false);
+    assert!(clock.holds_the_body_level_change(3_000 + NPC_EVENT_SCENE_SETTLE_MS - 1));
+    assert!(!clock.holds_the_body_level_change(3_000 + NPC_EVENT_SCENE_SETTLE_MS));
+}
+
+#[test]
+fn the_body_level_change_runs_when_no_scene_was_ever_seen() {
+    let clock = EventSceneClock::default();
+    assert!(!clock.holds_the_body_level_change(0));
+}
+
+#[test]
 fn the_clock_says_a_scene_is_playing_from_the_first_tick_in_it_to_the_last() {
     let mut clock = EventSceneClock::default();
     clock.observe(1_000, false);

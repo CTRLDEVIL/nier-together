@@ -107,6 +107,7 @@ pub(crate) fn set_first_puppet_hidden(build: &VerifiedBuild, reason: Option<Pupp
     if !changed {
         return;
     }
+    replicant_game::crash_probe::note_puppet_draw_toggled();
     log_line(&match reason {
         Some(reason) => format!(
             "ghost: the partner's puppet is hidden ({}, drawn byte 0)",
@@ -129,6 +130,17 @@ pub fn book_actor_address() -> Option<u64> {
 pub fn ridden_boar_actor_address() -> Option<u64> {
     let registry = REGISTRY.try_lock().ok()?;
     registry.entries.first()?.boar.actor_address()
+}
+
+pub fn puppet_actors_for_crash_probe() -> Vec<(&'static str, u64)> {
+    [
+        ("the partner's puppet", first_actor_address()),
+        ("the puppet's book", book_actor_address()),
+        ("the ridden boar", ridden_boar_actor_address()),
+    ]
+    .into_iter()
+    .filter_map(|(label, actor)| Some((label, actor?)))
+    .collect()
 }
 
 pub fn is_puppet_actor(actor: u64) -> bool {

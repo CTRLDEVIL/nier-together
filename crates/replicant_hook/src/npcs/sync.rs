@@ -236,6 +236,7 @@ fn step(
         });
         if blocker.is_none() {
             sync.event_scene_ended_at_ms = Some(now_ms);
+            replicant_game::crash_probe::note_scene_ended();
         }
         sync.blocker = blocker;
     }

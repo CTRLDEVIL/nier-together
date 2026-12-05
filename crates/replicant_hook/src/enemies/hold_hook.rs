@@ -109,6 +109,13 @@ pub(super) fn set_ghosts(actors: HashSet<u64>) {
     *GHOST_ENEMIES.lock().unwrap_or_else(PoisonError::into_inner) = actors;
 }
 
+pub(crate) fn enemy_copy_actors_for_crash_probe() -> Vec<u64> {
+    let (Ok(held), Ok(ghosts)) = (HELD_ENEMIES.try_lock(), GHOST_ENEMIES.try_lock()) else {
+        return Vec::new();
+    };
+    held.iter().chain(ghosts.iter()).copied().collect()
+}
+
 pub(super) fn is_ghost(actor: u64) -> bool {
     GHOST_ENEMIES
         .lock()
