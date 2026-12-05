@@ -14,6 +14,7 @@ env:
   NIERTOGETHER_CHANNEL: release
   HOOKS: "replicant:replicant_hook automata:automata_hook"
   SIGNING_KEY_FILE: /run/ci-runner/release-signing.key
+  CARGO_NET_GIT_FETCH_WITH_CLI: "false"
 
 jobs:
   release:
@@ -38,6 +39,7 @@ jobs:
         working-directory: source
         run: |
           set -euo pipefail
+          echo "git: $(command -v git || echo missing)"; ls -ld "$CARGO_HOME/git" "$CARGO_HOME/git/db" 2>&1 || true
           for hook in $HOOKS; do
             env -u NIERTOGETHER_UPDATE_URL -u NIERTOGETHER_LOG_TOKEN windows-cargo build -p "${hook#*:}" --release --locked --target x86_64-pc-windows-msvc
           done
