@@ -1,19 +1,27 @@
+use std::sync::OnceLock;
+
 use kindred_hook::crash_report::{CrashFacts, CrashRegisters};
 
 use super::readout::{ReadWord, address_text, field, hex_text};
+use crate::heap_watch::{
+    MESH_CELL_NEXT_OFFSET, MODEL_INSTANCE_LIST_FIRST_CELL_OFFSET,
+    MODEL_INSTANCE_LIST_SENTINEL_OFFSET, PLAYER_MODEL_INSTANCE_OFFSET, SMALLEST_REAL_ADDRESS,
+};
 
 pub const MESH_UPDATE_FUNCTION_START_RVA: u64 = 0x48C10;
 pub const MESH_UPDATE_FUNCTION_END_RVA: u64 = 0x496FA;
-const MESH_UPDATE_STATE_INSIDE_COMPONENT_BYTES: u64 = 0xF0;
 const RELEASED_RESOURCE_POINTER_OFFSET: u64 = 0x8;
-const LIST_SENTINEL_ITEM_OFFSET: u64 = 0x72A8;
-const LIST_FIRST_CELL_OFFSET: u64 = 0x72B0;
 const ASYNC_UPDATE_BYTE_OFFSET: u64 = 0x7545;
-const CELL_NEXT_OFFSET: u64 = 8;
 const NODE_ACTIVE_OFFSET: u64 = 0x30;
 const NODE_CALLBACK_OFFSET: u64 = 0x58;
 const NODE_NAME_HASH_OFFSET: u64 = 0x68;
-const SMALLEST_REAL_ADDRESS: u64 = 0x1_0000;
+
+static HEAP_WATCH_HISTORY_SOURCE: OnceLock<fn() -> Vec<String>> = OnceLock::new();
+
+/// Gives the mesh probe the free watch hits and snapshot history to print at a crash.
+pub fn set_heap_watch_history_source(source: fn() -> Vec<String>) {
+    let _ = HEAP_WATCH_HISTORY_SOURCE.set(source);
+}
 
 pub fn mesh_update_list_lines(facts: &CrashFacts, read: ReadWord<'_>) -> Vec<String> {
     let (Some(registers), Some(exe)) = (facts.registers, facts.module.as_ref()) else {
@@ -24,16 +32,14 @@ pub fn mesh_update_list_lines(facts: &CrashFacts, read: ReadWord<'_>) -> Vec<Str
         return Vec::new();
     }
     let state = registers.rbx;
-    let component = state.wrapping_sub(MESH_UPDATE_STATE_INSIDE_COMPONENT_BYTES);
+    let actor = state.wrapping_sub(PLAYER_MODEL_INSTANCE_OFFSET);
     let released = field(read, state, RELEASED_RESOURCE_POINTER_OFFSET);
-    let sentinel = field(read, state, LIST_SENTINEL_ITEM_OFFSET);
-    let first_cell = field(read, state, LIST_FIRST_CELL_OFFSET);
+    let sentinel = field(read, state, MODEL_INSTANCE_LIST_SENTINEL_OFFSET);
+    let first_cell = field(read, state, MODEL_INSTANCE_LIST_FIRST_CELL_OFFSET);
     let async_byte = field(read, state, ASYNC_UPDATE_BYTE_OFFSET).map(|word| word & 0xFF);
-    let vtable = read(component);
     let mut lines = vec![format!(
-        "crash: mesh update list: faulted at exe rva 0x{rva:X}; update state 0x{state:X} (component 0x{component:X}, vtable {}), \
+        "crash: mesh update list: faulted at exe rva 0x{rva:X}; model instance 0x{state:X} (the actor's own at +0x{PLAYER_MODEL_INSTANCE_OFFSET:X}, actor 0x{actor:X} when it is an actor's), \
          resource pointer {} (0 means the model state was released), async update byte {}, list sentinel item {}, first cell {}",
-        address_text(vtable, exe.base),
         hex_text(released),
         hex_text(async_byte),
         hex_text(sentinel),
@@ -41,6 +47,9 @@ pub fn mesh_update_list_lines(facts: &CrashFacts, read: ReadWord<'_>) -> Vec<Str
     )];
     lines.push(first_cell_line(first_cell, sentinel, read));
     lines.push(node_line(&registers, exe.base, read));
+    if let Some(source) = HEAP_WATCH_HISTORY_SOURCE.get() {
+        lines.extend(source());
+    }
     lines
 }
 
@@ -49,7 +58,7 @@ fn first_cell_line(first_cell: Option<u64>, sentinel: Option<u64>, read: ReadWor
         return String::from("crash: mesh update list: the first cell is not a real address");
     };
     let item = read(cell);
-    let next = read(cell + CELL_NEXT_OFFSET);
+    let next = read(cell + MESH_CELL_NEXT_OFFSET);
     format!(
         "crash: mesh update list: first cell 0x{cell:X} holds item {} (sentinel {}) and next {}",
         hex_text(item),

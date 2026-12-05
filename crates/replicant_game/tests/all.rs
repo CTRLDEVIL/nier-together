@@ -189,6 +189,8 @@ mod frustum_open;
 mod game_closing;
 #[path = "guest_music_in_scenes.rs"]
 mod guest_music_in_scenes;
+#[path = "heap_watch.rs"]
+mod heap_watch;
 #[path = "hit_kind.rs"]
 mod hit_kind;
 #[path = "hit_reaction.rs"]
@@ -399,6 +401,8 @@ mod scene_follow;
 mod scene_follow_cut;
 #[path = "scene_follow_stale_cut_load.rs"]
 mod scene_follow_stale_cut_load;
+#[path = "scene_follow_start_once.rs"]
+mod scene_follow_start_once;
 #[path = "scene_gather.rs"]
 mod scene_gather;
 #[path = "scene_pull.rs"]

@@ -4,14 +4,12 @@ use std::panic;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, Ordering};
 
-use replicant_game::Replicant;
 use replicant_game::game_closing::actors_to_destroy;
 use replicant_game::offsets::MODEL_PACK_RELEASE_FUNCTION_RVA;
 
 use crate::build_gate::VerifiedBuild;
 use crate::diagnostics::log_line;
 use crate::game_hooks::hook_address;
-use crate::memory::InProcessMemory;
 use crate::puppet::game_calls::GameCalls;
 use crate::puppet::scene_trace;
 
@@ -110,14 +108,7 @@ fn drop_guarded_actor(actor: u64) {
     if actor == 0 {
         return;
     }
-    let game = Replicant::new(InProcessMemory::new(build));
-    let calls = GameCalls::new(build);
-    if let Err(error) = calls.detach_model(game.memory(), actor) {
-        log_line(&format!(
-            "puppet pack guard: cannot detach before release ({error})"
-        ));
-    }
-    calls.destroy(actor);
+    GameCalls::new(build).destroy_now(actor);
     log_line("puppet pack guard: the game released a pack, the actor wearing it was removed first");
 }
 

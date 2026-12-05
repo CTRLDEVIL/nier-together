@@ -52,6 +52,7 @@ pub fn install(build: VerifiedBuild) {
                 crate::pickups::install(build);
                 quiet_end::install(build);
                 book_slot::install(build);
+                crate::heap_watch::install(build);
                 crate::containers::install(build);
                 crate::dialogue::install(build);
                 crate::story_writes::install(build);

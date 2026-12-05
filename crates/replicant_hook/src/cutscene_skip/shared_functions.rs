@@ -5,6 +5,7 @@ use replicant_game::callback_gate::{
     GateRole, ParkedCall, ParkedKind, is_end_callback, is_gated_callback,
 };
 use replicant_game::readiness::{classify, read_play_checks};
+use replicant_game::scene_follow::{StaleSceneStart, is_scene_start, start_already_ran};
 use replicant_game::script_functions::{
     DrainStep, FILL_IN_GRACE_MS, FillInArrival, FillInCopy, FillInReach, FillInRelay,
     FunctionArrival, FunctionArrivalFacts, FunctionDrop, FunctionsRan, LateCopy, TracedRelay,
@@ -36,6 +37,7 @@ const INJECTED_FUNCTION_PENDING_MS: u64 = 20_000;
 const MAX_PENDING_INJECTED_FUNCTIONS: usize = 32;
 
 static RAN: Mutex<FunctionsRan> = Mutex::new(FunctionsRan::new());
+static STARTS_RAN: Mutex<FunctionsRan> = Mutex::new(FunctionsRan::new());
 static INJECTED: Mutex<Vec<(String, u64)>> = Mutex::new(Vec::new());
 static LAST_POPPED: Mutex<Option<(String, u64)>> = Mutex::new(None);
 static LAST_CLAIMED_BY_A_STREAM: Mutex<Option<(String, u64)>> = Mutex::new(None);
@@ -57,6 +59,10 @@ pub(super) fn set_local_phase(phase: Option<u16>) {
     RAN.lock()
         .unwrap_or_else(PoisonError::into_inner)
         .enter_phase(phase);
+    STARTS_RAN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .enter_phase(phase);
     let dropped = FILL_IN
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -70,6 +76,10 @@ pub(super) fn set_local_phase(phase: Option<u16>) {
 
 pub(super) fn reset_shared_functions() {
     RAN.lock().unwrap_or_else(PoisonError::into_inner).reset();
+    STARTS_RAN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .reset();
     INJECTED
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -102,6 +112,12 @@ pub(crate) fn on_function_traced(build: &VerifiedBuild, name: &str) {
     let Some((phase, label)) = local_phase_and_label(build) else {
         return;
     };
+    if is_scene_start(name) {
+        STARTS_RAN
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .note(phase, name);
+    }
     crate::fight_sync::function_traced(name);
     let popped = take_popped_callback(name);
     let relay = traced_relay(
@@ -404,6 +420,23 @@ fn queue_shared_function(build: &VerifiedBuild, call: &StoryCall) {
     log_line(&format!(
         "shared function: {name} runs here from the partner's call (handed to the relay queue {accepted})"
     ));
+}
+
+pub(super) fn second_scene_start(phase: u16, name: &str) -> Option<StaleSceneStart> {
+    let starts = STARTS_RAN.lock().unwrap_or_else(PoisonError::into_inner);
+    start_already_ran(phase, name, &starts)
+}
+
+pub(super) fn forget_scene_start(start: &str) {
+    let forgotten = STARTS_RAN
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .forget(start);
+    if forgotten {
+        log_line(&format!(
+            "start once: {start} ended unplayed here, a re-run of it may go"
+        ));
+    }
 }
 
 pub(super) fn function_ran_here(phase: u16, name: &str) -> bool {

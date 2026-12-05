@@ -31,6 +31,7 @@ pub mod fix_buttons;
 pub mod focus;
 mod game;
 pub mod game_closing;
+pub mod heap_watch;
 pub mod host_led_defeat;
 pub mod host_led_stretch;
 pub mod kaine;

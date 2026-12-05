@@ -8,7 +8,6 @@ use replicant_game::puppet::{BodyInfo, PuppetPose, actor_is_live};
 use replicant_game::{GameMemory, Replicant};
 
 use crate::build_gate::VerifiedBuild;
-use crate::diagnostics::log_line;
 use crate::memory::InProcessMemory;
 use crate::puppet::error::PuppetError;
 use crate::puppet::game_calls::GameCalls;
@@ -144,17 +143,6 @@ impl Puppet {
     }
 
     pub(super) fn despawn(self) {
-        self.calls.destroy(self.actor);
-    }
-
-    pub(super) fn despawn_detached(self, game: &Replicant<InProcessMemory>) {
-        // The model goes first, as the game does before it frees a weapon pack.
-        if let Err(error) = self.calls.detach_model(game.memory(), self.actor) {
-            log_line(&format!(
-                "puppet {:#x}: cannot detach the model ({error})",
-                self.actor
-            ));
-        }
         self.calls.destroy(self.actor);
     }
 }

@@ -42,7 +42,6 @@ fn memory() -> HashMap<u64, u64> {
         (STATE + 0x72A8, 0x5000_0000),
         (STATE + 0x72B0, FIRST_CELL),
         (STATE + 0x7545, 0x01),
-        (STATE - 0xF0, EXE_BASE + 0xD4_D000),
         (FIRST_CELL, NODE),
         (FIRST_CELL + 8, u64::MAX),
         (NODE + 0x30, 1),
@@ -59,10 +58,11 @@ fn lines_for(facts: &CrashFacts, memory: &HashMap<u64, u64>) -> Vec<String> {
 fn a_crash_in_the_mesh_update_names_the_list_the_node_and_the_callback() {
     let lines = lines_for(&facts(FAULT_RVA, Some(registers())), &memory());
     assert_eq!(lines.len(), 3);
-    assert!(lines[0].contains("update state 0x20000000"));
+    assert!(lines[0].contains("model instance 0x20000000"));
+    assert!(lines[0].contains("actor 0x1FFFEA70"));
+    assert!(!lines[0].contains("vtable"));
     assert!(lines[0].contains("resource pointer 0x0 (0 means the model state was released)"));
     assert!(lines[0].contains("async update byte 0x1"));
-    assert!(lines[0].contains("vtable exe rva 0xD4D000"));
     assert!(lines[1].contains("first cell 0x30000000 holds item 0x40000000"));
     assert!(lines[1].contains("next 0xFFFFFFFFFFFFFFFF"));
     assert!(lines[2].contains("bad cell 0xFFFFFFFFFFFFFFFF"));

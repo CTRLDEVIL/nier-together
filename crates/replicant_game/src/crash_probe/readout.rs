@@ -1,4 +1,4 @@
-const EXE_SPAN_BYTES: u64 = 0x0400_0000;
+use crate::heap_watch::EXE_SPAN_BYTES;
 
 pub(super) type ReadWord<'a> = &'a dyn Fn(u64) -> Option<u64>;
 

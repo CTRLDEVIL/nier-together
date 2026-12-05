@@ -3,8 +3,12 @@ use replicant_proto::{MAX_SCENE_CUT_NAME_BYTES, SceneCut, StoryCall, StoryCallAr
 use crate::callback_gate::{event_base, is_end_callback};
 use crate::fight_sync::FIGHT_WINDOWS;
 use crate::scene_follow::{EVENT_CUT_LOAD_FUNCTION, EVENT_CUT_LOAD_NO_AUDIO_NUMBER};
+use crate::script_functions::FunctionsRan;
+use crate::story_calls::is_event_callback_name;
 
 const SCENE_START_SUFFIX: &str = "_Start";
+const WRAPPER_CALLBACKS_AND_THE_SCENE_START_THEY_CALL: [(&str, &str); 1] =
+    [("EID_3100_a0085g_End", "EID_3100_a0090_01_Start")];
 
 /// What this game's event manager holds: whether a cut is loaded and the event name it was
 /// loaded under.
@@ -31,6 +35,10 @@ pub enum StaleSceneStart {
     OwnSceneRuns,
     /// No cut is loaded here: the engine ends a start without its cut unplayed.
     CutNotLoaded,
+    /// This game already ran that start (or the start a wrapper callback calls) in this phase: a
+    /// second run reloads the cut and frees the scene that plays, leaving its actors on freed
+    /// motion data.
+    AlreadyRanHere,
 }
 
 /// Why a scene follow's scene end that came up at the relay queue must not run any more.
@@ -120,6 +128,37 @@ pub fn stale_scene_start(
         return Some(StaleSceneStart::OwnSceneRuns);
     }
     (!local.loaded).then_some(StaleSceneStart::CutNotLoaded)
+}
+
+/// Whether `name` is an event scene start, the kind of callback a second run of breaks.
+pub fn is_scene_start(name: &str) -> bool {
+    is_event_callback_name(name) && name.ends_with(SCENE_START_SUFFIX)
+}
+
+/// The scene start that running callback `name` runs: the callback itself when it is a start,
+/// or the start a wrapper callback's body calls; none for any other callback.
+pub fn scene_start_run_by(name: &str) -> Option<&str> {
+    if is_scene_start(name) {
+        return Some(name);
+    }
+    WRAPPER_CALLBACKS_AND_THE_SCENE_START_THEY_CALL
+        .iter()
+        .find(|(wrapper, _)| *wrapper == name)
+        .map(|(_, start)| *start)
+}
+
+/// Whether running callback `name` here in `phase` would run a scene start a second time, by
+/// `starts_ran`, the starts this game ran in this phase. A start whose scene ended unplayed is
+/// forgotten from `starts_ran`, so its re-run goes.
+pub fn start_already_ran(
+    phase: u16,
+    name: &str,
+    starts_ran: &FunctionsRan,
+) -> Option<StaleSceneStart> {
+    let start = scene_start_run_by(name)?;
+    starts_ran
+        .contains(phase, start)
+        .then_some(StaleSceneStart::AlreadyRanHere)
 }
 
 /// Whether `call`, a scene end the scene follow handed to the relay queue, is stale now; none for

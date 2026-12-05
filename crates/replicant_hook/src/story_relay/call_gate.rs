@@ -183,6 +183,9 @@ fn log_stale_scene_call(due: &WaitingRelayCall<RelayPath>, stale: StaleSceneCall
         StaleSceneCall::Start(StaleSceneStart::CutNotLoaded) => {
             "your game has no cut loaded, the engine would end it unplayed"
         }
+        StaleSceneCall::Start(StaleSceneStart::AlreadyRanHere) => {
+            "your game already ran that start in this phase"
+        }
         StaleSceneCall::End(StaleSceneEnd::AlreadyRan) => {
             "your game ran that end already since it was queued"
         }

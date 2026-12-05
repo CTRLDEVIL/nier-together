@@ -9,8 +9,8 @@ mod watch;
 pub use coming_over::{AnnounceDrop, AnnounceVerdict, ComingOver, ComingStep};
 pub use cut::{
     LocalCut, StaleCutLoad, StaleSceneEnd, StaleSceneStart, cut_is_loaded_here, cut_load_call,
-    cut_name_from_buffer, cut_to_load, host_scene_cut, scene_start_of_cut, stale_cut_load,
-    stale_scene_end, stale_scene_start,
+    cut_name_from_buffer, cut_to_load, host_scene_cut, is_scene_start, scene_start_of_cut,
+    scene_start_run_by, stale_cut_load, stale_scene_end, stale_scene_start, start_already_ran,
 };
 pub use host_view::{
     HostViewFacts, HostViewHold, HostViewKind, HostViewRelease, HostViewVerdict,

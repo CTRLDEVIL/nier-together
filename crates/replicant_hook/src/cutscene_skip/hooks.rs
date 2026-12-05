@@ -105,6 +105,7 @@ fn decide(manager: *mut c_void, dt: f32) -> SkipVerdict {
         now_ms(),
     );
     if step.newly_asked {
+        crate::heap_watch::note_skip_ask();
         send_ask(net);
         log_line(&format!(
             "cutscene skip: local player asks (partner in a cutscene {participates}, verdict {:?})",

@@ -19,6 +19,7 @@ pub fn tick(build: &VerifiedBuild) {
         return;
     };
     let local_in_scene = observe_scene(build).is_some_and(|(in_scene, _)| in_scene);
+    crate::heap_watch::tick(build, local_in_scene);
     let view = net.view();
     scene_follow::tick(build, net, &view, local_in_scene);
     callback_gate::tick(build, net, &view);

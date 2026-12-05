@@ -98,6 +98,7 @@ pub fn drop_end_of_an_unplayed_start(build: &VerifiedBuild, name: &str) -> bool 
     let Some(start) = start else {
         return false;
     };
+    super::shared_functions::forget_scene_start(&start);
     *UNPLAYED_START_ENDED_MS
         .lock()
         .unwrap_or_else(PoisonError::into_inner) = Some(now);

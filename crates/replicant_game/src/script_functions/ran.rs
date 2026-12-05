@@ -86,6 +86,12 @@ impl FunctionsRan {
         true
     }
 
+    pub fn forget(&mut self, name: &str) -> bool {
+        let before = self.names.len();
+        self.names.retain(|known| known != name);
+        self.names.len() != before
+    }
+
     pub fn contains(&self, phase: u16, name: &str) -> bool {
         self.phase == Some(phase) && self.names.iter().any(|known| known == name)
     }

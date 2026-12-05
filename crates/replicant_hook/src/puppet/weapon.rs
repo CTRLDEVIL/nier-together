@@ -79,7 +79,7 @@ impl PuppetWeapon {
             unchecked_is_live
         };
         if live {
-            shown.actor.despawn_detached(game);
+            shown.actor.despawn();
         }
         log_line(&format!("puppet weapon: {:?} removed", shown.name));
     }

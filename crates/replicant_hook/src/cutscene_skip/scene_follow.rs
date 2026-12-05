@@ -13,12 +13,13 @@ use replicant_game::{PhaseEntry, Replicant};
 use replicant_proto::{Message, SceneCut, SceneFollow, StoryCall};
 
 use crate::build_gate::VerifiedBuild;
-use crate::cutscene_skip::callback_gate::run_queued_ends_through;
+use crate::cutscene_skip::callback_gate::{run_queued_ends_through, second_scene_start_drop_line};
 use crate::cutscene_skip::event_cut::{
     describe_local_cut, describe_scene_state, host_cut, local_cut, queue_cut_load,
     take_unplayed_start_ended,
 };
 use crate::cutscene_skip::event_scene_running;
+use crate::cutscene_skip::shared_functions::second_scene_start;
 use crate::cutscene_skip::state::{note_guest_follow_sent, partner_in_cutscene};
 use crate::diagnostics::log_line;
 use crate::game_hooks::slot_holder_name;
@@ -438,6 +439,13 @@ fn inject(build: &VerifiedBuild, phase: Option<u16>, why: &str, callbacks: &[Str
     }
     for name in callbacks {
         if is_end_callback(name) && run_queued_ends_through(build, name) {
+            continue;
+        }
+        if second_scene_start(phase, name).is_some() {
+            log_line(&second_scene_start_drop_line(
+                name,
+                "instead of starting it from the host's step",
+            ));
             continue;
         }
         let call = StoryCall {

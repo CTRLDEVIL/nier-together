@@ -70,7 +70,7 @@ impl PartnerPowers {
             unguard(shown.actor.actor());
             let live = !shown.actor.liveness_is_trusted() || shown.actor.is_live(game);
             if live {
-                shown.actor.despawn_detached(game);
+                shown.actor.despawn();
             }
         }
         log_line(&format!(
