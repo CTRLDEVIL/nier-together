@@ -14,7 +14,6 @@ env:
   NIERTOGETHER_CHANNEL: release
   HOOKS: "replicant:replicant_hook automata:automata_hook"
   SIGNING_KEY_FILE: /run/ci-runner/release-signing.key
-  CARGO_NET_GIT_FETCH_WITH_CLI: "false"
 
 jobs:
   release:
@@ -35,6 +34,12 @@ jobs:
           else
             echo "No release public key variable is set: the launcher is built with its development update key."
           fi
+
+      - name: Fetch the crates
+        working-directory: source
+        run: |
+          git ls-remote https://github.com/Jooty/kindred.git HEAD | cut -c1-12
+          cargo fetch --locked --target x86_64-pc-windows-msvc --target x86_64-unknown-linux-gnu
 
       - name: Build the hooks and the launchers
         working-directory: source
