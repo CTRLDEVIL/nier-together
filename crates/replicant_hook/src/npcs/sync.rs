@@ -236,6 +236,7 @@ fn step(
         });
         if blocker.is_none() {
             sync.event_scene_ended_at_ms = Some(now_ms);
+            replicant_game::crash_probe::note_scene_ended();
         }
         sync.blocker = blocker;
     }
@@ -497,7 +498,7 @@ fn drive(
     else {
         return false;
     };
-    let matrix = shadow_matrix(&block, pose.position, pose.yaw_radians);
+    let matrix = shadow_matrix(&block, pose.position, pose.yaw_radians, None);
     if !local.calls.set_transform(memory, sighting.actor, &matrix) {
         return false;
     }

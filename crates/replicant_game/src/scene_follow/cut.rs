@@ -1,6 +1,14 @@
 use replicant_proto::{MAX_SCENE_CUT_NAME_BYTES, SceneCut, StoryCall, StoryCallArg};
 
+use crate::callback_gate::{event_base, is_end_callback};
+use crate::fight_sync::FIGHT_WINDOWS;
 use crate::scene_follow::{EVENT_CUT_LOAD_FUNCTION, EVENT_CUT_LOAD_NO_AUDIO_NUMBER};
+use crate::script_functions::FunctionsRan;
+use crate::story_calls::is_event_callback_name;
+
+const SCENE_START_SUFFIX: &str = "_Start";
+const WRAPPER_CALLBACKS_AND_THE_SCENE_START_THEY_CALL: [(&str, &str); 1] =
+    [("EID_3100_a0085g_End", "EID_3100_a0090_01_Start")];
 
 /// What this game's event manager holds: whether a cut is loaded and the event name it was
 /// loaded under.
@@ -18,6 +26,29 @@ pub enum StaleCutLoad {
     /// This game plays a scene: the load's first step frees the loaded cut and ends that scene
     /// with no actor restore, leaving the actors it moved on freed motion data.
     OwnSceneRuns,
+}
+
+/// Why a scene follow's scene start that came up at the relay queue must not run any more.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StaleSceneStart {
+    /// This game plays a scene already; a second start would double-start it.
+    OwnSceneRuns,
+    /// No cut is loaded here: the engine ends a start without its cut unplayed.
+    CutNotLoaded,
+    /// This game already ran that start (or the start a wrapper callback calls) in this phase: a
+    /// second run reloads the cut and frees the scene that plays, leaving its actors on freed
+    /// motion data.
+    AlreadyRanHere,
+}
+
+/// Why a scene follow's scene end that came up at the relay queue must not run any more.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StaleSceneEnd {
+    /// This game ran that end since the call was queued; a second run ends whatever plays now.
+    AlreadyRan,
+    /// This game plays a later scene: the end would cut that scene short and leave its actors
+    /// half restored.
+    LaterSceneRuns,
 }
 
 /// The text of a fixed name buffer up to its NUL, when it is a short printable name.
@@ -81,4 +112,105 @@ pub fn stale_cut_load(
     let loaded_here =
         local.loaded && local.event.as_deref().map(str::as_bytes) == Some(event.as_slice());
     loaded_here.then_some(StaleCutLoad::CutLoadedHere)
+}
+
+/// Whether `call`, a scene start the scene follow handed to the relay queue, is stale now; none for
+/// any other call.
+pub fn stale_scene_start(
+    call: &StoryCall,
+    local: &LocalCut,
+    local_in_scene: bool,
+) -> Option<StaleSceneStart> {
+    if !call.function.ends_with(SCENE_START_SUFFIX) {
+        return None;
+    }
+    if local_in_scene {
+        return Some(StaleSceneStart::OwnSceneRuns);
+    }
+    (!local.loaded).then_some(StaleSceneStart::CutNotLoaded)
+}
+
+/// Whether `name` is an event scene start, the kind of callback a second run of breaks.
+pub fn is_scene_start(name: &str) -> bool {
+    is_event_callback_name(name) && name.ends_with(SCENE_START_SUFFIX)
+}
+
+/// The scene start that running callback `name` runs: the callback itself when it is a start,
+/// or the start a wrapper callback's body calls; none for any other callback.
+pub fn scene_start_run_by(name: &str) -> Option<&str> {
+    if is_scene_start(name) {
+        return Some(name);
+    }
+    WRAPPER_CALLBACKS_AND_THE_SCENE_START_THEY_CALL
+        .iter()
+        .find(|(wrapper, _)| *wrapper == name)
+        .map(|(_, start)| *start)
+}
+
+/// Whether running callback `name` here in `phase` would run a scene start a second time, by
+/// `starts_ran`, the starts this game ran in this phase. A start whose scene ended unplayed is
+/// forgotten from `starts_ran`, so its re-run goes.
+pub fn start_already_ran(
+    phase: u16,
+    name: &str,
+    starts_ran: &FunctionsRan,
+) -> Option<StaleSceneStart> {
+    let start = scene_start_run_by(name)?;
+    starts_ran
+        .contains(phase, start)
+        .then_some(StaleSceneStart::AlreadyRanHere)
+}
+
+/// Whether `call`, a scene end the scene follow handed to the relay queue, is stale now; none for
+/// any other call. `ran_since_queued` says this game ran the same end after the call was queued.
+pub fn stale_scene_end(
+    call: &StoryCall,
+    local: &LocalCut,
+    local_in_scene: bool,
+    ran_since_queued: bool,
+) -> Option<StaleSceneEnd> {
+    if !is_end_callback(&call.function) {
+        return None;
+    }
+    if ran_since_queued {
+        return Some(StaleSceneEnd::AlreadyRan);
+    }
+    let plays_other_cut = local_in_scene
+        && local
+            .event
+            .as_deref()
+            .is_some_and(|event| !event_base(&call.function).starts_with(event));
+    plays_other_cut.then_some(StaleSceneEnd::LaterSceneRuns)
+}
+
+/// Whether `local` holds the cut `event`.
+pub fn cut_is_loaded_here(local: &LocalCut, event: &str) -> bool {
+    local.loaded && local.event.as_deref() == Some(event)
+}
+
+/// The one fight-window function that starts the scene of cut `event`: the event name, an
+/// optional numeric part, then `_Start`. None when no function or several match.
+pub fn scene_start_of_cut(event: &str) -> Option<&'static str> {
+    let mut found: Option<&'static str> = None;
+    for window in &FIGHT_WINDOWS {
+        for name in window.window_functions {
+            let Some(rest) = name
+                .strip_prefix(event)
+                .and_then(|rest| rest.strip_suffix(SCENE_START_SUFFIX))
+            else {
+                continue;
+            };
+            let numeric_part = rest.strip_prefix('_').is_some_and(|digits| {
+                !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
+            });
+            if !(rest.is_empty() || numeric_part) || found == Some(*name) {
+                continue;
+            }
+            if found.is_some() {
+                return None;
+            }
+            found = Some(*name);
+        }
+    }
+    found
 }

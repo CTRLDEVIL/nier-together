@@ -9,15 +9,17 @@ use crate::cutscene_skip::state::{
 use crate::cutscene_skip::{callback_gate, prompt_vote, scene_follow, start_hold};
 use crate::diagnostics::log_line;
 use crate::event_log::post_event;
-use crate::net;
+use crate::net::{self, net_clock_ms};
 use crate::stay_together::report_pause_menu_close_result;
 
 pub fn tick(build: &VerifiedBuild) {
     report_pause_menu_close_result(build);
+    crate::puppet::scene_trace::tick(build, net_clock_ms());
     let Some(net) = net::handle() else {
         return;
     };
     let local_in_scene = observe_scene(build).is_some_and(|(in_scene, _)| in_scene);
+    crate::heap_watch::tick(build, local_in_scene);
     let view = net.view();
     scene_follow::tick(build, net, &view, local_in_scene);
     callback_gate::tick(build, net, &view);

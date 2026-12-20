@@ -13,6 +13,7 @@ use replicant_game::callback_gate::{
 use replicant_game::fight_sync::{SlotState, script_slot_state};
 use replicant_game::marker::{CONTROL_MASK_FIRST_RVA, read_world_flags};
 use replicant_game::message_handlers::HandlerFire;
+use replicant_game::scene_follow::scene_start_run_by;
 use replicant_game::script_functions::{ClearCause, LateCopy, PhaseLoadWatch};
 use replicant_game::shared_events::{
     SharedEventsRan, SharedFire, StartPath, is_shared_event, phase_name, start_path,
@@ -29,7 +30,7 @@ use crate::cutscene_skip::restart_signals::restart_signals;
 use crate::cutscene_skip::scene_follow::{local_phase, note_injected};
 use crate::cutscene_skip::shared_functions::{
     close_menus_for_modal_entry, late_copy_verdict_here, receive_shared_function,
-    reset_shared_functions, run_due_fill_ins, set_local_phase,
+    reset_shared_functions, run_due_fill_ins, second_scene_start, set_local_phase,
 };
 use crate::diagnostics::log_line;
 use crate::memory::InProcessMemory;
@@ -169,6 +170,9 @@ pub fn hold_fired_callback(name: &str) -> bool {
     if name == DOOR_CLOSED_CALLBACK_NAME {
         crate::open_door_state::note_door_closed();
     }
+    if panic::catch_unwind(|| drop_a_second_scene_start(name)).unwrap_or(false) {
+        return true;
+    }
     crate::cutscene_skip::shared_functions::note_popped_callback(name);
     match judge_popped(name) {
         HandlerFire::HostRunsAndSends | HandlerFire::GuestRunsTheHostsCall => return false,
@@ -197,6 +201,35 @@ pub fn hold_fired_callback(name: &str) -> bool {
         StartPath::SceneTalk => decide_talk(name, false),
         StartPath::SharedEvent => panic::catch_unwind(|| decide_shared(name)).unwrap_or(false),
         StartPath::Cutscene => panic::catch_unwind(|| decide(name, false)).unwrap_or(false),
+    }
+}
+
+fn drop_a_second_scene_start(name: &str) -> bool {
+    let Some(net) = net::handle() else {
+        return false;
+    };
+    let view = net.view();
+    if gate_role(&view) != Some(GateRole::Guest) {
+        return false;
+    }
+    let Some(phase) = view.local.as_ref().map(|local| local.phase) else {
+        return false;
+    };
+    if second_scene_start(phase, name).is_none() {
+        return false;
+    }
+    log_line(&second_scene_start_drop_line(name, "at the pop"));
+    true
+}
+
+pub(super) fn second_scene_start_drop_line(name: &str, at: &str) -> String {
+    match scene_start_run_by(name) {
+        Some(start) if start != name => format!(
+            "start once: dropped {name} {at}, its body runs {start}, which already ran here in this phase (a second run reloads the cut and frees the scene that plays)"
+        ),
+        _ => format!(
+            "start once: dropped {name} {at}, it already ran here in this phase (a second run reloads the cut and frees the scene that plays)"
+        ),
     }
 }
 

@@ -65,6 +65,7 @@ pub(super) fn take_unplayed_start_ended() -> Option<u64> {
 }
 
 pub fn note_scene_start_popped(name: &str) {
+    crate::puppet::scene_trace::note_scene_start_popped(name, net_clock_ms());
     UNPLAYED
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
@@ -97,6 +98,7 @@ pub fn drop_end_of_an_unplayed_start(build: &VerifiedBuild, name: &str) -> bool 
     let Some(start) = start else {
         return false;
     };
+    super::shared_functions::forget_scene_start(&start);
     *UNPLAYED_START_ENDED_MS
         .lock()
         .unwrap_or_else(PoisonError::into_inner) = Some(now);
@@ -104,6 +106,14 @@ pub fn drop_end_of_an_unplayed_start(build: &VerifiedBuild, name: &str) -> bool 
         "scene follow: dropped {name}: your game had no event cut loaded when {start} ran, so the engine ended the scene unplayed (no cover, no zone change); it starts again once the cut is loaded"
     ));
     true
+}
+
+pub(crate) fn describe_scene_state(local: &LocalCut, local_in_scene: bool) -> String {
+    format!(
+        "in a scene {local_in_scene}, cut loaded byte {}, event {}",
+        u8::from(local.loaded),
+        local.event.as_deref().unwrap_or("none")
+    )
 }
 
 fn describe_local(local: &LocalCut) -> String {

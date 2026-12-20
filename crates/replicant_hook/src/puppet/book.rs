@@ -87,7 +87,7 @@ impl PuppetBook {
             unchecked_is_live
         };
         if live {
-            shown.actor.despawn_detached(game);
+            shown.actor.despawn();
         }
         log_line(&format!("puppet book: {:?} removed", shown.name));
     }

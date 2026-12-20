@@ -2,10 +2,10 @@ use core::ffi::{CStr, c_char, c_void};
 use std::ffi::CString;
 
 use replicant_game::offsets::{
-    ACTOR_BONE_MATRIX_BY_NAME_VTABLE_OFFSET, ACTOR_DETACH_MODEL_VTABLE_OFFSET,
-    CREATION_MATRIX_BYTES, MODEL_PACK_FIND_BY_NAME_FUNCTION_RVA, MODEL_PACK_MANAGER_RVA,
-    MODEL_PACK_RELEASE_FUNCTION_RVA, MODEL_PACK_REQUEST_FUNCTION_RVA, MODEL_PACK_WEAPON_KIND,
-    MODEL_PACK_WEAPON_SLOT_HINT, WEAPON_PACK_NAME_BYTES, WEAPON_PACK_NAME_FUNCTION_RVA,
+    ACTOR_BONE_MATRIX_BY_NAME_VTABLE_OFFSET, CREATION_MATRIX_BYTES,
+    MODEL_PACK_FIND_BY_NAME_FUNCTION_RVA, MODEL_PACK_MANAGER_RVA, MODEL_PACK_RELEASE_FUNCTION_RVA,
+    MODEL_PACK_REQUEST_FUNCTION_RVA, MODEL_PACK_WEAPON_KIND, MODEL_PACK_WEAPON_SLOT_HINT,
+    WEAPON_PACK_NAME_BYTES, WEAPON_PACK_NAME_FUNCTION_RVA,
 };
 use replicant_game::{GameMemory, MemoryError};
 
@@ -20,7 +20,6 @@ type RequestModelPack =
 type ReleaseModelPack = unsafe extern "system" fn(*mut c_void, *mut c_void, u8);
 type BoneMatrixByName =
     unsafe extern "system" fn(*mut c_void, *mut u8, *const c_char) -> *mut c_void;
-type DetachModel = unsafe extern "system" fn(*mut c_void);
 
 impl GameCalls {
     pub(super) fn weapon_pack_name(&self, id: u8, level: u8) -> Option<CString> {
@@ -120,21 +119,6 @@ impl GameCalls {
             );
         }
         Ok(matrix)
-    }
-
-    pub(super) fn detach_model(
-        &self,
-        memory: &InProcessMemory,
-        actor: u64,
-    ) -> Result<(), PuppetError> {
-        let function = self.virtual_function(memory, actor, ACTOR_DETACH_MODEL_VTABLE_OFFSET)?;
-        #[expect(unsafe_code, reason = "calls the actor's model-detach virtual")]
-        // SAFETY: the pointer was read from the actor's vtable inside the game image; the game
-        // calls this slot (actor) on its own weapon actors before it frees their pack.
-        unsafe {
-            core::mem::transmute::<usize, DetachModel>(function)(actor as usize as *mut c_void);
-        }
-        Ok(())
     }
 
     fn model_pack_manager(&self) -> *mut c_void {

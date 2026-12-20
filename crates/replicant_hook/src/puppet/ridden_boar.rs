@@ -106,7 +106,7 @@ impl PuppetBoar {
             unchecked_is_live
         };
         if live && !actors_to_destroy(game_is_closing(), vec![actor]).is_empty() {
-            shown.actor.despawn_detached(game);
+            shown.actor.despawn();
         }
         log_line(&format!("ridden boar: {actor:#x} removed ({why})"));
     }

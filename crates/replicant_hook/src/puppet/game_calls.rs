@@ -14,6 +14,8 @@ use crate::memory::InProcessMemory;
 use crate::puppet::error::PuppetError;
 
 const SET_TRANSFORM_FLAG: i32 = 0;
+const DESTROY_LATER_FORCE: u8 = 0;
+const DESTROY_NOW_FORCE: u8 = 1;
 
 type CreateModelActor = unsafe extern "system" fn(*const c_char, *const u8, i32) -> *mut c_void;
 type CreateModelActorWithClass =
@@ -162,13 +164,23 @@ impl GameCalls {
     }
 
     pub(super) fn destroy(&self, actor: u64) {
+        super::scene_trace::note_destroy("puppet", actor);
+        self.call_destroy(actor, DESTROY_LATER_FORCE);
+    }
+
+    pub(super) fn destroy_now(&self, actor: u64) {
+        super::scene_trace::note_destroy("puppet", actor);
+        self.call_destroy(actor, DESTROY_NOW_FORCE);
+    }
+
+    fn call_destroy(&self, actor: u64, force: u8) {
         #[expect(unsafe_code, reason = "calls CActor::Destroy at its verified address")]
         // SAFETY: the RVA starts Destroy (actor, force); the caller checked the actor is still
-        // live, so the manager frees it later instead of now (force = 0).
+        // live. Its dtor detaches the model in the game's own order.
         unsafe {
             core::mem::transmute::<usize, Destroy>(self.address(ACTOR_DESTROY_FUNCTION_RVA))(
                 actor as usize as *mut c_void,
-                0,
+                force,
             );
         }
     }

@@ -4,15 +4,14 @@ use std::panic;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, Ordering};
 
-use replicant_game::Replicant;
 use replicant_game::game_closing::actors_to_destroy;
 use replicant_game::offsets::MODEL_PACK_RELEASE_FUNCTION_RVA;
 
 use crate::build_gate::VerifiedBuild;
 use crate::diagnostics::log_line;
 use crate::game_hooks::hook_address;
-use crate::memory::InProcessMemory;
 use crate::puppet::game_calls::GameCalls;
+use crate::puppet::scene_trace;
 
 static ORIGINAL_RELEASE: AtomicPtr<c_void> = AtomicPtr::new(ptr::null_mut());
 static GAME_CLOSING: AtomicBool = AtomicBool::new(false);
@@ -109,14 +108,7 @@ fn drop_guarded_actor(actor: u64) {
     if actor == 0 {
         return;
     }
-    let game = Replicant::new(InProcessMemory::new(build));
-    let calls = GameCalls::new(build);
-    if let Err(error) = calls.detach_model(game.memory(), actor) {
-        log_line(&format!(
-            "puppet pack guard: cannot detach before release ({error})"
-        ));
-    }
-    calls.destroy(actor);
+    GameCalls::new(build).destroy_now(actor);
     log_line("puppet pack guard: the game released a pack, the actor wearing it was removed first");
 }
 
@@ -125,7 +117,10 @@ fn drop_guarded_actor(actor: u64) {
     reason = "calls the original release through the trampoline MinHook built"
 )]
 extern "system" fn release_detour(manager: *mut c_void, pack: *mut c_void, force: u8) {
-    let _ = panic::catch_unwind(|| drop_guarded_actors(pack as usize as u64));
+    let _ = panic::catch_unwind(|| {
+        scene_trace::note_release(manager as usize as u64, pack as usize as u64, force);
+        drop_guarded_actors(pack as usize as u64);
+    });
     let original = ORIGINAL_RELEASE.load(Ordering::Acquire);
     if original.is_null() {
         return;

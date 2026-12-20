@@ -46,6 +46,8 @@ mod game_hooks;
 #[cfg(all(windows, feature = "probes"))]
 mod gimmick_probe;
 #[cfg(windows)]
+mod heap_watch;
+#[cfg(windows)]
 mod host_led_defeat;
 #[cfg(windows)]
 mod host_led_stretch;
@@ -82,6 +84,8 @@ mod part_sets_log;
 mod paused_hits;
 #[cfg(windows)]
 mod pickups;
+#[cfg(windows)]
+mod pings;
 #[cfg(windows)]
 mod player_body;
 #[cfg(windows)]
